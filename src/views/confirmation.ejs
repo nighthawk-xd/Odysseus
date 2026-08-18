@@ -1,0 +1,147 @@
+<div class="py-8 max-w-4xl mx-auto">
+  <div class="text-center mb-12">
+    <div class="text-6xl mb-4">✓</div>
+    <h2 class="text-4xl font-bold text-green-400 mb-2">Booking Confirmed!</h2>
+    <p class="text-slate-300">Your cruise adventure is locked in</p>
+  </div>
+
+  <!-- Booking Reference Card -->
+  <div class="bg-gradient-to-br from-green-900/30 to-emerald-900/30 border border-green-500/50 rounded-lg p-8 mb-8">
+    <div class="text-center mb-6">
+      <p class="text-sm text-slate-400 mb-2">Your Booking Reference</p>
+      <p class="text-4xl font-mono font-bold text-green-400">#<%= order.id %></p>
+      <p class="text-sm text-slate-400 mt-4">Save this number for your records</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6 text-sm pt-6 border-t border-green-500/30">
+      <div>
+        <p class="text-slate-400 mb-1">Booking Date</p>
+        <p class="text-white font-medium"><%= new Date().toLocaleDateString() %></p>
+      </div>
+      <div>
+        <p class="text-slate-400 mb-1">Status</p>
+        <p class="text-green-400 font-medium">CONFIRMED</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Details -->
+  <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-8 mb-8">
+    <h3 class="text-xl font-bold text-blue-200 mb-6">Booking Details</h3>
+
+    <div class="space-y-6">
+      <!-- Cruise Info -->
+      <div>
+        <h4 class="font-semibold text-slate-300 mb-3">🚢 Cruise</h4>
+        <div class="pl-4 space-y-2 text-sm">
+          <p><span class="text-slate-400">Ship:</span> <span class="text-white font-medium"><%= order.cruise.ship %></span></p>
+          <p><span class="text-slate-400">Line:</span> <span class="text-white font-medium"><%= order.cruise.cruiseLine %></span></p>
+          <p><span class="text-slate-400">Destination:</span> <span class="text-white font-medium"><%= order.cruise.destination %></span></p>
+          <p><span class="text-slate-400">Duration:</span> <span class="text-white font-medium"><%= order.cruise.nights %> nights</span></p>
+        </div>
+      </div>
+
+      <!-- Passengers -->
+      <div>
+        <h4 class="font-semibold text-slate-300 mb-3">👥 Passengers</h4>
+        <div class="pl-4 space-y-2 text-sm">
+          <p><span class="text-slate-400">Adults:</span> <span class="text-white font-medium"><%= order.adultsCount %></span></p>
+          <% if (order.children && order.children.length > 0) { %>
+            <p><span class="text-slate-400">Children:</span> <span class="text-white font-medium"><%= order.children.length %> (ages: <%= order.children.map(c => c.age).join(', ') %>)</span></p>
+          <% } else { %>
+            <p><span class="text-slate-400">Children:</span> <span class="text-white font-medium">None</span></p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Total Price (Frozen) -->
+      <div class="bg-slate-900/50 rounded p-4">
+        <div class="flex justify-between items-center">
+          <span class="text-lg font-bold text-white">Total Paid:</span>
+          <span class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+            $<%= order.totalPrice.toFixed(2) %>
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-3">
+          💾 This amount is permanently locked and can be reconstructed at any time, even after prices change.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frozen Breakdown -->
+  <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-8 mb-8">
+    <h3 class="text-xl font-bold text-blue-200 mb-6">Price Breakdown (Frozen at Booking)</h3>
+
+    <% const breakdown = order.frozenPriceBreakdown.breakdown; %>
+
+    <div class="space-y-4 text-sm">
+      <!-- Fares -->
+      <div class="flex justify-between">
+        <span class="text-slate-400">Cruise Fares (before discount):</span>
+        <span class="text-white">$<%= breakdown.subtotalFare.toFixed(2) %></span>
+      </div>
+
+      <!-- Group Discount -->
+      <% if (breakdown.groupDiscountPercentage > 0) { %>
+        <div class="flex justify-between text-green-400">
+          <span>Group Discount (<%= breakdown.groupDiscountPercentage.toFixed(1) %>%):</span>
+          <span>-$<%= breakdown.groupDiscountAmount.toFixed(2) %></span>
+        </div>
+      <% } %>
+
+      <!-- Services -->
+      <% if (breakdown.optionalServices.length > 0) { %>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Optional Services:</span>
+          <span class="text-white">$<%= breakdown.servicesTotal.toFixed(2) %></span>
+        </div>
+      <% } %>
+
+      <div class="border-t border-slate-700 pt-4">
+        <div class="flex justify-between font-semibold">
+          <span class="text-slate-300">Pre-Tax Subtotal:</span>
+          <span class="text-white">$<%= breakdown.preTaxSubtotal.toFixed(2) %></span>
+        </div>
+      </div>
+
+      <!-- Promo -->
+      <% if (breakdown.promoApplied) { %>
+        <div class="flex justify-between text-purple-400">
+          <span>Promo - <%= breakdown.promoApplied.code %>:</span>
+          <span>-$<%= breakdown.promoDiscount.toFixed(2) %></span>
+        </div>
+
+        <div class="border-t border-slate-700 pt-4">
+          <div class="flex justify-between font-semibold">
+            <span class="text-slate-300">After Promo:</span>
+            <span class="text-white">$<%= breakdown.postPromoAmount.toFixed(2) %></span>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Tax -->
+      <div class="flex justify-between">
+        <span class="text-slate-400">Tax (<%= (breakdown.taxRate * 100).toFixed(0) %>%):</span>
+        <span class="text-white">$<%= breakdown.taxAmount.toFixed(2) %></span>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <div class="flex justify-between items-center text-lg font-bold">
+          <span class="text-white">Total:</span>
+          <span class="bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+            $<%= breakdown.totalPrice.toFixed(2) %>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center">
+    <p class="text-slate-400 mb-6">Check your email for confirmation details.</p>
+    <a href="/" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-8 rounded transition">
+      ← Book Another Cruise
+    </a>
+  </div>
+</div>

@@ -1,0 +1,154 @@
+<div class="py-8 max-w-4xl mx-auto">
+  <div class="mb-8">
+    <h2 class="text-3xl font-bold mb-2">Price Breakdown</h2>
+    <p class="text-slate-300"><%= cruise.ship %> • <%= cruise.destination %> • <%= cruise.nights %> nights</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="bg-red-900/30 border border-red-500/50 rounded-lg p-4 mb-6">
+      <p class="text-red-300 font-medium">❌ <%= error %></p>
+    </div>
+  <% } %>
+
+  <!-- Pricing Breakdown Card -->
+  <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-8 mb-8">
+    <h3 class="text-xl font-bold text-blue-200 mb-6">Itemized Breakdown</h3>
+
+    <!-- Passenger Fares -->
+    <div class="mb-6 pb-6 border-b border-slate-700">
+      <h4 class="font-semibold text-slate-300 mb-3">Passenger Fares</h4>
+      <div class="space-y-2 text-sm pl-4">
+        <% breakdown.breakdown.passengerFares.forEach(fare => { %>
+          <div class="flex justify-between">
+            <span class="text-slate-400">
+              <%= fare.type %><% if (fare.age !== null) { %> (Age <%= fare.age %>)<% } %>
+              <span class="text-xs text-slate-500">@ <%= (fare.multiplier * 100).toFixed(0) %>%</span>
+            </span>
+            <span class="text-white font-medium">$<%= fare.finalFare.toFixed(2) %></span>
+          </div>
+        <% }); %>
+        <div class="flex justify-between font-semibold text-blue-300 pt-2 border-t border-slate-700">
+          <span>Subtotal (fares):</span>
+          <span>$<%= breakdown.breakdown.subtotalFare.toFixed(2) %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group Discount -->
+    <% if (breakdown.breakdown.groupDiscountPercentage > 0) { %>
+      <div class="mb-6 pb-6 border-b border-slate-700">
+        <div class="flex justify-between text-sm">
+          <span class="text-green-400">Group Discount (<%= breakdown.breakdown.groupDiscountPercentage.toFixed(1) %>%)</span>
+          <span class="text-green-400 font-medium">-$<%= breakdown.breakdown.groupDiscountAmount.toFixed(2) %></span>
+        </div>
+        <div class="flex justify-between font-semibold text-blue-300 mt-2">
+          <span>After Group Discount:</span>
+          <span>$<%= breakdown.breakdown.discountedFare.toFixed(2) %></span>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Optional Services -->
+    <% if (breakdown.breakdown.optionalServices.length > 0) { %>
+      <div class="mb-6 pb-6 border-b border-slate-700">
+        <h4 class="font-semibold text-slate-300 mb-3">Optional Services</h4>
+        <div class="space-y-2 text-sm pl-4">
+          <% breakdown.breakdown.optionalServices.forEach(svc => { %>
+            <div class="flex justify-between">
+              <span class="text-slate-400"><%= svc.name %> (<%= svc.billingType === 'per_night' ? cruise.nights + ' nights' : '1x' %>)</span>
+              <span class="text-white font-medium">$<%= svc.totalCost.toFixed(2) %></span>
+            </div>
+          <% }); %>
+          <div class="flex justify-between font-semibold text-blue-300 pt-2 border-t border-slate-700">
+            <span>Services Total:</span>
+            <span>$<%= breakdown.breakdown.servicesTotal.toFixed(2) %></span>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Pre-Tax Subtotal -->
+    <div class="mb-6 pb-6 border-b border-slate-700">
+      <div class="flex justify-between font-semibold text-base">
+        <span class="text-slate-300">Pre-Tax Subtotal:</span>
+        <span class="text-white text-lg">$<%= breakdown.breakdown.preTaxSubtotal.toFixed(2) %></span>
+      </div>
+    </div>
+
+    <!-- Promo Code Application -->
+    <% if (breakdown.breakdown.promoApplied) { %>
+      <div class="mb-6 pb-6 border-b border-slate-700">
+        <div class="flex justify-between text-sm">
+          <span class="text-purple-400">Promo: <%= breakdown.breakdown.promoApplied.code %> 
+            <% if (breakdown.breakdown.promoApplied.discountType === 'percentage') { %>
+              (<%= breakdown.breakdown.promoApplied.discountValue %>%)
+            <% } else { %>
+              (Fixed)
+            <% } %>
+          </span>
+          <span class="text-purple-400 font-medium">-$<%= breakdown.breakdown.promoDiscount.toFixed(2) %></span>
+        </div>
+        <div class="flex justify-between font-semibold text-blue-300 mt-2">
+          <span>After Promo:</span>
+          <span>$<%= breakdown.breakdown.postPromoAmount.toFixed(2) %></span>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Tax -->
+    <div class="mb-6 pb-6 border-b border-slate-700">
+      <div class="flex justify-between text-sm">
+        <span class="text-slate-400">Tax (<%= (breakdown.breakdown.taxRate * 100).toFixed(0) %>%)</span>
+        <span class="text-slate-300">$<%= breakdown.breakdown.taxAmount.toFixed(2) %></span>
+      </div>
+    </div>
+
+    <!-- Grand Total -->
+    <div class="flex justify-between items-center">
+      <span class="text-xl font-bold text-white">Grand Total:</span>
+      <span class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+        $<%= breakdown.breakdown.totalPrice.toFixed(2) %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Apply Promo Code Form -->
+  <% if (!breakdown.breakdown.promoApplied) { %>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 mb-8">
+      <h3 class="text-lg font-bold text-blue-200 mb-4">🎟️ Have a Promo Code?</h3>
+      
+      <form action="/booking/quote" method="POST" class="flex gap-2">
+        <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
+        <input type="hidden" name="adultsCount" value="<%= breakdown.inputs.adultsCount %>">
+        <input type="hidden" name="children" value='<%= JSON.stringify(breakdown.inputs.children) %>'>
+        <input type="hidden" name="services" value='<%= JSON.stringify(breakdown.inputs.optionalServices) %>'>
+        
+        <input type="text" name="promoCode" placeholder="Enter promo code" class="flex-1 bg-slate-800/50 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none">
+        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white font-medium px-6 py-2 rounded transition">
+          Apply
+        </button>
+      </form>
+    </div>
+  <% } %>
+
+  <!-- Confirm Booking -->
+  <div class="flex gap-4">
+    <a href="/" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded text-center transition">
+      ← Back to Cruises
+    </a>
+    
+    <form action="/booking/confirm" method="POST" class="flex-1">
+      <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
+      <input type="hidden" name="adultsCount" value="<%= breakdown.inputs.adultsCount %>">
+      <input type="hidden" name="children" value='<%= JSON.stringify(breakdown.inputs.children) %>'>
+      <input type="hidden" name="services" value='<%= JSON.stringify(breakdown.inputs.optionalServices) %>'>
+      <% if (breakdown.breakdown.promoApplied) { %>
+        <input type="hidden" name="promoCode" value="<%= breakdown.breakdown.promoApplied.code %>">
+      <% } %>
+      
+      <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-4 rounded transition text-lg">
+        ✓ Confirm Booking
+      </button>
+    </form>
+  </div>
+</div>
