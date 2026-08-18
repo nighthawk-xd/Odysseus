@@ -6,9 +6,10 @@ This is a comprehensive cruise booking backend server featuring an isolated, dyn
 1. [Directory Structure](#directory-structure)
 2. [Setup and Installation](#setup-and-installation)
 3. [Running the Application](#running-the-application)
-4. [API Endpoints](#api-endpoints)
-5. [Running Tests](#running-tests)
-6. [Business Logic Details](#business-logic-details)
+4. [Web Interface](#web-interface)
+5. [API Endpoints](#api-endpoints)
+6. [Running Tests](#running-tests)
+7. [Business Logic Details](#business-logic-details)
 
 ---
 
@@ -40,16 +41,28 @@ cruise-booking-system/
 │   ├── controllers/
 │   │   ├── bookingController.js
 │   │   ├── cruiseController.js
-│   │   └── customerController.js
+│   │   ├── customerController.js
+│   │   └── uiController.js
 │   ├── routes/
 │   │   ├── bookingRoutes.js
 │   │   ├── cruiseRoutes.js
 │   │   ├── customerRoutes.js
+│   │   ├── uiRoutes.js
 │   │   └── index.js
+│   ├── views/
+│   │   ├── layout.ejs
+│   │   ├── cruises.ejs
+│   │   ├── quote.ejs
+│   │   ├── quote-display.ejs
+│   │   ├── confirmation.ejs
+│   │   └── error.ejs
 │   └── seed/
 │       └── seed.js
+├── public/
+│   └── styles.css
 └── tests/
-    └── pricing.test.js
+    ├── pricing.test.js
+    └── integration.test.js
 ```
 
 ---
@@ -83,6 +96,37 @@ Start the Express server with nodemon for live reloading:
 npm run dev
 ```
 The server will bind to `http://localhost:3000` (default) or the port configured in `.env`.
+
+---
+
+## Web Interface
+
+The system includes a modern, responsive web interface built with EJS templates and Tailwind CSS for styling. Access the web interface at `http://localhost:3000` after starting the server.
+
+### Features
+
+- **Cruise Listing Page** (`/`): Browse all available cruises with capacity information
+- **Booking Form** (`/booking/form`): Select passengers, optional services, and enter promo codes
+- **Price Quote Display** (`/booking/quote`): View detailed itemized price breakdown before confirming
+- **Confirmation Page** (`/booking/confirm`): Receive booking confirmation with frozen price breakdown
+- **Error Handling**: User-friendly error pages for booking failures
+
+### User Flow
+
+1. Browse available cruises on the homepage
+2. Click "Book Now" on a desired cruise
+3. Specify number of adults and children (with ages)
+4. Select optional services (insurance, Wi-Fi, shore excursions)
+5. Apply promo codes (optional)
+6. Review detailed price breakdown
+7. Confirm booking and receive confirmation with booking reference
+
+### Styling
+
+The web interface uses:
+- **Tailwind CSS** via CDN for responsive, modern styling
+- **Custom CSS** (`/public/styles.css`) as fallback for enhanced styling
+- **EJS templates** for server-side rendering with dynamic data
 
 ---
 
