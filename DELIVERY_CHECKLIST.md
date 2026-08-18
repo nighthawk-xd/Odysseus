@@ -18,8 +18,9 @@ Generated: 2026-08-18 | Time Remaining: ~110 minutes (exercise duration)
   - Config layer (database setup)
   - Data layer (11 Sequelize models with relationships)
   - Service layer (pricing engine, promo validation)
-  - Controller layer (booking, cruise, customer)
-  - Route layer (API endpoints)
+  - Controller layer (booking, cruise, customer, UI)
+  - Route layer (API endpoints + UI routes)
+  - View layer (6 EJS templates with Tailwind CSS styling)
   - Seed data (Odysseus brief data + configurations)
   
 - ✅ **Well-commented code** with comprehensive JSDoc for all functions including:
@@ -40,6 +41,10 @@ Generated: 2026-08-18 | Time Remaining: ~110 minutes (exercise duration)
   - Request/response payload examples
   - Status codes and error handling
   - Requirement mappings for each endpoint
+- ✅ **Web interface documentation**:
+  - Features and user flow
+  - Styling approach (Tailwind CSS + custom CSS)
+  - View templates and routing
 - ✅ **Running tests** instructions
 
 ### E. Git Repository
@@ -57,6 +62,9 @@ Generated: 2026-08-18 | Time Remaining: ~110 minutes (exercise duration)
   11. test: comprehensive test suites
   12. docs: requirement & design documentation
   13. docs: README API documentation
+  14. feat: web interface with EJS templates
+  15. feat: UI controller and routes
+  16. feat: Tailwind CSS styling
 
 ---
 
@@ -74,6 +82,15 @@ Generated: 2026-08-18 | Time Remaining: ~110 minutes (exercise duration)
 | **8** | Historical price integrity | Frozen JSON snapshot stored in `Order.frozenPriceBreakdown` | [bookingController.js](src/controllers/bookingController.js#L260) |
 | **9** | Quoted price = charged price | Quote persists breakdown; booking references quote ID or recalculates identically | [bookingController.js](src/controllers/bookingController.js#L115) |
 | **10** | No hardcoded rules | All pricing fetched from database (AgeBand, GroupDiscountTier, OptionalServiceConfig, GlobalSetting) | [pricingService.js](src/services/pricingService.js#L54) |
+
+### Web Interface Features ✅
+- **Cruise listing page** with responsive grid layout
+- **Interactive booking form** with dynamic passenger selection
+- **Real-time price calculation** with itemized breakdown display
+- **Promo code application** with validation feedback
+- **Booking confirmation** with frozen price breakdown and reference number
+- **Error handling** with user-friendly error pages
+- **Responsive design** using Tailwind CSS with custom fallback
 
 ---
 
@@ -263,9 +280,13 @@ cruise-booking-system/
 │   ├── config/db.js                  # Database configuration
 │   ├── models/                       # ✅ 11 Sequelize models
 │   ├── services/                     # ✅ Pricing & promo validation logic
-│   ├── controllers/                  # ✅ API request handlers
-│   ├── routes/                       # ✅ API route definitions
+│   ├── controllers/                  # ✅ API & UI request handlers
+│   ├── routes/                       # ✅ API & UI route definitions
+│   ├── views/                        # ✅ EJS templates for web interface
 │   └── seed/seed.js                  # ✅ Database initialization
+│
+├── public/
+│   └── styles.css                    # ✅ Custom CSS styling
 │
 └── tests/
     ├── pricing.test.js               # ✅ 12 unit tests

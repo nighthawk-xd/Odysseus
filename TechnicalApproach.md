@@ -1,6 +1,6 @@
 # Technical Approach & Architecture
 
-This document describes the architectural layout, database models, and internal workings of the Cruise Booking System.
+This document describes the architectural layout, database models, internal workings, and stretch goal accommodations for the Cruise Booking System.
 
 ## 1. Architectural Decisions
 
@@ -35,11 +35,12 @@ erDiagram
 
     CRUISE {
         integer id PK
-        string name
+        string cruiseLine
+        string ship
         string destination
-        date departureDate
-        integer durationDays
+        integer nights
         decimal basePrice
+        date departureDate
         integer capacityLeft
     }
 
@@ -166,12 +167,12 @@ Calculates the dynamic price breakdown step-by-step:
 5. Calculates optional services (flat fees vs. per-night fees) based on database rules.
 6. Computes pre-tax subtotal.
 7. Applies promo code deductions (percentage or flat, capped at subtotal).
-8. Applies flat tax rate (e.g., 12%) from database settings on the post-promo subtotal.
+8. Applies flat tax rate (12%) from database settings on the post-promo subtotal.
 
 ### B. Promo Service (`promoService.js`)
 Validates a promotional code:
 1. Resolves promo code by name.
-2. Checks expiration date.
+2. Checks validity date window (`validFrom` / `validTo` / `expirationDate`).
 3. Checks global usage count (`usesCount < maxUses`).
 4. Checks minimum spend threshold against pre-tax subtotal.
 5. Queries `PromoRedemption` to verify customer does not exceed `maxUsesPerCustomer`.
@@ -186,3 +187,30 @@ Validates a promotional code:
 * `POST /api/bookings`: Confirms a booking. Accepts either a `quoteId` (guaranteeing price matching) or direct parameters. Executes capacity/promo checks atomically within a transaction.
 * `GET /api/bookings/:id`: Retrieves a completed order and its immutable `frozenPriceBreakdown`.
 * `GET /health`: Outputs server status and db connectivity checks.
+
+---
+
+## 5. Stretch Goals Accommodation Strategy (Section 7)
+
+Per Section 7 of the brief, here is how the architecture is designed to accommodate advanced features:
+
+### A. Admin Capability (CRUD Interfaces)
+* **Design Integration**: Because all pricing parameters (`AgeBand`, `GroupDiscountTier`, `OptionalServiceConfig`, `GlobalSetting`, `Cruise`, `PromoCode`) live in database models, building an admin capability simply requires exposing CRUD controllers (`/api/admin/cruises`, `/api/admin/promos`, `/api/admin/rules`).
+* **Audit Trail**: Any edits to pricing rules immediately affect new quotes, while historical orders remain 100% untouched due to `Order.frozenPriceBreakdown`.
+
+### B. Three-Role System (Admin, Agent, Customer)
+* **RBAC Matrix**:
+  * **Customer**: Can search cruises, generate quotes, enter promo codes, and confirm their own bookings.
+  * **Agent**: Can search cruises, generate quotes, place bookings on behalf of any customer, apply agent-exclusive override codes, and view booking lookup records.
+  * **Admin**: Full read/write access to catalog, pricing rules, promo management, capacity adjustments, and system analytics.
+
+### C. System Infrastructure (Auth, Rate Limiting, Logging, Monitoring)
+1. **Authentication & Authorization**:
+   * Integrate JSON Web Tokens (JWT) using `jsonwebtoken` and `bcryptjs`.
+   * Pass bearer tokens in HTTP headers (`Authorization: Bearer <token>`). Attach `req.user` with role claims (`CUSTOMER`, `AGENT`, `ADMIN`) to evaluate middleware access control.
+2. **Rate Limiting**:
+   * Implement `express-rate-limit` middleware on critical endpoints to mitigate DDoS and brute-force promo redemption attempts (e.g., max 10 quote requests per minute per IP).
+3. **Structured Logging**:
+   * Integrate `winston` and `morgan` HTTP loggers to write JSON-structured log files (`combined.log`, `error.log`) for all transaction attempts, promo code rejections, and capacity failures.
+4. **Health & Monitoring**:
+   * Expose Prometheus metrics at `/metrics` using `prom-client` to monitor API latency, transaction failure rates, active database connections, and memory usage.
