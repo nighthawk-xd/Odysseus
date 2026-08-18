@@ -4,41 +4,55 @@
     <p class="text-slate-300"><%= cruise.ship %> • <%= cruise.destination %> • <%= cruise.nights %> nights</p>
   </div>
 
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="bg-red-900/30 border border-red-500/50 rounded-lg p-4 mb-6">
+      <p class="text-red-300 font-medium">❌ <%= error %></p>
+    </div>
+  <% } %>
+
   <form action="/booking/quote" method="POST" class="space-y-8">
     <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
-    <input type="hidden" name="customerId" value="1"> <!-- Default to first customer for demo -->
+    <input type="hidden" name="customerId" value="1">
 
     <!-- Passengers Section -->
     <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
       <h3 class="text-lg font-bold text-blue-200 mb-4">👥 Passengers</h3>
-      
+
       <div class="mb-6">
-        <label class="block text-sm font-medium mb-2">Number of Adults (minimum 1)</label>
+        <label class="block text-sm font-medium mb-2">Number of Adults (minimum 1, maximum 6 total passengers)</label>
         <input type="number" name="adultsCount" min="1" max="6" value="1" required class="w-full bg-slate-800/50 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none">
       </div>
 
       <div class="mb-4">
-        <label class="block text-sm font-medium mb-2">Children (Age 0-17)</label>
-        <div id="childrenContainer" class="space-y-2 mb-3">
-          <!-- Children inputs added dynamically -->
-        </div>
+        <label class="block text-sm font-medium mb-2">Children (Age 0–17)</label>
+        <div id="childrenContainer" class="space-y-2 mb-3"></div>
         <button type="button" onclick="addChild()" class="text-blue-400 hover:text-blue-300 text-sm font-medium">+ Add Child</button>
       </div>
 
-      <div class="bg-slate-900/50 rounded p-3 text-sm text-slate-300">
-        <p><strong>Age Band Pricing:</strong></p>
-        <ul class="mt-2 space-y-1">
-          <li>• Ages 0-4: Free (0%)</li>
-          <li>• Ages 5-11: 50% of adult fare</li>
-          <li>• Ages 12-17: 75% of adult fare</li>
-        </ul>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900/50 rounded p-3 text-sm text-slate-300">
+          <p class="font-semibold text-blue-200 mb-2">Age Band Pricing</p>
+          <ul class="space-y-1">
+            <li>• Ages 0–4: Free (0%)</li>
+            <li>• Ages 5–11: 50% of adult fare</li>
+            <li>• Ages 12–17: 75% of adult fare</li>
+          </ul>
+        </div>
+        <div class="bg-slate-900/50 rounded p-3 text-sm text-slate-300">
+          <p class="font-semibold text-blue-200 mb-2">Group Discounts (on fares)</p>
+          <ul class="space-y-1">
+            <li>• 1–2 passengers: 0%</li>
+            <li>• 3–4 passengers: 5% off</li>
+            <li>• 5–6 passengers: 10% off</li>
+          </ul>
+        </div>
       </div>
     </div>
 
     <!-- Optional Services Section -->
     <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
       <h3 class="text-lg font-bold text-blue-200 mb-4">🎁 Optional Services</h3>
-      
+
       <div class="space-y-3">
         <label class="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" name="optionalServices" value="insurance" class="w-4 h-4 accent-blue-500">
@@ -46,7 +60,7 @@
         </label>
         <label class="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" name="optionalServices" value="wifi" class="w-4 h-4 accent-blue-500">
-          <span class="text-sm"><strong>Wi-Fi Package:</strong> $15 per person per night (<%= cruise.nights * 15 %> for this cruise)</span>
+          <span class="text-sm"><strong>Wi-Fi Package:</strong> $15 per person per night (<%= cruise.nights %> nights)</span>
         </label>
         <label class="flex items-center gap-3 cursor-pointer">
           <input type="checkbox" name="optionalServices" value="shoreExcursion" class="w-4 h-4 accent-blue-500">
@@ -58,29 +72,27 @@
     <!-- Promo Code Section -->
     <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
       <h3 class="text-lg font-bold text-blue-200 mb-4">🎟️ Promo Code (Optional)</h3>
-      
+
       <input type="text" name="promoCode" placeholder="Enter promo code (e.g., SUMMER10, FIRST150)" class="w-full bg-slate-800/50 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:border-blue-400 focus:outline-none mb-2">
-      
+
       <div class="text-xs text-slate-400">
-        <p>Available codes: SUMMER10 (10%), FIRST150 ($150 off), CREW25 (25%)</p>
+        <p>Available codes: SUMMER10 (10% off), FIRST150 ($150 off), CREW25 (25% off)</p>
       </div>
     </div>
 
     <!-- Submit Button -->
     <div class="flex gap-4">
-      <a href="/" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded text-center transition">
-        ← Back
+      <a href="/cruises" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-3 px-4 rounded text-center transition">
+        ← Back to Cruises
       </a>
       <button type="submit" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-4 rounded transition text-lg">
-        See Price Breakdown →
+        Get Price Quote →
       </button>
     </div>
   </form>
 </div>
 
 <script>
-  let childCount = 0;
-  
   function addChild() {
     const container = document.getElementById('childrenContainer');
     const index = container.children.length;
@@ -96,24 +108,22 @@
     container.appendChild(childDiv);
   }
 
-  // Convert form data to JSON before submit
   document.querySelector('form').addEventListener('submit', function(e) {
     const childAges = Array.from(document.querySelectorAll('input[name="childrenAges"]')).map(input => ({
       age: parseInt(input.value)
     })).filter(c => !isNaN(c.age));
-    
+
     const services = {};
     document.querySelectorAll('input[name="optionalServices"]:checked').forEach(checkbox => {
       services[checkbox.value] = true;
     });
-    
-    // Convert to hidden fields for form submission
+
     const childrenInput = document.createElement('input');
     childrenInput.type = 'hidden';
     childrenInput.name = 'children';
     childrenInput.value = JSON.stringify(childAges);
     this.appendChild(childrenInput);
-    
+
     const servicesInput = document.createElement('input');
     servicesInput.type = 'hidden';
     servicesInput.name = 'services';

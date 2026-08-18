@@ -1,0 +1,120 @@
+<!-- Hero Section -->
+<section class="text-center py-16 mb-12">
+  <div class="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/30 rounded-full px-4 py-1.5 text-sm text-blue-300 mb-6">
+    <span>🚢</span>
+    <span>Odysseus Solutions — Campus Placement Assessment</span>
+  </div>
+  <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-blue-300 via-purple-300 to-blue-300 bg-clip-text text-transparent">
+    Your Dream Cruise Awaits
+  </h1>
+  <p class="text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+    Book with confidence using our dynamic pricing engine — transparent breakdowns, promo codes, and locked-in quotes.
+  </p>
+  <div class="flex flex-col sm:flex-row gap-4 justify-center">
+    <a href="/cruises" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg">
+      Browse Available Cruises →
+    </a>
+    <a href="#how-it-works" class="bg-white/10 hover:bg-white/20 border border-blue-400/30 text-white font-medium py-3 px-8 rounded-lg transition">
+      How It Works
+    </a>
+  </div>
+  <% if (typeof availableCount !== 'undefined') { %>
+    <p class="text-slate-400 text-sm mt-6"><%= availableCount %> cruise<%= availableCount === 1 ? '' : 's' %> available to book right now</p>
+  <% } %>
+</section>
+
+<!-- Features -->
+<section class="mb-16">
+  <h2 class="text-2xl font-bold text-center mb-8">Why Book With Odysseus?</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
+      <div class="text-3xl mb-3">💰</div>
+      <h3 class="font-bold text-blue-200 mb-2">Dynamic Pricing</h3>
+      <p class="text-sm text-slate-400">Age-band fares, group discounts, and optional services calculated in real time from database rules.</p>
+    </div>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
+      <div class="text-3xl mb-3">🎟️</div>
+      <h3 class="font-bold text-blue-200 mb-2">Promo Codes</h3>
+      <p class="text-sm text-slate-400">Apply SUMMER10, FIRST150, or CREW25 — validated for expiry, usage limits, and minimum spend.</p>
+    </div>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
+      <div class="text-3xl mb-3">🔒</div>
+      <h3 class="font-bold text-blue-200 mb-2">Quote-Locked Price</h3>
+      <p class="text-sm text-slate-400">Your quoted price is saved for 24 hours — what you see is exactly what you pay at checkout.</p>
+    </div>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
+      <div class="text-3xl mb-3">📋</div>
+      <h3 class="font-bold text-blue-200 mb-2">Full Audit Trail</h3>
+      <p class="text-sm text-slate-400">Every booking stores a frozen price breakdown — reconstructable forever, even after rules change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="mb-16">
+  <h2 class="text-2xl font-bold text-center mb-8">How Booking Works</h2>
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
+      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+      <h3 class="font-bold text-white mb-2 mt-2">Choose a Cruise</h3>
+      <p class="text-sm text-slate-400">Browse available sailings with live capacity and adult fare pricing.</p>
+    </div>
+    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
+      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+      <h3 class="font-bold text-white mb-2 mt-2">Add Travellers</h3>
+      <p class="text-sm text-slate-400">Specify adults and children with ages for age-band fare reductions (0–4 free).</p>
+    </div>
+    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
+      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+      <h3 class="font-bold text-white mb-2 mt-2">Review Quote</h3>
+      <p class="text-sm text-slate-400">See itemized fares, group discount, services, promo, 12% tax, and grand total.</p>
+    </div>
+    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
+      <span class="absolute -top-3 -left-3 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center font-bold text-sm">4</span>
+      <h3 class="font-bold text-white mb-2 mt-2">Confirm &amp; Sail</h3>
+      <p class="text-sm text-slate-400">Lock your booking with a unique reference number and frozen price snapshot.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing Rules -->
+<section class="mb-16">
+  <h2 class="text-2xl font-bold text-center mb-8">Pricing at a Glance</h2>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
+      <h3 class="font-bold text-blue-200 mb-4">👶 Child Age Bands</h3>
+      <ul class="space-y-2 text-sm text-slate-300">
+        <li class="flex justify-between"><span>Ages 0–4 (Infants)</span><span class="text-green-400 font-medium">Free</span></li>
+        <li class="flex justify-between"><span>Ages 5–11 (Kids)</span><span class="text-green-400 font-medium">50% off</span></li>
+        <li class="flex justify-between"><span>Ages 12–17 (Teens)</span><span class="text-green-400 font-medium">75% off</span></li>
+      </ul>
+    </div>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
+      <h3 class="font-bold text-blue-200 mb-4">👥 Group Discounts</h3>
+      <ul class="space-y-2 text-sm text-slate-300">
+        <li class="flex justify-between"><span>1–2 passengers</span><span class="text-slate-400">0%</span></li>
+        <li class="flex justify-between"><span>3–4 passengers</span><span class="text-green-400 font-medium">5% off fares</span></li>
+        <li class="flex justify-between"><span>5–6 passengers</span><span class="text-green-400 font-medium">10% off fares</span></li>
+      </ul>
+      <p class="text-xs text-slate-500 mt-3">Applied to cruise fares only, before optional services.</p>
+    </div>
+    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
+      <h3 class="font-bold text-blue-200 mb-4">🎁 Optional Services</h3>
+      <ul class="space-y-2 text-sm text-slate-300">
+        <li class="flex justify-between"><span>Travel Insurance</span><span class="text-white">$50/person</span></li>
+        <li class="flex justify-between"><span>Wi-Fi Package</span><span class="text-white">$15/person/night</span></li>
+        <li class="flex justify-between"><span>Shore Excursion</span><span class="text-white">$100/person</span></li>
+      </ul>
+      <p class="text-xs text-slate-500 mt-3">12% tax applied to post-promo amount.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="text-center bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-400/30 rounded-xl p-12">
+  <h2 class="text-3xl font-bold mb-4">Ready to Set Sail?</h2>
+  <p class="text-slate-300 mb-8 max-w-xl mx-auto">Explore our handpicked cruise packages and book your next adventure with full price transparency.</p>
+  <a href="/cruises" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-10 rounded-lg transition text-lg">
+    View Available Cruises →
+  </a>
+</section>

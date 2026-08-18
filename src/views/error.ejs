@@ -1,13 +1,26 @@
 <div class="py-8 max-w-4xl mx-auto">
-  <div class="mb-8">
-    <h2 class="text-3xl font-bold text-red-400 mb-2">❌ Error</h2>
-    <p class="text-slate-300"><%= error %></p>
+  <div class="mb-8 text-center">
+    <div class="text-5xl mb-4">❌</div>
+    <h2 class="text-3xl font-bold text-red-400 mb-2">Something Went Wrong</h2>
+    <p class="text-slate-300 text-lg"><%= error %></p>
   </div>
 
   <div class="bg-red-900/20 border border-red-500/30 rounded-lg p-6 mb-8">
-    <p class="text-red-300 text-sm mb-4">Something went wrong with your booking. Please try again or contact support.</p>
-    <a href="/" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded transition">
+    <h3 class="font-semibold text-red-300 mb-3">Common reasons:</h3>
+    <ul class="text-sm text-slate-400 space-y-2">
+      <li>• Promo code expired, invalid, or usage limit reached</li>
+      <li>• Not enough capacity left on the selected cruise</li>
+      <li>• Quote expired (quotes are valid for 24 hours)</li>
+      <li>• Passenger count exceeds the 6-person limit</li>
+    </ul>
+  </div>
+
+  <div class="flex flex-col sm:flex-row gap-4 justify-center">
+    <a href="/cruises" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded transition text-center">
       ← Back to Cruises
+    </a>
+    <a href="/" class="inline-block bg-white/10 hover:bg-white/20 border border-blue-400/30 text-white font-medium py-3 px-6 rounded transition text-center">
+      Go to Home
     </a>
   </div>
 </div>

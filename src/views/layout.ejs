@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Odysseus Cruise Booking</title>
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' | ' : '' %>Odysseus Cruise Booking</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css">
   <style>
     body { font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
   </style>
@@ -12,11 +13,14 @@
 <body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white min-h-screen">
   <nav class="bg-black/40 backdrop-blur border-b border-blue-500/20 py-4">
     <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
-      <div class="flex items-center gap-2">
+      <a href="/" class="flex items-center gap-2 hover:opacity-90 transition">
         <span class="text-2xl">🚢</span>
-        <h1 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Odysseus Cruises</h1>
+        <span class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Odysseus Cruises</span>
+      </a>
+      <div class="flex items-center gap-6">
+        <a href="/" class="text-sm <%= typeof activeNav !== 'undefined' && activeNav === 'home' ? 'text-white font-medium' : 'text-blue-300 hover:text-blue-200' %> transition">Home</a>
+        <a href="/cruises" class="text-sm <%= typeof activeNav !== 'undefined' && activeNav === 'cruises' ? 'text-white font-medium' : 'text-blue-300 hover:text-blue-200' %> transition">Browse Cruises</a>
       </div>
-      <a href="/" class="text-sm text-blue-300 hover:text-blue-200 transition">← Back to Search</a>
     </div>
   </nav>
   
@@ -24,7 +28,7 @@
     <%- body %>
   </main>
   
-  <footer class="text-center text-sm text-slate-400 py-8 mt-12">
+  <footer class="text-center text-sm text-slate-400 py-8 mt-12 border-t border-blue-500/10">
     Odysseus Solutions © 2026 | Campus Placement Technical Assessment
   </footer>
 </body>

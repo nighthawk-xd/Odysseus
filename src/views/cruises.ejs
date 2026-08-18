@@ -1,25 +1,33 @@
 <div class="py-8">
   <div class="text-center mb-12">
-    <h2 class="text-4xl font-bold mb-2">Find Your Dream Cruise</h2>
-    <p class="text-slate-300">Explore available cruise packages and book your adventure</p>
+    <h2 class="text-4xl font-bold mb-2">Available Cruises</h2>
+    <p class="text-slate-300">Bookable sailings with remaining capacity — select your adventure below</p>
   </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="bg-red-900/30 border border-red-500/50 rounded-lg p-4 mb-6 max-w-2xl mx-auto text-center">
+      <p class="text-red-300 font-medium"><%= error %></p>
+    </div>
+  <% } %>
 
   <% if (cruises && cruises.length > 0) { %>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <% cruises.forEach(cruise => { %>
         <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg overflow-hidden hover:border-blue-400/60 transition group">
           <div class="p-6">
-            <!-- Cruise Header -->
             <div class="mb-4">
               <h3 class="text-xl font-bold text-blue-200 group-hover:text-blue-100 transition"><%= cruise.ship %></h3>
               <p class="text-sm text-slate-400"><%= cruise.cruiseLine %></p>
             </div>
 
-            <!-- Cruise Details -->
             <div class="space-y-3 mb-6 text-sm">
               <div class="flex justify-between">
                 <span class="text-slate-400">Destination:</span>
                 <span class="text-white font-medium"><%= cruise.destination %></span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Departure:</span>
+                <span class="text-white font-medium"><%= new Date(cruise.departureDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">Duration:</span>
@@ -30,34 +38,25 @@
                 <span class="text-green-400 font-bold text-lg">$<%= parseFloat(cruise.basePrice).toFixed(2) %></span>
               </div>
               <div class="flex justify-between">
-                <span class="text-slate-400">Capacity Left:</span>
-                <span class="<%= cruise.capacityLeft > 0 ? 'text-green-400' : 'text-red-400' %> font-medium">
-                  <%= cruise.capacityLeft > 0 ? cruise.capacityLeft + ' spots' : 'SOLD OUT' %>
-                </span>
+                <span class="text-slate-400">Spots Left:</span>
+                <span class="text-green-400 font-medium"><%= cruise.capacityLeft %> spots</span>
               </div>
             </div>
 
-            <!-- Booking Button -->
-            <% if (cruise.capacityLeft > 0) { %>
-              <form action="/booking/form" method="POST" class="w-full">
-                <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
-                <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium py-2 px-4 rounded transition">
-                  Book Now →
-                </button>
-              </form>
-            <% } else { %>
-              <button disabled class="w-full bg-slate-600 text-slate-400 font-medium py-2 px-4 rounded cursor-not-allowed">
-                Sold Out
+            <form action="/booking/form" method="POST" class="w-full">
+              <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
+              <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium py-2 px-4 rounded transition">
+                Book Now →
               </button>
-            <% } %>
+            </form>
           </div>
         </div>
       <% }); %>
     </div>
   <% } else { %>
     <div class="text-center py-12">
-      <p class="text-slate-400 mb-4">No cruises available at the moment.</p>
-      <a href="/" class="text-blue-400 hover:text-blue-300">← Try again</a>
+      <p class="text-slate-400 mb-4">No cruises available at the moment. All sailings are currently sold out.</p>
+      <a href="/" class="text-blue-400 hover:text-blue-300">← Back to Home</a>
     </div>
   <% } %>
 </div>
