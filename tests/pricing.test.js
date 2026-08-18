@@ -1,11 +1,11 @@
 const { calculatePrice } = require('../src/services/pricingService');
 const { validatePromoCode } = require('../src/services/promoService');
-const {
-  sequelize,
-  Customer,
-  PromoCode,
-  Order,
-  PromoRedemption,
+const { 
+  sequelize, 
+  Customer, 
+  PromoCode, 
+  Order, 
+  PromoRedemption, 
   Cruise,
   AgeBand,
   GroupDiscountTier,
@@ -19,11 +19,11 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
-
+    
     // Sync database and seed required business rules
     await sequelize.sync({ force: true });
 
-    // Seed Cruises
+    // Seed Cruises (Wonder of the Seas)
     testCruise = await Cruise.create({
       id: 1,
       cruiseLine: 'Royal Caribbean',
@@ -57,10 +57,10 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
       { minPassengers: 5, maxPassengers: 6, discountPercentage: 0.10 }, // 10%
     ]);
 
-    // Seed Optional Services (Req 10)
+    // Seed Optional Services (Section 5.4: $80 Insurance, $120 Excursion, $15 Wi-Fi/night)
     await OptionalServiceConfig.bulkCreate([
-      { name: 'insurance', price: 50.00, billingType: 'flat' },
-      { name: 'excursion', price: 100.00, billingType: 'flat' },
+      { name: 'insurance', price: 80.00, billingType: 'flat' },
+      { name: 'excursion', price: 120.00, billingType: 'flat' },
       { name: 'wifi', price: 15.00, billingType: 'per_night' }, // Per-night
     ]);
 
@@ -75,7 +75,7 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
   });
 
   describe('1. Pure Dynamic Pricing Logic (pricingService.js)', () => {
-
+    
     test('TC-PR-01: Adult passengers pay full base fare (100% / $1000)', async () => {
       const result = await calculatePrice({
         cruiseId: 1,
@@ -182,10 +182,10 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
         children: [{ age: 5 }], // 3 passengers total
         optionalServices: { insurance: true }
       });
-      // Insurance cost: $50 * 3 passengers = $150.
+      // Insurance cost: $80 * 3 passengers = $240.
       const serviceLine = result.breakdown.optionalServices.find(s => s.name === 'insurance');
-      expect(serviceLine.totalCost).toBe(150.00);
-      expect(result.breakdown.servicesTotal).toBe(150.00);
+      expect(serviceLine.totalCost).toBe(240.00);
+      expect(result.breakdown.servicesTotal).toBe(240.00);
     });
 
     test('TC-PR-11: Optional services: per-night price (Wi-Fi) applies correctly', async () => {
@@ -203,12 +203,12 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
     test('TC-PR-12: Calculation order is correct', async () => {
       // 2 adults ($2000) + 1 child age 10 ($500) = $2500 base fare subtotal
       // Group Discount (5% on fare) = -$125 -> $2375 discounted fare.
-      // Add Insurance ($50 * 3) = $150.
-      // Pre-tax subtotal = $2375 + $150 = $2525.
-      // Apply 10% promo (using mock) = $252.50 discount.
-      // Taxable amount = $2525 - $252.50 = $2272.50.
-      // Tax (12% of 2272.50) = $272.70.
-      // Total price = $2272.50 + $272.70 = $2545.20.
+      // Add Insurance ($80 * 3) = $240.
+      // Pre-tax subtotal = $2375 + $240 = $2615.
+      // Apply 10% promo = $261.50 discount.
+      // Post-promo amount = $2615 - $261.50 = $2353.50.
+      // Tax (12% of 2353.50) = $282.42.
+      // Total price = $2353.50 + $282.42 = $2635.92.
       const promoMock = { code: 'PROMO10', discountType: 'percentage', discountValue: 10.00 };
       const result = await calculatePrice({
         cruiseId: 1,
@@ -220,11 +220,11 @@ describe('Cruise Booking System - Pricing Engine & Promo Validation Tests', () =
 
       expect(result.breakdown.subtotalFare).toBe(2500.00);
       expect(result.breakdown.discountedFare).toBe(2375.00);
-      expect(result.breakdown.servicesTotal).toBe(150.00);
-      expect(result.breakdown.preTaxSubtotal).toBe(2525.00);
-      expect(result.breakdown.promoDiscount).toBe(252.50);
-      expect(result.breakdown.taxAmount).toBe(272.70);
-      expect(result.breakdown.totalPrice).toBe(2545.20);
+      expect(result.breakdown.servicesTotal).toBe(240.00);
+      expect(result.breakdown.preTaxSubtotal).toBe(2615.00);
+      expect(result.breakdown.promoDiscount).toBe(261.50);
+      expect(result.breakdown.taxAmount).toBe(282.42);
+      expect(result.breakdown.totalPrice).toBe(2635.92);
     });
   });
 
