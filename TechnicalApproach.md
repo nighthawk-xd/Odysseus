@@ -10,6 +10,7 @@ We follow a modular MVC/Service pattern to ensure high testability, maintainabil
 * **Dynamic Configuration (Req 10)**: All pricing engine parameters (age bands, group discount percentages, optional service rates, global tax rates) are database-driven to allow changes without code updates.
 * **Quote-Locked Booking (Req 9)**: The checkout flow offers a two-stage transaction. First, generating a quote persists the breakdown to a `Quote` model. Second, confirmation locks the booking to this quote ID to guarantee the quoted price equals the charged price.
 * **Concurrency Safety (Req 5, Req 6, & Assumption 8)**: Cruise capacity decrements and promo uses increments are handled inside database transactions using atomic conditional updates (conditional `WHERE` check with `sequelize.literal` calculations).
+* **Web Interface Layer**: A modern, responsive web UI built with EJS templates and Tailwind CSS provides an intuitive booking flow while leveraging the same underlying API services for consistency.
 
 ---
 
@@ -119,7 +120,42 @@ erDiagram
 
 ---
 
-## 3. Core Logic & Services
+## 3. Web Interface Architecture
+
+### A. View Layer (EJS Templates)
+The web interface uses server-side rendering with EJS templates for a seamless user experience:
+
+- **layout.ejs**: Base template with navigation, footer, and common styling
+- **cruises.ejs**: Cruise listing page with grid layout and booking buttons
+- **quote.ejs**: Booking form with passenger selection, optional services, and promo code input
+- **quote-display.ejs**: Detailed price breakdown with itemized costs and promo application
+- **confirmation.ejs**: Booking confirmation with frozen price breakdown and reference number
+- **error.ejs**: User-friendly error pages for booking failures
+
+### B. UI Controller Layer
+The `uiController.js` handles web-specific logic while reusing core services:
+
+- **listCruises()**: Fetches and renders available cruises
+- **showBookingForm()**: Displays booking form for selected cruise
+- **getQuoteDisplay()**: Calculates and displays price breakdown with promo validation
+- **confirmBooking()**: Processes booking confirmation via internal API call
+
+### C. UI Routes
+Separate UI routes (`uiRoutes.js`) handle the web booking flow:
+
+- `GET /`: Cruise listing page
+- `POST /booking/form`: Display booking form
+- `POST /booking/quote`: Calculate and display price quote
+- `POST /booking/confirm`: Confirm and process booking
+
+### D. Styling Strategy
+- **Tailwind CSS CDN**: Primary styling framework for responsive design
+- **Custom CSS fallback**: `/public/styles.css` for enhanced styling and browser compatibility
+- **Static file serving**: Express middleware serves CSS and other static assets
+
+---
+
+## 4. Core Logic & Services
 
 ### A. Pricing Service (`pricingService.js`)
 Calculates the dynamic price breakdown step-by-step:
@@ -142,7 +178,7 @@ Validates a promotional code:
 
 ---
 
-## 4. API Endpoints
+## 5. API Endpoints
 
 * `GET /api/cruises`: Lists all cruises in the catalog.
 * `GET /api/customers`: Lists all registered customer profiles.
