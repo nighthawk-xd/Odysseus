@@ -1,6 +1,6 @@
 # Business Requirements — Cruise Booking System
 
-This document outlines the core business logic, rules, and mathematical formulas implemented for the Cruise Booking System's pricing engine, promo validation workflows, and transaction-safe checkout.
+This document outlines the core business logic, rules, and mathematical formulas implemented for the Cruise Booking System's pricing engine, promo validation workflows, and transaction-safe checkout. The system includes both a REST API and a modern web interface for end-to-end booking functionality.
 
 ## 1. What This System Must Do
 
