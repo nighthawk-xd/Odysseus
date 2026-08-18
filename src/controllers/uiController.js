@@ -1,17 +1,50 @@
 const { Cruise } = require('../models');
-const { calculatePrice, validateBookingLimits } = require('../services/pricingService');
-const { validatePromoCode } = require('../services/promoService');
+const { Op } = require('sequelize');
+const renderWithLayout = require('../utils/renderWithLayout');
 
 /**
- * Renders the cruise listing page (Req 1)
+ * Renders the homepage landing page
+ */
+async function showHome(req, res) {
+  try {
+    const availableCount = await Cruise.count({ where: { capacityLeft: { [Op.gt]: 0 } } });
+    return renderWithLayout(res, 'home', {
+      pageTitle: 'Home',
+      activeNav: 'home',
+      availableCount,
+    });
+  } catch (error) {
+    console.error('Error loading homepage:', error);
+    return renderWithLayout(res, 'home', {
+      pageTitle: 'Home',
+      activeNav: 'home',
+      availableCount: 0,
+    }, 500);
+  }
+}
+
+/**
+ * Renders the cruise listing page (Req 1) — only bookable cruises
  */
 async function listCruises(req, res) {
   try {
-    const cruises = await Cruise.findAll();
-    return res.render('cruises', { cruises });
+    const cruises = await Cruise.findAll({
+      where: { capacityLeft: { [Op.gt]: 0 } },
+      order: [['departureDate', 'ASC']],
+    });
+    return renderWithLayout(res, 'cruises', {
+      pageTitle: 'Available Cruises',
+      activeNav: 'cruises',
+      cruises,
+    });
   } catch (error) {
     console.error('Error fetching cruises:', error);
-    return res.status(500).render('cruises', { cruises: [], error: 'Failed to load cruises' });
+    return renderWithLayout(res, 'cruises', {
+      pageTitle: 'Available Cruises',
+      activeNav: 'cruises',
+      cruises: [],
+      error: 'Failed to load cruises',
+    }, 500);
   }
 }
 
@@ -21,141 +54,181 @@ async function listCruises(req, res) {
 async function showBookingForm(req, res) {
   try {
     const { cruiseId } = req.body;
-    
-    const cruise = await Cruise.findByPk(cruiseId);
+
+    const cruise = await Cruise.findOne({
+      where: { id: cruiseId, capacityLeft: { [Op.gt]: 0 } },
+    });
     if (!cruise) {
-      return res.status(404).render('error', { error: 'Cruise not found' });
+      return renderWithLayout(res, 'error', {
+        pageTitle: 'Error',
+        error: 'Cruise not found or no longer available.',
+      }, 404);
     }
 
-    return res.render('quote', { cruise });
+    return renderWithLayout(res, 'quote', {
+      pageTitle: 'Book Cruise',
+      activeNav: 'cruises',
+      cruise,
+    });
   } catch (error) {
     console.error('Error loading booking form:', error);
-    return res.status(500).render('error', { error: error.message });
+    return renderWithLayout(res, 'error', {
+      pageTitle: 'Error',
+      error: error.message,
+    }, 500);
   }
 }
 
 /**
- * Calculates and displays the price quote (Req 3: itemized breakdown)
- * Handles both initial quote and promo code application
+ * Creates a persisted quote via API and displays price breakdown (Req 3, Req 9)
  */
 async function getQuoteDisplay(req, res) {
   try {
     const { cruiseId, adultsCount, children, services, promoCode } = req.body;
 
-    // Parse JSON fields
     const parsedChildren = children ? JSON.parse(children) : [];
     const parsedServices = services ? JSON.parse(services) : {};
 
-    // Validate cruise
     const cruise = await Cruise.findByPk(cruiseId);
     if (!cruise) {
-      return res.status(404).render('error', { error: 'Cruise not found' });
+      return renderWithLayout(res, 'error', {
+        pageTitle: 'Error',
+        error: 'Cruise not found.',
+      }, 404);
     }
 
-    // Validate booking limits
-    const limits = validateBookingLimits(adultsCount, parsedChildren);
-    if (!limits.valid) {
-      return res.status(400).render('quote', { cruise, error: limits.error });
-    }
-
-    // Calculate price
-    let breakdown = await calculatePrice({
-      cruiseId,
-      adultsCount,
+    const quoteResponse = await makeQuoteRequest({
+      customerId: 1,
+      cruiseId: parseInt(cruiseId, 10),
+      adultsCount: parseInt(adultsCount, 10),
       children: parsedChildren,
       optionalServices: parsedServices,
+      promoCode: promoCode || undefined,
+      bookingDate: new Date().toISOString().split('T')[0],
     });
 
-    // If promo code provided, validate and recalculate
-    if (promoCode) {
-      const promoValidation = await validatePromoCode(
-        promoCode,
-        1, // hardcoded customer for demo
-        breakdown.breakdown.preTaxSubtotal
-      );
+    const quoteData = await quoteResponse.json();
 
-      if (!promoValidation.valid) {
-        return res.status(400).render('quote-display', {
+    if (!quoteResponse.ok) {
+      // Promo or validation failed — show form again with error, or quote page with partial data
+      if (promoCode && quoteResponse.status === 400) {
+        const breakdown = await recalculateForDisplay(cruiseId, adultsCount, parsedChildren, parsedServices);
+        return renderWithLayout(res, 'quote-display', {
+          pageTitle: 'Price Quote',
+          activeNav: 'cruises',
           cruise,
           breakdown,
-          error: promoValidation.error
-        });
+          error: quoteData.error,
+          quoteId: null,
+          expiresAt: null,
+        }, 400);
       }
-
-      // Recalculate with promo
-      breakdown = await calculatePrice({
-        cruiseId,
-        adultsCount,
-        children: parsedChildren,
-        optionalServices: parsedServices,
-        promoCode: promoValidation.promoCode
-      });
+      return renderWithLayout(res, 'quote', {
+        pageTitle: 'Book Cruise',
+        activeNav: 'cruises',
+        cruise,
+        error: quoteData.error,
+      }, 400);
     }
 
-    return res.render('quote-display', { cruise, breakdown, error: null });
+    return renderWithLayout(res, 'quote-display', {
+      pageTitle: 'Price Quote',
+      activeNav: 'cruises',
+      cruise,
+      breakdown: quoteData.quote,
+      quoteId: quoteData.quoteId,
+      expiresAt: quoteData.expiresAt,
+      error: null,
+    });
   } catch (error) {
     console.error('Error calculating quote:', error);
-    return res.status(500).render('error', { error: error.message });
+    return renderWithLayout(res, 'error', {
+      pageTitle: 'Error',
+      error: error.message,
+    }, 500);
   }
 }
 
 /**
- * Confirms the booking and displays confirmation page (Req 5, 6, 7, 8, 9)
+ * Confirms booking using quoteId for price-locked checkout (Req 9)
  */
 async function confirmBooking(req, res) {
   try {
-    const { cruiseId, adultsCount, children, services, promoCode } = req.body;
+    const { quoteId } = req.body;
 
-    // Parse JSON fields
-    const parsedChildren = children ? JSON.parse(children) : [];
-    const parsedServices = services ? JSON.parse(services) : {};
+    if (!quoteId) {
+      return renderWithLayout(res, 'error', {
+        pageTitle: 'Error',
+        error: 'No quote reference found. Please request a new price quote.',
+      }, 400);
+    }
 
-    // Call the actual booking API endpoint
-    const bookingResponse = await makeBookingRequest({
-      customerId: 1, // hardcoded for demo
-      cruiseId,
-      adultsCount,
-      children: parsedChildren,
-      optionalServices: parsedServices,
-      promoCode,
-      bookingDate: new Date().toISOString().split('T')[0]
-    });
+    const bookingResponse = await makeBookingRequest({ quoteId: parseInt(quoteId, 10) });
 
     if (!bookingResponse.ok) {
       const errorData = await bookingResponse.json();
-      return res.status(400).render('error', { error: errorData.error || 'Booking failed' });
+      return renderWithLayout(res, 'error', {
+        pageTitle: 'Error',
+        error: errorData.error || 'Booking failed',
+      }, 400);
     }
 
     const bookingData = await bookingResponse.json();
     const order = bookingData.order;
     order.frozenPriceBreakdown = bookingData.priceBreakdown;
 
-    // Fetch full cruise and customer data for display
-    const cruise = await Cruise.findByPk(cruiseId);
+    const cruise = await Cruise.findByPk(order.cruiseId);
     order.cruise = cruise;
 
-    return res.render('confirmation', { order });
+    return renderWithLayout(res, 'confirmation', {
+      pageTitle: 'Booking Confirmed',
+      activeNav: 'cruises',
+      order,
+    });
   } catch (error) {
     console.error('Error confirming booking:', error);
-    return res.status(500).render('error', { error: error.message });
+    return renderWithLayout(res, 'error', {
+      pageTitle: 'Error',
+      error: error.message,
+    }, 500);
   }
 }
 
-/**
- * Helper to make booking API request
- */
-async function makeBookingRequest(payload) {
-  const response = await fetch('http://localhost:3000/api/bookings', {
+async function recalculateForDisplay(cruiseId, adultsCount, children, optionalServices) {
+  const { calculatePrice } = require('../services/pricingService');
+  return calculatePrice({
+    cruiseId,
+    adultsCount: parseInt(adultsCount, 10),
+    children,
+    optionalServices,
+  });
+}
+
+function getBaseUrl() {
+  const port = process.env.PORT || 3000;
+  return `http://localhost:${port}`;
+}
+
+async function makeQuoteRequest(payload) {
+  return fetch(`${getBaseUrl()}/api/bookings/quote`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
-  return response;
+}
+
+async function makeBookingRequest(payload) {
+  return fetch(`${getBaseUrl()}/api/bookings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
 
 module.exports = {
+  showHome,
   listCruises,
   showBookingForm,
   getQuoteDisplay,
-  confirmBooking
+  confirmBooking,
 };

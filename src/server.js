@@ -12,12 +12,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// View engine setup (EJS)
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+// Static files (CSS) — must be served before page routes
+app.use(express.static(path.join(__dirname, '../public')));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// View engine setup (EJS)
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
 // UI Routes (booking flow) - root
 app.use('/', uiRoutes);
