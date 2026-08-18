@@ -1,6 +1,6 @@
 # Test Suite Specifications
 
-This document lists the test cases verified in both the unit and integration test suites.
+This document lists the test cases verified in both the unit and integration test suites. The system includes comprehensive testing for the pricing engine, promo validation, and API workflows. The web interface leverages the same underlying services and API endpoints, ensuring consistency between programmatic and web-based interactions.
 
 ## 1. Dynamic Pricing Engine Unit Tests (`tests/pricing.test.js`)
 
