@@ -73,7 +73,7 @@ exports.processQuote = async (req, res) => {
     for (let i = 0; i < count; i++) {
       passengers.push({
         name: names[i] || `Guest ${i + 1}`,
-        age: Number(ages[i]) || 30,
+        age: Number(ages[i] ?? 30),
       });
     }
 

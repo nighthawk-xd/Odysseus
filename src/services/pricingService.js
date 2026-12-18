@@ -69,7 +69,7 @@ async function calculateQuote({
   let rawGrossTotal = 0;
   let discountedPassengerTotal = 0;
   const evaluatedPassengers = passengers.map((p, idx) => {
-    const age = Number(p.age) || 30;
+    const age = Number(p.age ?? 30);
     const band = getAgeBand(age);
     const calculatedFare = Math.round(singlePassengerStandardFare * band.multiplier * 100) / 100;
     
