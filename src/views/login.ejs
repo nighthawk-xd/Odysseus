@@ -1,0 +1,37 @@
+<div class="container" style="max-width: 500px; padding: 60px 24px 100px;">
+  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 40px; box-shadow: var(--shadow-lg), var(--gold-glow);">
+    <!-- Logo & Title -->
+    <div style="text-align: center; margin-bottom: 28px;">
+      <div class="brand-crest" style="margin: 0 auto 14px; width: 48px; height: 48px; font-size: 1.5rem;">⚓</div>
+      <h1 style="font-size: 2rem; margin-bottom: 6px;">Sign In to <span class="gold-text">Odysseus</span></h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">
+        Access your reservations, fleet dashboard, or administrative console.
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form action="/login" method="POST">
+      <input type="hidden" name="redirectUrl" value="<%= redirectUrl %>" />
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="name@example.com" required autofocus />
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between;">
+          <label class="form-label">Password</label>
+        </div>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
+        Sign In &rarr;
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
+      Don't have an account? <a href="/register" style="color: var(--gold-light); font-weight: 600;">Create One Now</a>
+    </div>
+  </div>
+</div>

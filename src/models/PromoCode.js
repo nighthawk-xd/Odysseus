@@ -1,66 +1,55 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/db');
+const mongoose = require('mongoose');
 
-const PromoCode = sequelize.define('PromoCode', {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  },
+const PromoCodeSchema = new mongoose.Schema({
   code: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    type: String,
+    required: true,
     unique: true,
-    set(val) {
-      this.setDataValue('code', val.toUpperCase());
-    }
+    uppercase: true,
+    trim: true,
   },
   discountType: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      isIn: [['percentage', 'flat']],
-    },
+    type: String,
+    enum: ['percentage', 'flat'],
+    required: true,
   },
   discountValue: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
-    get() {
-      const rawValue = this.getDataValue('discountValue');
-      return rawValue ? parseFloat(rawValue) : 0;
-    }
+    type: Number,
+    required: true,
+    min: 0,
   },
   expirationDate: {
-    type: DataTypes.DATEONLY,
-    allowNull: false,
+    type: Date,
+    required: true,
   },
   maxUses: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    defaultValue: 100,
+    type: Number,
+    default: 100,
   },
   usesCount: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    defaultValue: 0,
+    type: Number,
+    default: 0,
   },
   minSpend: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
-    defaultValue: 0,
-    get() {
-      const rawValue = this.getDataValue('minSpend');
-      return rawValue ? parseFloat(rawValue) : 0;
-    }
+    type: Number,
+    default: 0,
   },
   maxUsesPerCustomer: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    defaultValue: 1,
+    type: Number,
+    default: 1,
   },
-}, {
-  tableName: 'promo_codes',
-  timestamps: true,
+  description: {
+    type: String,
+    default: '',
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
-module.exports = PromoCode;
+module.exports = mongoose.model('PromoCode', PromoCodeSchema);

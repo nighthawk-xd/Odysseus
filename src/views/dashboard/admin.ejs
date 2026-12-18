@@ -1,0 +1,246 @@
+<div class="container" style="padding: 40px 24px 80px;">
+  <!-- Admin Header -->
+  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <img src="<%= user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80' %>" alt="<%= user.name %>" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--coral-accent);" />
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h1 style="font-size: 1.8rem;"><%= user.name %></h1>
+          <span class="role-badge admin">Super Administrator</span>
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-muted);">Global Platform Command &bull; <%= user.email %></div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px;">
+      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-primary">
+        <span>🎟️ Create Promo Code</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Executive Platform KPIs -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="color: var(--emerald-accent); background: rgba(16, 185, 129, 0.15);">💎</div>
+      <div class="stat-info">
+        <div class="stat-label">Platform Gross GMV</div>
+        <div class="stat-value"><%= formatCurrency(stats.totalGMV) %></div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="color: var(--cyan-accent); background: rgba(56, 189, 248, 0.15);">🎫</div>
+      <div class="stat-info">
+        <div class="stat-label">Confirmed Bookings</div>
+        <div class="stat-value"><%= stats.confirmedBookings %></div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="color: var(--gold-light); background: rgba(229, 184, 105, 0.15);">🚢</div>
+      <div class="stat-info">
+        <div class="stat-label">Active Ships</div>
+        <div class="stat-value"><%= stats.activeCruises %></div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="color: var(--coral-accent); background: rgba(244, 63, 94, 0.15);">👥</div>
+      <div class="stat-info">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value"><%= stats.totalUsers %></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promo Codes Engine -->
+  <div style="margin-bottom: 48px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="font-size: 1.5rem;">🎟️ Dynamic Promo Codes & Discount Rules (<%= promos.length %>)</h2>
+      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-sm btn-outline-gold">+ New Promo</button>
+    </div>
+
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Discount Value</th>
+            <th>Type</th>
+            <th>Min Spend</th>
+            <th>Redemptions</th>
+            <th>Expires</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% promos.forEach(p => { %>
+            <tr>
+              <td><strong style="color: var(--gold-light); letter-spacing: 1px;"><%= p.code %></strong></td>
+              <td><%= p.discountType === 'percentage' ? `${p.discountValue}%` : formatCurrency(p.discountValue) %></td>
+              <td style="text-transform: capitalize;"><%= p.discountType %></td>
+              <td><%= formatCurrency(p.minSpend) %></td>
+              <td><strong><%= p.usesCount %></strong> / <%= p.maxUses %></td>
+              <td><%= formatDate(p.expirationDate) %></td>
+              <td>
+                <span class="role-badge <%= p.isActive ? 'customer' : 'admin' %>">
+                  <%= p.isActive ? 'Active' : 'Disabled' %>
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Global Cruises Registry -->
+  <div style="margin-bottom: 48px;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">🚢 Global Fleet Vessels Across All Partners (<%= cruises.length %>)</h2>
+
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Ship & Cruise Line</th>
+            <th>Destination</th>
+            <th>Owner / Partner</th>
+            <th>Base Price</th>
+            <th>Capacity Left</th>
+            <th>Departure</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cruises.forEach(c => { %>
+            <tr>
+              <td>
+                <div style="font-weight: 700;"><%= c.ship %></div>
+                <div style="font-size: 0.75rem; color: var(--gold-light);"><%= c.cruiseLine %></div>
+              </td>
+              <td><%= c.destination %></td>
+              <td><%= c.ownerId ? c.ownerId.name : 'System Admin' %></td>
+              <td style="color: var(--gold-light); font-weight: 700;"><%= formatCurrency(c.basePrice) %></td>
+              <td><%= c.capacityLeft %> / <%= c.totalCapacity %></td>
+              <td><%= formatDate(c.departureDate) %></td>
+              <td>
+                <div style="display: flex; gap: 8px;">
+                  <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
+                  <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Remove cruise listing?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Users & Roles Management -->
+  <div>
+    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">👥 User Registry & Access Permissions (<%= users.length %>)</h2>
+
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Company / Fleet</th>
+            <th>Joined</th>
+            <th>Role Assignment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(u => { %>
+            <tr>
+              <td>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <img src="<%= u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="<%= u.name %>" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
+                  <strong><%= u.name %></strong>
+                </div>
+              </td>
+              <td><%= u.email %></td>
+              <td><span class="role-badge <%= u.role %>"><%= u.role %></span></td>
+              <td><%= u.companyName || '-' %></td>
+              <td><%= formatDate(u.createdAt) %></td>
+              <td>
+                <form action="/dashboard/admin/user-role" method="POST" style="display: flex; gap: 8px;">
+                  <input type="hidden" name="userId" value="<%= u._id %>" />
+                  <select name="role" class="form-control" style="width: 120px; padding: 4px 8px; font-size: 0.8rem;">
+                    <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>Customer</option>
+                    <option value="owner" <%= u.role === 'owner' ? 'selected' : '' %>>Owner</option>
+                    <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-secondary">Update</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Promo Code -->
+<div id="addPromoModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; padding: 40px 20px;">
+  <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 550px; margin: 0 auto; padding: 36px; position: relative;">
+    <button onclick="document.getElementById('addPromoModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+
+    <h2 style="font-size: 1.8rem; margin-bottom: 20px;">🎟️ Issue New Promo Code</h2>
+
+    <form action="/dashboard/admin/promo" method="POST">
+      <div class="form-group">
+        <label class="form-label">Promotional Code *</label>
+        <input type="text" name="code" class="form-control" placeholder="e.g. AUTUMN20" required style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Discount Type *</label>
+          <select name="discountType" class="form-control" required>
+            <option value="percentage">Percentage (%)</option>
+            <option value="flat">Flat Dollar Amount ($)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Discount Value *</label>
+          <input type="number" name="discountValue" class="form-control" placeholder="e.g. 15 or 200" required min="1" step="1" />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Minimum Spend ($)</label>
+          <input type="number" name="minSpend" class="form-control" value="1000" min="0" step="50" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Max Uses Cap</label>
+          <input type="number" name="maxUses" class="form-control" value="100" min="1" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Expiration Date *</label>
+        <input type="date" name="expirationDate" class="form-control" required />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" placeholder="e.g. Autumn flash sale 20% discount" />
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+        <button type="button" onclick="document.getElementById('addPromoModal').style.display='none'" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Activate Promo Code &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>

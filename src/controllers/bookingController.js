@@ -1,452 +1,304 @@
-const { sequelize, Order, Customer, Cruise, PromoCode, PromoRedemption, Quote } = require('../models');
-const { calculatePrice, validateBookingLimits } = require('../services/pricingService');
-const { validatePromoCode } = require('../services/promoService');
-const { Op } = require('sequelize');
+const { Cruise, Booking, Quote, PromoCode } = require('../models');
+const { calculateQuote, AVAILABLE_SERVICES, AGE_BANDS } = require('../services/pricingService');
+
+function generateBookingRef() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let ref = 'ODY-';
+  for (let i = 0; i < 6; i++) {
+    ref += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return ref;
+}
 
 /**
- * Generates a price quote for a proposed cruise booking.
- * 
- * **Purpose (Req 9):** Creates a persisted quote record that locks in a specific price for 24 hours.
- * This quote can later be used to confirm a booking with the guarantee that the quoted price will be charged.
- * 
- * **Flow:**
- * 1. Validate customer and cruise exist
- * 2. Calculate initial pricing (without promo)
- * 3. If promo code provided, validate it and recalculate with discount
- * 4. Persist the entire frozen breakdown to a `Quote` record (expires in 24 hours)
- * 5. Return quote ID, expiry time, and itemized breakdown
- * 
- * **Does NOT modify:**
- * - Cruise capacity
- * - Promo code usage counts
- * 
- * @param {Object} req - Express request
- * @param {Object} req.body - Request body
- * @param {number} req.body.customerId - Customer database ID
- * @param {number} req.body.cruiseId - Cruise database ID
- * @param {number} req.body.adultsCount - Number of adults (>= 1, <= 6 with children)
- * @param {Array<{age: number}>} [req.body.children] - Array of children with ages
- * @param {Object} [req.body.optionalServices] - Services: { insurance, wifi, shoreExcursion }
- * @param {string} [req.body.promoCode] - Promo code text (optional)
- * @param {string} [req.body.bookingDate] - ISO date for validation window; defaults to now
- * 
- * @param {Object} res - Express response
- * @returns {Response} 
- * - **201 Created** (valid quote): `{ quoteId, expiresAt, quote, promoApplied }`
- * - **400 Bad Request** (validation error): `{ error: "reason" }`
- * - **404 Not Found** (customer/cruise missing): `{ error: "not found" }`
- * 
- * @example
- * POST /api/bookings/quote
- * {
- *   "customerId": 1,
- *   "cruiseId": 1,
- *   "adultsCount": 2,
- *   "children": [{ "age": 8 }],
- *   "optionalServices": { "insurance": true },
- *   "promoCode": "SUMMER10"
- * }
+ * Step 1: Render Quote Builder Form
  */
-async function getQuote(req, res) {
+exports.renderQuoteForm = async (req, res) => {
   try {
-    const { customerId, cruiseId, adultsCount, children = [], optionalServices = {}, promoCode, bookingDate } = req.body;
-
-    // 1. Basic validation
-    if (!customerId || !cruiseId || adultsCount === undefined) {
-      return res.status(400).json({ error: 'customerId, cruiseId, and adultsCount are required.' });
+    const cruiseId = req.query.cruiseId || req.params.cruiseId;
+    if (!cruiseId) {
+      return res.redirect('/cruises');
     }
 
-    const limits = validateBookingLimits(adultsCount, children);
-    if (!limits.valid) {
-      return res.status(400).json({ error: limits.error });
-    }
-
-    const customer = await Customer.findByPk(customerId);
-    if (!customer) {
-      return res.status(404).json({ error: 'Customer not found.' });
-    }
-
-    const cruise = await Cruise.findByPk(cruiseId);
+    const cruise = await Cruise.findById(cruiseId);
     if (!cruise) {
-      return res.status(404).json({ error: 'Cruise not found.' });
+      return res.status(404).render('error', {
+        title: 'Cruise Not Found',
+        message: 'The voyage you selected could not be found.',
+        error: { status: 404 },
+      });
     }
 
-    const bDate = bookingDate ? new Date(bookingDate) : new Date();
+    res.render('quote', {
+      title: `Build Your Voyage Quote | ${cruise.title}`,
+      cruise,
+      selectedCabin: req.query.cabin || 'balcony',
+      availableServices: AVAILABLE_SERVICES,
+      ageBands: AGE_BANDS,
+      user: req.user,
+    });
+  } catch (error) {
+    console.error('Quote form error:', error);
+    res.status(500).render('error', { title: 'Error', message: 'Could not load quote builder.', error });
+  }
+};
 
-    // 2. Initial calculation without promo (to get pre-tax subtotal)
-    let pricing = await calculatePrice({
+/**
+ * Step 2: Calculate & Display Quote Summary
+ */
+exports.processQuote = async (req, res) => {
+  try {
+    const {
       cruiseId,
-      adultsCount,
-      children,
-      optionalServices,
-    });
+      cabinTypeId = 'balcony',
+      passengerCount = 1,
+      passengerNames = [],
+      passengerAges = [],
+      services = [],
+      promoCode = '',
+    } = req.body;
 
-    let promoDetails = null;
+    const cruise = await Cruise.findById(cruiseId);
+    if (!cruise) {
+      return res.status(404).render('error', { title: 'Cruise Not Found', message: 'Invalid cruise.', error: { status: 404 } });
+    }
 
-    // 3. Handle Promo Code if present
-    if (promoCode) {
-      const subtotal = pricing.breakdown.preTaxSubtotal;
-      const promoValidation = await validatePromoCode(promoCode, customer.id, subtotal, bDate);
-      
-      if (!promoValidation.valid) {
-        return res.status(400).json({ error: promoValidation.error });
-      }
+    // Build passenger array
+    const count = Number(passengerCount) || 1;
+    const names = Array.isArray(passengerNames) ? passengerNames : [passengerNames];
+    const ages = Array.isArray(passengerAges) ? passengerAges : [passengerAges];
+    const serviceKeys = Array.isArray(services) ? services : (services ? [services] : []);
 
-      promoDetails = promoValidation.promoCode;
-      
-      // Recalculate with promo applied
-      pricing = await calculatePrice({
-        cruiseId,
-        adultsCount,
-        children,
-        optionalServices,
-        promoCode: promoDetails
+    const passengers = [];
+    for (let i = 0; i < count; i++) {
+      passengers.push({
+        name: names[i] || `Guest ${i + 1}`,
+        age: Number(ages[i]) || 30,
       });
     }
 
-    // 4. Persist Quote in DB (Req 9: quoted price = charged price)
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 24); // Expires in 24 hours
-
-    const quoteRecord = await Quote.create({
-      customerId: customer.id,
-      cruiseId: cruise.id,
-      adultsCount,
-      children,
-      optionalServices,
-      promoCode: promoDetails ? promoDetails.code : null,
-      bookingDate: bDate.toISOString().split('T')[0],
-      frozenPriceBreakdown: pricing,
-      expiresAt
+    // Calculate quote
+    const quoteResult = await calculateQuote({
+      cruise,
+      cabinTypeId,
+      passengers,
+      serviceKeys,
+      promoCodeString: promoCode,
+      customerEmail: req.user ? req.user.email : '',
     });
 
-    return res.status(201).json({
-      quoteId: quoteRecord.id,
-      expiresAt: quoteRecord.expiresAt,
-      quote: pricing,
-      promoApplied: promoDetails ? promoDetails.code : null,
+    // Save temporary Quote doc to MongoDB
+    const savedQuote = await Quote.create({
+      cruiseId: cruise._id,
+      cabinType: quoteResult.cabin,
+      passengers: quoteResult.passengers,
+      optionalServices: quoteResult.optionalServices,
+      promoCode: quoteResult.promo ? {
+        code: quoteResult.promo.code,
+        discountValue: quoteResult.promo.discountValue,
+        discountType: quoteResult.promo.discountType,
+      } : {},
+      pricing: quoteResult.pricing,
+    });
+
+    res.render('quote-display', {
+      title: 'Voyage Price Breakdown & Quote | Odysseus',
+      cruise,
+      quote: savedQuote,
+      quoteResult,
+      user: req.user,
     });
   } catch (error) {
-    console.error('Error generating quote:', error);
-    return res.status(400).json({ error: error.message || 'Error during quote calculation.' });
+    console.error('Process quote error:', error);
+    res.status(500).render('error', { title: 'Pricing Error', message: 'Could not calculate quote.', error });
   }
-}
+};
 
 /**
- * Places a confirmed cruise booking order.
- * 
- * **Purpose (Req 5, 6, 8, 9):** Executes the booking in an atomic database transaction,
- * enforcing capacity and promo limits concurrency-safely, and storing the immutable price snapshot.
- * 
- * **Two booking modes:**
- * 1. **Via Quote (Recommended):** References a `quoteId` to lock in the previously-quoted price
- * 2. **Direct Payload:** Accepts full booking details and calculates pricing inline
- * 
- * **Atomic Operations (within transaction):**
- * - Validate customer and cruise exist
- * - Decrement cruise capacity only if sufficient (conditional SQL update — Req 5)
- * - Revalidate promo code and atomically increment usage count (conditional SQL update — Req 6)
- * - Create order with frozen price breakdown (Req 8)
- * - Log promo redemption for audit trail
- * 
- * **Rollback on any failure** to ensure no partial state.
- * 
- * @param {Object} req - Express request
- * @param {Object} req.body - Request body (one of two formats)
- * 
- * **Format 1: Quote-based (recommended)**
- * @param {number} req.body.quoteId - ID of a previously-generated quote (must not be expired)
- * 
- * **Format 2: Direct payload**
- * @param {number} req.body.customerId - Customer database ID
- * @param {number} req.body.cruiseId - Cruise database ID
- * @param {number} req.body.adultsCount - Number of adults
- * @param {Array<{age: number}>} [req.body.children] - Array of children with ages
- * @param {Object} [req.body.optionalServices] - Services selected
- * @param {string} [req.body.promoCode] - Promo code text
- * @param {string} [req.body.bookingDate] - Booking date (defaults to now)
- * 
- * @param {Object} res - Express response
- * @returns {Response}
- * - **201 Created** (booking confirmed): `{ message, order, priceBreakdown }`
- * - **400 Bad Request** (validation/capacity error): `{ error: "reason" }`
- * - **404 Not Found** (quote/customer/cruise missing): `{ error: "not found" }`
- * 
- * @example
- * POST /api/bookings
- * { "quoteId": 5 }
- * // Response: { message: "Booking placed successfully.", order: {...}, priceBreakdown: {...} }
- * 
- * @example
- * POST /api/bookings
- * {
- *   "customerId": 1,
- *   "cruiseId": 1,
- *   "adultsCount": 2,
- *   "children": [{ "age": 8 }],
- *   "optionalServices": { "insurance": true },
- *   "promoCode": "SUMMER10"
- * }
+ * Step 3: Render Payment Gateway Checkout Window
  */
-async function createBooking(req, res) {
-  const transaction = await sequelize.transaction();
+exports.renderCheckout = async (req, res) => {
   try {
-    const { quoteId, customerId, cruiseId, adultsCount, children = [], optionalServices = {}, promoCode, bookingDate } = req.body;
+    const quoteId = req.params.quoteId;
+    const quote = await Quote.findById(quoteId).populate('cruiseId');
 
-    let finalCustomerId, finalCruiseId, finalAdultsCount, finalChildren, finalOptionalServices, finalPromoCodeStr, finalBookingDate, pricingBreakdown;
-
-    // A. Load from Quote if quoteId is provided
-    if (quoteId) {
-      const quote = await Quote.findByPk(quoteId, { transaction });
-      if (!quote) {
-        await transaction.rollback();
-        return res.status(404).json({ error: 'Quote not found.' });
-      }
-
-      if (new Date() > new Date(quote.expiresAt)) {
-        await transaction.rollback();
-        return res.status(400).json({ error: 'Quote has expired.' });
-      }
-
-      finalCustomerId = quote.customerId;
-      finalCruiseId = quote.cruiseId;
-      finalAdultsCount = quote.adultsCount;
-      finalChildren = quote.children;
-      finalOptionalServices = quote.optionalServices;
-      finalPromoCodeStr = quote.promoCode;
-      finalBookingDate = new Date(quote.bookingDate);
-      pricingBreakdown = quote.frozenPriceBreakdown;
-    } else {
-      // B. Process direct payload
-      if (!customerId || !cruiseId || adultsCount === undefined) {
-        await transaction.rollback();
-        return res.status(400).json({ error: 'customerId, cruiseId, and adultsCount are required.' });
-      }
-
-      const limits = validateBookingLimits(adultsCount, children);
-      if (!limits.valid) {
-        await transaction.rollback();
-        return res.status(400).json({ error: limits.error });
-      }
-
-      finalCustomerId = customerId;
-      finalCruiseId = cruiseId;
-      finalAdultsCount = adultsCount;
-      finalChildren = children;
-      finalOptionalServices = optionalServices;
-      finalPromoCodeStr = promoCode;
-      finalBookingDate = bookingDate ? new Date(bookingDate) : new Date();
-
-      // Run calculation code
-      let pricing = await calculatePrice({
-        cruiseId: finalCruiseId,
-        adultsCount: finalAdultsCount,
-        children: finalChildren,
-        optionalServices: finalOptionalServices,
-      });
-
-      let promoDetails = null;
-
-      if (finalPromoCodeStr) {
-        const subtotal = pricing.breakdown.preTaxSubtotal;
-        const promoValidation = await validatePromoCode(finalPromoCodeStr, finalCustomerId, subtotal, finalBookingDate);
-
-        if (!promoValidation.valid) {
-          await transaction.rollback();
-          return res.status(400).json({ error: promoValidation.error });
-        }
-
-        promoDetails = promoValidation.promoCode;
-
-        // Recalculate with promo
-        pricing = await calculatePrice({
-          cruiseId: finalCruiseId,
-          adultsCount: finalAdultsCount,
-          children: finalChildren,
-          optionalServices: finalOptionalServices,
-          promoCode: promoDetails
-        });
-      }
-
-      pricingBreakdown = pricing;
+    if (!quote) {
+      return res.redirect('/cruises?error=Quote+expired.+Please+recalculate.');
     }
 
-    const totalPassengers = parseInt(finalAdultsCount, 10) + finalChildren.length;
+    res.render('checkout', {
+      title: 'Secure Luxury Checkout & Payment | Odysseus',
+      quote,
+      cruise: quote.cruiseId,
+      user: req.user,
+      error: req.query.error || null,
+    });
+  } catch (error) {
+    console.error('Checkout error:', error);
+    res.status(500).render('error', { title: 'Checkout Error', message: 'Could not initialize payment window.', error });
+  }
+};
 
-    // 1. Fetch Customer
-    const customer = await Customer.findByPk(finalCustomerId, { transaction });
-    if (!customer) {
-      await transaction.rollback();
-      return res.status(404).json({ error: 'Customer not found.' });
+/**
+ * Step 4: Process Payment & Finalize Booking
+ */
+exports.processPayment = async (req, res) => {
+  try {
+    const {
+      quoteId,
+      firstName,
+      lastName,
+      email,
+      phone,
+      paymentMethod = 'Credit Card',
+      cardNumber,
+      cardBrand = 'Visa',
+      specialRequests,
+    } = req.body;
+
+    const quote = await Quote.findById(quoteId).populate('cruiseId');
+    if (!quote) {
+      return res.redirect('/cruises?error=Quote+session+expired.');
     }
 
-    // 2. Atomic Capacity Check & Decrement (Req 5)
-    // Decrement capacity only if it is sufficient, all in a single query
-    const [affectedCruiseRows] = await Cruise.update(
-      { capacityLeft: sequelize.literal(`capacityLeft - ${totalPassengers}`) },
-      {
-        where: {
-          id: finalCruiseId,
-          capacityLeft: { [Op.gte]: totalPassengers }
-        },
-        transaction
-      }
-    );
+    const cruise = quote.cruiseId;
+    const passengerCount = quote.passengers.length;
 
-    if (affectedCruiseRows === 0) {
-      await transaction.rollback();
-      return res.status(400).json({ error: 'Not enough capacity left on this cruise.' });
+    // Check capacity
+    if (cruise.capacityLeft < passengerCount) {
+      return res.redirect(`/checkout/${quoteId}?error=Sorry,+only+${cruise.capacityLeft}+spots+remain+on+this+ship.`);
     }
 
-    let promoDetails = null;
+    // Decrement capacity
+    cruise.capacityLeft = Math.max(0, cruise.capacityLeft - passengerCount);
+    await cruise.save();
 
-    // 3. Atomic Promo Code Check, Increment & Redemption (Req 6)
-    if (finalPromoCodeStr) {
-      promoDetails = await PromoCode.findOne({
-        where: { code: finalPromoCodeStr.toUpperCase() },
-        transaction
-      });
-
-      if (!promoDetails) {
-        await transaction.rollback();
-        return res.status(400).json({ error: 'Promo code is invalid.' });
-      }
-
-      // Verify expiration, customer limits, and min spend once more in transaction context
-      const subtotal = pricingBreakdown.breakdown.preTaxSubtotal;
-      const revalidation = await validatePromoCode(finalPromoCodeStr, customer.id, subtotal, finalBookingDate);
-
-      if (!revalidation.valid) {
-        await transaction.rollback();
-        return res.status(400).json({ error: revalidation.error });
-      }
-
-      // Concurrency-safe increment
-      const [affectedPromoRows] = await PromoCode.update(
-        { usesCount: sequelize.literal('usesCount + 1') },
-        {
-          where: {
-            id: promoDetails.id,
-            usesCount: { [Op.lt]: sequelize.col('maxUses') }
-          },
-          transaction
-        }
+    // Increment promo usage if used
+    if (quote.promoCode && quote.promoCode.code) {
+      await PromoCode.findOneAndUpdate(
+        { code: quote.promoCode.code },
+        { $inc: { usesCount: 1 } }
       );
-
-      if (affectedPromoRows === 0) {
-        await transaction.rollback();
-        return res.status(400).json({ error: 'Promo code usage limit reached.' });
-      }
     }
 
-    // 4. Create Order with frozen price breakdown (Req 8)
-    const order = await Order.create({
-      customerId: customer.id,
-      cruiseId: finalCruiseId,
-      adultsCount: finalAdultsCount,
-      children: finalChildren,
-      optionalServices: finalOptionalServices,
-      promoCode: promoDetails ? promoDetails.code : null,
-      totalPrice: pricingBreakdown.breakdown.totalPrice,
-      frozenPriceBreakdown: pricingBreakdown,
-      status: 'confirmed',
-    }, { transaction });
+    const cardLast4 = cardNumber ? cardNumber.replace(/\s+/g, '').slice(-4) : '4242';
+    const txnId = `TXN_ODY_${Date.now().toString().slice(-8)}_${Math.floor(Math.random() * 1000)}`;
+    const randomDeck = Math.floor(Math.random() * 8) + 4;
+    const randomRoom = Math.floor(Math.random() * 80) + 10;
+    const assignedRoom = `Deck ${randomDeck} - Suite ${randomDeck}${randomRoom}`;
 
-    // 5. Create Promo Redemption Log
-    if (promoDetails) {
-      await PromoRedemption.create({
-        promoCodeId: promoDetails.id,
-        customerId: customer.id,
-        orderId: order.id,
-        redeemedAt: finalBookingDate,
-      }, { transaction });
-    }
-
-    await transaction.commit();
-
-    return res.status(201).json({
-      message: 'Booking placed successfully.',
-      order: {
-        id: order.id,
-        customerId: order.customerId,
-        cruiseId: order.cruiseId,
-        adultsCount: order.adultsCount,
-        childrenCount: order.children.length,
-        totalPrice: order.totalPrice,
-        status: order.status,
-        createdAt: order.createdAt,
+    const newBooking = await Booking.create({
+      bookingRef: generateBookingRef(),
+      userId: req.user ? req.user._id : null,
+      cruiseId: cruise._id,
+      cabinType: {
+        id: quote.cabinType.id,
+        name: quote.cabinType.name,
+        priceMultiplier: quote.cabinType.priceMultiplier,
+        cabinNumber: assignedRoom,
       },
-      priceBreakdown: order.frozenPriceBreakdown
+      customerDetails: {
+        firstName,
+        lastName,
+        email,
+        phone: phone || '',
+      },
+      passengers: quote.passengers.map(p => ({
+        name: p.name,
+        age: p.age,
+        ageBand: p.ageBand,
+        calculatedFare: p.calculatedFare,
+      })),
+      optionalServices: quote.optionalServices,
+      promoCode: quote.promoCode,
+      pricingBreakdown: {
+        baseGrossTotal: quote.pricing.rawGrossTotal || quote.pricing.baseGrossTotal,
+        ageDiscountSavings: quote.pricing.ageDiscountSavings || 0,
+        groupDiscountPercent: quote.pricing.groupDiscountPercent || 0,
+        groupDiscountSavings: quote.pricing.groupDiscountSavings || 0,
+        promoDiscountSavings: quote.pricing.promoDiscountSavings || 0,
+        servicesTotal: quote.pricing.servicesTotal || 0,
+        taxRate: 0.12,
+        taxAmount: quote.pricing.taxAmount,
+        grandTotal: quote.pricing.grandTotal,
+      },
+      paymentStatus: 'paid',
+      paymentDetails: {
+        method: paymentMethod,
+        transactionId: txnId,
+        paidAt: new Date(),
+        cardLast4: cardLast4,
+        cardBrand: cardBrand,
+      },
+      status: 'confirmed',
+      specialRequests: specialRequests || '',
     });
 
+    res.redirect(`/booking/confirmation/${newBooking.bookingRef}`);
   } catch (error) {
-    await transaction.rollback();
-    console.error('Error placing booking:', error);
-    return res.status(400).json({ error: error.message || 'Error during booking creation.' });
+    console.error('Payment processing error:', error);
+    res.status(500).render('error', { title: 'Payment Processing Failed', message: error.message, error });
   }
-}
+};
 
 /**
- * Retrieves a confirmed booking with its immutable, frozen price breakdown.
- * 
- * **Purpose (Req 8):** Enables retrieval of historical booking data including the exact
- * price breakdown that was charged at the time of booking. This breakdown remains accurate
- * forever, even if fares, discounts, taxes, promo codes, or other pricing rules have changed
- * in the database since the booking was made.
- * 
- * **Included data:**
- * - Booking details (ID, customer, cruise, passenger counts)
- * - Customer information (name, email)
- * - Cruise information (line, ship, destination, dates)
- * - Frozen price breakdown (itemized as-is from confirmation)
- * - Order status and timestamps
- * 
- * @param {Object} req - Express request
- * @param {Object} req.params - URL parameters
- * @param {number} req.params.id - Order (booking) ID
- * 
- * @param {Object} res - Express response
- * @returns {Response}
- * - **200 OK** (booking found): Order object with frozen breakdown
- * - **404 Not Found** (order doesn't exist): `{ error: "Booking not found." }`
- * - **500 Internal Server Error**: `{ error: "..." }`
- * 
- * @example
- * GET /api/bookings/3
- * // Response: {
- * //   "id": 3,
- * //   "customerId": 1,
- * //   "cruiseId": 1,
- * //   "customer": { "id": 1, "firstName": "Alice", "lastName": "Johnson", "email": "alice.johnson@example.com" },
- * //   "cruise": { "id": 1, "cruiseLine": "Royal Caribbean", ... },
- * //   "frozenPriceBreakdown": { ... },
- * //   "status": "confirmed",
- * //   "createdAt": "2026-09-01T14:30:00Z"
- * // }
+ * Step 5: Render Confirmation & Luxury Boarding Pass
  */
-async function getBooking(req, res) {
+exports.renderConfirmation = async (req, res) => {
   try {
-    const { id } = req.params;
-    const order = await Order.findByPk(id, {
-      include: [
-        { model: Customer, as: 'customer', attributes: ['id', 'firstName', 'lastName', 'email'] },
-        { model: Cruise, as: 'cruise', attributes: ['id', 'cruiseLine', 'ship', 'destination', 'departureDate', 'nights'] }
-      ]
-    });
+    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef })
+      .populate('cruiseId')
+      .populate('userId', 'name email');
 
-    if (!order) {
-      return res.status(404).json({ error: 'Booking not found.' });
+    if (!booking) {
+      return res.status(404).render('error', {
+        title: 'Booking Not Found',
+        message: 'No reservation was found with this booking reference.',
+        error: { status: 404 },
+      });
     }
 
-    return res.json(order);
+    res.render('confirmation', {
+      title: `Boarding Pass & Confirmation | ${booking.bookingRef}`,
+      booking,
+      cruise: booking.cruiseId,
+      user: req.user,
+    });
   } catch (error) {
-    console.error('Error retrieving booking:', error);
-    return res.status(500).json({ error: 'Internal server error retrieving booking.' });
+    console.error('Confirmation error:', error);
+    res.status(500).render('error', { title: 'Error', message: 'Could not load booking confirmation.', error });
   }
-}
+};
 
-module.exports = {
-  getQuote,
-  createBooking,
-  getBooking
+/**
+ * Cancel Booking
+ */
+exports.cancelBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef }).populate('cruiseId');
+    if (!booking) {
+      return res.redirect('/dashboard/customer?error=Booking+not+found');
+    }
+
+    // Verify ownership
+    if (req.user.role !== 'admin' && String(booking.userId) !== String(req.user._id)) {
+      return res.redirect('/dashboard/customer?error=Unauthorized');
+    }
+
+    booking.status = 'cancelled';
+    booking.paymentStatus = 'refunded';
+    await booking.save();
+
+    // Restore cruise capacity
+    if (booking.cruiseId) {
+      booking.cruiseId.capacityLeft += booking.passengers.length;
+      await booking.cruiseId.save();
+    }
+
+    const redirectBack = req.user.role === 'admin' ? '/dashboard/admin' : '/dashboard/customer';
+    res.redirect(`${redirectBack}?success=Reservation+${booking.bookingRef}+cancelled+and+refunded.`);
+  } catch (error) {
+    console.error('Cancel booking error:', error);
+    res.redirect('/dashboard/customer?error=Could+not+cancel+booking');
+  }
 };

@@ -1,143 +1,106 @@
-<div class="py-8 max-w-4xl mx-auto">
-  <div class="text-center mb-12">
-    <div class="text-6xl mb-4">✓</div>
-    <h2 class="text-4xl font-bold text-green-400 mb-2">Booking Confirmed!</h2>
-    <p class="text-slate-300">Your cruise adventure is locked in</p>
-  </div>
+<div class="container" style="padding: 40px 24px 80px;">
+  <!-- Success Message & Print Trigger -->
+  <div class="no-print" style="text-align: center; margin-bottom: 30px;">
+    <div style="font-size: 3rem; margin-bottom: 12px;">🎉</div>
+    <span style="font-size: 0.8rem; color: var(--emerald-accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Reservation Confirmed & Paid</span>
+    <h1 style="font-size: 2.8rem; margin: 6px 0 12px;">Bon Voyage, <span class="gold-text"><%= booking.customerDetails.firstName %>!</span></h1>
+    <p style="color: var(--text-muted); font-size: 1rem; max-width: 600px; margin: 0 auto 24px;">
+      Your luxury stateroom reservation is secured. Your electronic boarding pass and voyage itinerary are ready below.
+    </p>
 
-  <!-- Booking Reference Card -->
-  <div class="bg-gradient-to-br from-green-900/30 to-emerald-900/30 border border-green-500/50 rounded-lg p-8 mb-8">
-    <div class="text-center mb-6">
-      <p class="text-sm text-slate-400 mb-2">Your Booking Reference (Req 7)</p>
-      <p class="text-4xl font-mono font-bold text-green-400">#<%= order.id %></p>
-      <p class="text-sm text-slate-400 mt-4">Save this number for your records</p>
-    </div>
-
-    <div class="grid grid-cols-2 gap-6 text-sm pt-6 border-t border-green-500/30">
-      <div>
-        <p class="text-slate-400 mb-1">Booking Date</p>
-        <p class="text-white font-medium"><%= new Date(order.createdAt || Date.now()).toLocaleDateString() %></p>
-      </div>
-      <div>
-        <p class="text-slate-400 mb-1">Status</p>
-        <p class="text-green-400 font-medium uppercase"><%= order.status || 'confirmed' %></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Booking Details -->
-  <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-8 mb-8">
-    <h3 class="text-xl font-bold text-blue-200 mb-6">Booking Details</h3>
-
-    <div class="space-y-6">
-      <div>
-        <h4 class="font-semibold text-slate-300 mb-3">🚢 Cruise</h4>
-        <div class="pl-4 space-y-2 text-sm">
-          <p><span class="text-slate-400">Ship:</span> <span class="text-white font-medium"><%= order.cruise.ship %></span></p>
-          <p><span class="text-slate-400">Line:</span> <span class="text-white font-medium"><%= order.cruise.cruiseLine %></span></p>
-          <p><span class="text-slate-400">Destination:</span> <span class="text-white font-medium"><%= order.cruise.destination %></span></p>
-          <p><span class="text-slate-400">Duration:</span> <span class="text-white font-medium"><%= order.cruise.nights %> nights</span></p>
-        </div>
-      </div>
-
-      <div>
-        <h4 class="font-semibold text-slate-300 mb-3">👥 Passengers</h4>
-        <div class="pl-4 space-y-2 text-sm">
-          <p><span class="text-slate-400">Adults:</span> <span class="text-white font-medium"><%= order.adultsCount %></span></p>
-          <% if (order.childrenCount > 0) { %>
-            <p><span class="text-slate-400">Children:</span> <span class="text-white font-medium"><%= order.childrenCount %></span></p>
-          <% } else { %>
-            <p><span class="text-slate-400">Children:</span> <span class="text-white font-medium">None</span></p>
-          <% } %>
-        </div>
-      </div>
-
-      <div class="bg-slate-900/50 rounded p-4">
-        <div class="flex justify-between items-center">
-          <span class="text-lg font-bold text-white">Total Paid:</span>
-          <span class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
-            $<%= parseFloat(order.totalPrice).toFixed(2) %>
-          </span>
-        </div>
-        <p class="text-xs text-slate-400 mt-3">
-          💾 Frozen price snapshot stored — reconstructable forever, even after pricing rules change (Req 8).
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Frozen Breakdown -->
-  <% if (order.frozenPriceBreakdown && order.frozenPriceBreakdown.breakdown) { %>
-    <% const breakdown = order.frozenPriceBreakdown.breakdown; %>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-8 mb-8">
-      <h3 class="text-xl font-bold text-blue-200 mb-6">Price Breakdown (Frozen at Booking)</h3>
-
-      <div class="space-y-4 text-sm">
-        <div class="flex justify-between">
-          <span class="text-slate-400">Cruise Fares (before discount):</span>
-          <span class="text-white">$<%= breakdown.subtotalFare.toFixed(2) %></span>
-        </div>
-
-        <% if (breakdown.groupDiscountPercentage > 0) { %>
-          <div class="flex justify-between text-green-400">
-            <span>Group Discount (<%= breakdown.groupDiscountPercentage.toFixed(1) %>%):</span>
-            <span>-$<%= breakdown.groupDiscountAmount.toFixed(2) %></span>
-          </div>
-        <% } %>
-
-        <% if (breakdown.optionalServices && breakdown.optionalServices.length > 0) { %>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Optional Services:</span>
-            <span class="text-white">$<%= breakdown.servicesTotal.toFixed(2) %></span>
-          </div>
-        <% } %>
-
-        <div class="border-t border-slate-700 pt-4">
-          <div class="flex justify-between font-semibold">
-            <span class="text-slate-300">Pre-Tax Subtotal:</span>
-            <span class="text-white">$<%= breakdown.preTaxSubtotal.toFixed(2) %></span>
-          </div>
-        </div>
-
-        <% if (breakdown.promoApplied) { %>
-          <div class="flex justify-between text-purple-400">
-            <span>Promo — <%= breakdown.promoApplied.code %>:</span>
-            <span>-$<%= breakdown.promoDiscount.toFixed(2) %></span>
-          </div>
-          <div class="border-t border-slate-700 pt-4">
-            <div class="flex justify-between font-semibold">
-              <span class="text-slate-300">After Promo:</span>
-              <span class="text-white">$<%= breakdown.postPromoAmount.toFixed(2) %></span>
-            </div>
-          </div>
-        <% } %>
-
-        <div class="flex justify-between">
-          <span class="text-slate-400">Tax (<%= (breakdown.taxRate * 100).toFixed(0) %>%):</span>
-          <span class="text-white">$<%= breakdown.taxAmount.toFixed(2) %></span>
-        </div>
-
-        <div class="border-t border-slate-700 pt-4">
-          <div class="flex justify-between items-center text-lg font-bold">
-            <span class="text-white">Total:</span>
-            <span class="bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
-              $<%= breakdown.totalPrice.toFixed(2) %>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  <% } %>
-
-  <div class="text-center">
-    <p class="text-slate-400 mb-6">Thank you for booking with Odysseus Cruises!</p>
-    <div class="flex flex-col sm:flex-row gap-4 justify-center">
-      <a href="/cruises" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-8 rounded transition">
-        Book Another Cruise
+    <div style="display: flex; justify-content: center; gap: 16px;">
+      <button onclick="window.print()" class="btn btn-primary">
+        <span>🖨️ Print / Download Boarding Pass</span>
+      </button>
+      <a href="/dashboard/customer" class="btn btn-secondary">
+        <span>🎫 View in My Dashboard</span>
       </a>
-      <a href="/" class="inline-block bg-white/10 hover:bg-white/20 border border-blue-400/30 text-white font-medium py-3 px-8 rounded transition">
-        Back to Home
-      </a>
+    </div>
+  </div>
+
+  <!-- Luxury Boarding Pass Ticket -->
+  <div class="boarding-pass-card">
+    <div class="pass-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-crest" style="background: #050d1a; color: var(--gold-light); width: 38px; height: 38px; font-size: 1.2rem;">⚓</div>
+        <div>
+          <div class="pass-title">OFFICIAL BOARDING PASS</div>
+          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">ODYSSEUS LUXURY MARINE FLEET</span>
+        </div>
+      </div>
+
+      <div style="text-align: right;">
+        <span style="font-size: 0.75rem; text-transform: uppercase;">Booking Reference</span>
+        <div style="font-size: 1.4rem; font-weight: 800; letter-spacing: 2px;"><%= booking.bookingRef %></div>
+      </div>
+    </div>
+
+    <div class="pass-body">
+      <!-- Pass Details -->
+      <div>
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 0.75rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 750;"><%= cruise.cruiseLine %></div>
+          <h2 style="font-size: 1.8rem; margin: 4px 0;"><%= cruise.title %></h2>
+          <div style="font-size: 0.95rem; color: var(--cyan-accent); font-weight: 600;">Ship: <%= cruise.ship %> &bull; <%= cruise.nights %> Nights</div>
+        </div>
+
+        <div class="pass-info-grid" style="margin-bottom: 24px;">
+          <div>
+            <div class="pass-meta-label">Primary Guest</div>
+            <div class="pass-meta-val"><%= booking.customerDetails.firstName %> <%= booking.customerDetails.lastName %></div>
+          </div>
+
+          <div>
+            <div class="pass-meta-label">Assigned Stateroom</div>
+            <div class="pass-meta-val" style="color: var(--gold-light);"><%= booking.cabinType.cabinNumber %></div>
+          </div>
+
+          <div>
+            <div class="pass-meta-label">Departure Port & Date</div>
+            <div class="pass-meta-val"><%= cruise.departurePort %><br /><%= formatDate(cruise.departureDate) %></div>
+          </div>
+
+          <div>
+            <div class="pass-meta-label">Stateroom Class</div>
+            <div class="pass-meta-val"><%= booking.cabinType.name %></div>
+          </div>
+        </div>
+
+        <!-- Passenger Manifest Table -->
+        <div>
+          <div class="pass-meta-label" style="margin-bottom: 8px;">Manifest Passengers (<%= booking.passengers.length %> Guests)</div>
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px;">
+            <% booking.passengers.forEach((p, idx) => { %>
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                <span><strong><%= idx + 1 %>. <%= p.name %></strong> (<%= p.ageBand %>, age <%= p.age %>)</span>
+                <span>Confirmed ✓</span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right QR Stub -->
+      <div style="display: flex; flex-direction: column; justify-content: space-between; border-left: 2px dashed rgba(255,255,255,0.15); padding-left: 28px;">
+        <div class="qr-code-stub">
+          <!-- Stylized QR Code Representation -->
+          <div style="width: 140px; height: 140px; background: #000; padding: 8px; border-radius: 8px; margin-bottom: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;">
+            <div style="background: #fff;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #fff;"></div>
+            <div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div>
+            <div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div>
+            <div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div>
+            <div style="background: #fff;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #fff;"></div>
+          </div>
+          <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 1px;">BOARDING PASS SCANNER</div>
+          <div style="font-size: 0.65rem; color: #64748b;"><%= booking.bookingRef %></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 16px;">
+          <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Payment Status</div>
+          <div style="font-size: 1.1rem; font-weight: 800; color: var(--emerald-accent);">PAID IN FULL</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);"><%= booking.paymentDetails.cardBrand %> &bull;&bull;&bull;&bull; <%= booking.paymentDetails.cardLast4 %></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

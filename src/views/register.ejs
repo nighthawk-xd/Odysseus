@@ -1,0 +1,79 @@
+<div class="container" style="max-width: 580px; padding: 60px 24px 100px;">
+  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 40px; box-shadow: var(--shadow-lg), var(--gold-glow);">
+    <!-- Logo & Title -->
+    <div style="text-align: center; margin-bottom: 28px;">
+      <div class="brand-crest" style="margin: 0 auto 14px; width: 48px; height: 48px; font-size: 1.5rem;">⚓</div>
+      <h1 style="font-size: 2rem; margin-bottom: 6px;">Join the <span class="gold-text">Odysseus Society</span></h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">
+        Register as a Passenger or Cruise Line Operator to begin.
+      </p>
+    </div>
+
+    <!-- Form -->
+    <form action="/register" method="POST">
+      <!-- Role Selector Tabs -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+        <label style="background: rgba(255,255,255,0.04); border: 2px solid var(--border-subtle); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer;">
+          <input type="radio" name="role" value="customer" <%= role !== 'owner' ? 'checked' : '' %> onchange="toggleOwnerFields(false)" />
+          <div style="font-weight: 700; font-size: 0.95rem; margin-top: 4px;">👤 Guest Passenger</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Book & manage cruises</div>
+        </label>
+
+        <label style="background: rgba(255,255,255,0.04); border: 2px solid var(--border-subtle); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer;">
+          <input type="radio" name="role" value="owner" <%= role === 'owner' ? 'checked' : '' %> onchange="toggleOwnerFields(true)" />
+          <div style="font-weight: 700; font-size: 0.95rem; margin-top: 4px;">🚢 Cruise Line Partner</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">List ships & manage fleet</div>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Captain Alexander Vance" required />
+      </div>
+
+      <div id="companyNameField" class="form-group" style="display: <%= role === 'owner' ? 'block' : 'none' %>;">
+        <label class="form-label">Cruise Line / Fleet Company Name *</label>
+        <input type="text" name="companyName" class="form-control" placeholder="e.g. Royal Caribbean Fleet Operations" />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" class="form-control" placeholder="name@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mobile Phone</label>
+          <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 000-0000" />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required minlength="6" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" name="confirmPassword" class="form-control" placeholder="••••••••" required minlength="6" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
+        Create Account &rarr;
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
+      Already have an account? <a href="/login" style="color: var(--gold-light); font-weight: 600;">Sign In</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleOwnerFields(isOwner) {
+    const field = document.getElementById('companyNameField');
+    if (field) field.style.display = isOwner ? 'block' : 'none';
+  }
+</script>

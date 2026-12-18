@@ -1,120 +1,251 @@
 <!-- Hero Section -->
-<section class="text-center py-16 mb-12">
-  <div class="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/30 rounded-full px-4 py-1.5 text-sm text-blue-300 mb-6">
-    <span>🚢</span>
-    <span>Odysseus Solutions — Campus Placement Assessment</span>
-  </div>
-  <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-blue-300 via-purple-300 to-blue-300 bg-clip-text text-transparent">
-    Your Dream Cruise Awaits
-  </h1>
-  <p class="text-xl text-slate-300 max-w-2xl mx-auto mb-8">
-    Book with confidence using our dynamic pricing engine — transparent breakdowns, promo codes, and locked-in quotes.
-  </p>
-  <div class="flex flex-col sm:flex-row gap-4 justify-center">
-    <a href="/cruises" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg">
-      Browse Available Cruises →
-    </a>
-    <a href="#how-it-works" class="bg-white/10 hover:bg-white/20 border border-blue-400/30 text-white font-medium py-3 px-8 rounded-lg transition">
-      How It Works
-    </a>
-  </div>
-  <% if (typeof availableCount !== 'undefined') { %>
-    <p class="text-slate-400 text-sm mt-6"><%= availableCount %> cruise<%= availableCount === 1 ? '' : 's' %> available to book right now</p>
-  <% } %>
-</section>
+<section class="hero-section">
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span>✨ THE PINNACLE OF MARITIME ELEGANCE</span>
+    </div>
+    <h1 class="hero-title">Discover the World in <span class="gold-text">Unrivaled Luxury</span></h1>
+    <p class="hero-subtitle">
+      Embark on bespoke ocean voyages to the most breathtaking destinations across the globe, aboard state-of-the-art superliners and boutique expedition vessels.
+    </p>
 
-<!-- Features -->
-<section class="mb-16">
-  <h2 class="text-2xl font-bold text-center mb-8">Why Book With Odysseus?</h2>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
-      <div class="text-3xl mb-3">💰</div>
-      <h3 class="font-bold text-blue-200 mb-2">Dynamic Pricing</h3>
-      <p class="text-sm text-slate-400">Age-band fares, group discounts, and optional services calculated in real time from database rules.</p>
-    </div>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
-      <div class="text-3xl mb-3">🎟️</div>
-      <h3 class="font-bold text-blue-200 mb-2">Promo Codes</h3>
-      <p class="text-sm text-slate-400">Apply SUMMER10, FIRST150, or CREW25 — validated for expiry, usage limits, and minimum spend.</p>
-    </div>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
-      <div class="text-3xl mb-3">🔒</div>
-      <h3 class="font-bold text-blue-200 mb-2">Quote-Locked Price</h3>
-      <p class="text-sm text-slate-400">Your quoted price is saved for 24 hours — what you see is exactly what you pay at checkout.</p>
-    </div>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6 text-center">
-      <div class="text-3xl mb-3">📋</div>
-      <h3 class="font-bold text-blue-200 mb-2">Full Audit Trail</h3>
-      <p class="text-sm text-slate-400">Every booking stores a frozen price breakdown — reconstructable forever, even after rules change.</p>
-    </div>
-  </div>
-</section>
+    <!-- Interactive Search Widget -->
+    <div class="search-widget-box">
+      <form action="/cruises" method="GET" class="search-form-grid">
+        <div class="search-field">
+          <label>Destination</label>
+          <select name="destination" class="search-select">
+            <option value="all">All Global Destinations</option>
+            <% (destinations || []).forEach(dest => { %>
+              <option value="<%= dest %>"><%= dest %></option>
+            <% }) %>
+          </select>
+        </div>
 
-<!-- How It Works -->
-<section id="how-it-works" class="mb-16">
-  <h2 class="text-2xl font-bold text-center mb-8">How Booking Works</h2>
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
-      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">1</span>
-      <h3 class="font-bold text-white mb-2 mt-2">Choose a Cruise</h3>
-      <p class="text-sm text-slate-400">Browse available sailings with live capacity and adult fare pricing.</p>
-    </div>
-    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
-      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">2</span>
-      <h3 class="font-bold text-white mb-2 mt-2">Add Travellers</h3>
-      <p class="text-sm text-slate-400">Specify adults and children with ages for age-band fare reductions (0–4 free).</p>
-    </div>
-    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
-      <span class="absolute -top-3 -left-3 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-sm">3</span>
-      <h3 class="font-bold text-white mb-2 mt-2">Review Quote</h3>
-      <p class="text-sm text-slate-400">See itemized fares, group discount, services, promo, 12% tax, and grand total.</p>
-    </div>
-    <div class="relative bg-white/5 border border-slate-700 rounded-lg p-6">
-      <span class="absolute -top-3 -left-3 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center font-bold text-sm">4</span>
-      <h3 class="font-bold text-white mb-2 mt-2">Confirm &amp; Sail</h3>
-      <p class="text-sm text-slate-400">Lock your booking with a unique reference number and frozen price snapshot.</p>
+        <div class="search-field">
+          <label>Cruise Line</label>
+          <select name="cruiseLine" class="search-select">
+            <option value="all">All Luxury Lines</option>
+            <% (cruiseLines || []).forEach(line => { %>
+              <option value="<%= line %>"><%= line %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="search-field">
+          <label>Voyage Length</label>
+          <select name="duration" class="search-select">
+            <option value="">Any Duration</option>
+            <option value="short">1 - 5 Nights (Short Getaway)</option>
+            <option value="medium">6 - 9 Nights (Classic Journey)</option>
+            <option value="long">10+ Nights (Grand Expedition)</option>
+          </select>
+        </div>
+
+        <div class="search-field">
+          <label>Price Range</label>
+          <select name="maxPrice" class="search-select">
+            <option value="">Any Budget</option>
+            <option value="1000">Under $1,000 / person</option>
+            <option value="2000">Under $2,000 / person</option>
+            <option value="3000">Under $3,000 / person</option>
+          </select>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary" style="height: 48px; width: 100%;">
+            <span>🔍 Search Voyages</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </section>
 
-<!-- Pricing Rules -->
-<section class="mb-16">
-  <h2 class="text-2xl font-bold text-center mb-8">Pricing at a Glance</h2>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
-      <h3 class="font-bold text-blue-200 mb-4">👶 Child Age Bands</h3>
-      <ul class="space-y-2 text-sm text-slate-300">
-        <li class="flex justify-between"><span>Ages 0–4 (Infants)</span><span class="text-green-400 font-medium">Free</span></li>
-        <li class="flex justify-between"><span>Ages 5–11 (Kids)</span><span class="text-green-400 font-medium">50% off</span></li>
-        <li class="flex justify-between"><span>Ages 12–17 (Teens)</span><span class="text-green-400 font-medium">75% off</span></li>
-      </ul>
-    </div>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
-      <h3 class="font-bold text-blue-200 mb-4">👥 Group Discounts</h3>
-      <ul class="space-y-2 text-sm text-slate-300">
-        <li class="flex justify-between"><span>1–2 passengers</span><span class="text-slate-400">0%</span></li>
-        <li class="flex justify-between"><span>3–4 passengers</span><span class="text-green-400 font-medium">5% off fares</span></li>
-        <li class="flex justify-between"><span>5–6 passengers</span><span class="text-green-400 font-medium">10% off fares</span></li>
-      </ul>
-      <p class="text-xs text-slate-500 mt-3">Applied to cruise fares only, before optional services.</p>
-    </div>
-    <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg p-6">
-      <h3 class="font-bold text-blue-200 mb-4">🎁 Optional Services</h3>
-      <ul class="space-y-2 text-sm text-slate-300">
-        <li class="flex justify-between"><span>Travel Insurance</span><span class="text-white">$50/person</span></li>
-        <li class="flex justify-between"><span>Wi-Fi Package</span><span class="text-white">$15/person/night</span></li>
-        <li class="flex justify-between"><span>Shore Excursion</span><span class="text-white">$100/person</span></li>
-      </ul>
-      <p class="text-xs text-slate-500 mt-3">12% tax applied to post-promo amount.</p>
+<!-- Luxury Brand Pillars -->
+<section style="padding: 70px 0; background: #08162b; border-bottom: 1px solid var(--border-subtle);">
+  <div class="container">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; text-align: center;">
+      <div style="padding: 20px;">
+        <div style="font-size: 2.2rem; margin-bottom: 12px;">🌟</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 8px;">Michelin-Standard Dining</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Curated tasting menus crafted by globally celebrated master chefs.</p>
+      </div>
+
+      <div style="padding: 20px;">
+        <div style="font-size: 2.2rem; margin-bottom: 12px;">🏝️</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 8px;">Private Island Enclaves</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Exclusive access to private reserves like Perfect Day CocoCay & Ocean Cay.</p>
+      </div>
+
+      <div style="padding: 20px;">
+        <div style="font-size: 2.2rem; margin-bottom: 12px;">🛎️</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 8px;">24/7 Dedicated Butler</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">White-glove concierge service tailored to your bespoke preferences.</p>
+      </div>
+
+      <div style="padding: 20px;">
+        <div style="font-size: 2.2rem; margin-bottom: 12px;">🛰️</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 8px;">Starlink Ultra-Speed Wi-Fi</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Seamless high-bandwidth connectivity even in remote glacial fjords.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- CTA -->
-<section class="text-center bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-400/30 rounded-xl p-12">
-  <h2 class="text-3xl font-bold mb-4">Ready to Set Sail?</h2>
-  <p class="text-slate-300 mb-8 max-w-xl mx-auto">Explore our handpicked cruise packages and book your next adventure with full price transparency.</p>
-  <a href="/cruises" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 px-10 rounded-lg transition text-lg">
-    View Available Cruises →
-  </a>
+<!-- Featured Luxury Voyages -->
+<section style="padding: 90px 0;">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+      <div>
+        <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Curated Selection</span>
+        <h2 style="font-size: 2.4rem; margin-top: 6px;">Featured <span class="gold-text">Grand Voyages</span></h2>
+      </div>
+      <a href="/cruises" class="btn btn-outline-gold">View Entire Fleet &rarr;</a>
+    </div>
+
+    <div class="cruise-grid">
+      <% (featuredCruises || []).forEach(cruise => { %>
+        <div class="cruise-card">
+          <div class="cruise-card-img-wrap">
+            <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.title %>" class="cruise-card-img" />
+            <div class="cruise-badge-floating"><%= cruise.badge || 'Popular Choice' %></div>
+            <div class="cruise-nights-pill"><%= cruise.nights %> NIGHTS</div>
+          </div>
+
+          <div class="cruise-card-body">
+            <div class="cruise-line-tag"><%= cruise.cruiseLine %> &bull; <%= cruise.ship %></div>
+            <h3 class="cruise-card-title"><%= cruise.title %></h3>
+            
+            <div class="cruise-ports-route">
+              <span>📍 <%= cruise.departurePort %></span>
+              <span>&rarr;</span>
+              <span><%= cruise.destination %></span>
+            </div>
+
+            <div class="cruise-features-pills">
+              <span class="feature-pill">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> reviews)</span>
+              <span class="feature-pill">⚡ <%= cruise.capacityLeft %> Cabins Left</span>
+              <span class="feature-pill">🗓️ <%= formatDate(cruise.departureDate) %></span>
+            </div>
+
+            <div class="cruise-card-footer">
+              <div class="cruise-price-block">
+                <span class="price-label">Fares From</span>
+                <span class="price-amount"><%= formatCurrency(cruise.basePrice) %></span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary">Details</a>
+                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary">Book Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Cabin Tier Experience Showcase -->
+<section style="padding: 90px 0; background: #08162b;">
+  <div class="container">
+    <div style="text-align: center; max-width: 700px; margin: 0 auto 50px;">
+      <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Accommodations</span>
+      <h2 style="font-size: 2.4rem; margin-top: 6px;">Luxury <span class="gold-text">Staterooms & Suites</span></h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 10px;">
+        Designed by world-leading interior architects, each stateroom offers panoramic horizons, Egyptian cotton linens, and private verandas.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; overflow: hidden;">
+        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80" alt="Deluxe Interior" style="height: 190px; width: 100%; object-fit: cover;" />
+        <div style="padding: 24px;">
+          <span style="font-size: 0.75rem; color: var(--gold-light); text-transform: uppercase; font-weight: 700;">Entry Tier</span>
+          <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Deluxe Interior Stateroom</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Plush retreat with smart HD entertainment display and 24/7 room dining.</p>
+          <div style="font-size: 0.8rem; color: var(--text-main); font-weight: 600;">Multiplier: 1.0x Base Rate</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; overflow: hidden;">
+        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80" alt="Panoramic Ocean View" style="height: 190px; width: 100%; object-fit: cover;" />
+        <div style="padding: 24px;">
+          <span style="font-size: 0.75rem; color: var(--cyan-accent); text-transform: uppercase; font-weight: 700;">Ocean Panorama</span>
+          <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Panoramic Ocean View</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Expansive floor-to-ceiling sea picture windows with morning sunlight.</p>
+          <div style="font-size: 0.8rem; color: var(--text-main); font-weight: 600;">Multiplier: 1.3x Base Rate</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-card); border: 2px solid var(--gold-primary); border-radius: 14px; overflow: hidden; position: relative;">
+        <div style="position: absolute; top: 12px; right: 12px; background: var(--gold-gradient); color: #000; font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 9999px;">MOST POPULAR</div>
+        <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80" alt="Luxury Balcony" style="height: 190px; width: 100%; object-fit: cover;" />
+        <div style="padding: 24px;">
+          <span style="font-size: 0.75rem; color: var(--gold-light); text-transform: uppercase; font-weight: 700;">Veranda Class</span>
+          <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Luxury Balcony Suite</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Private teak veranda, marble bath, and outdoor loungers facing the sea.</p>
+          <div style="font-size: 0.8rem; color: var(--text-main); font-weight: 600;">Multiplier: 1.65x Base Rate</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; overflow: hidden;">
+        <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80" alt="Presidential Suite" style="height: 190px; width: 100%; object-fit: cover;" />
+        <div style="padding: 24px;">
+          <span style="font-size: 0.75rem; color: var(--coral-accent); text-transform: uppercase; font-weight: 700;">Royal Penthouse</span>
+          <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Presidential Royal Suite</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Duplex penthouse with personal 24/7 butler and private whirlpool spa.</p>
+          <div style="font-size: 0.8rem; color: var(--text-main); font-weight: 600;">Multiplier: 2.5x Base Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Verified Passenger Reviews -->
+<section style="padding: 90px 0;">
+  <div class="container">
+    <div style="text-align: center; max-width: 700px; margin: 0 auto 50px;">
+      <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Social Proof & Acclaim</span>
+      <h2 style="font-size: 2.4rem; margin-top: 6px;">Stories From <span class="gold-text">Our Passengers</span></h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px;">
+      <% (reviews || []).forEach(rev => { %>
+        <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="color: var(--gold-light); font-size: 1.2rem; margin-bottom: 12px;">
+              <% for (let i = 0; i < rev.rating; i++) { %>★<% } %>
+            </div>
+            <h4 style="font-size: 1.1rem; margin-bottom: 10px; color: #ffffff;">"<%= rev.title %>"</h4>
+            <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px;">
+              <%= rev.comment %>
+            </p>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 14px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+            <img src="<%= rev.authorAvatar %>" alt="<%= rev.authorName %>" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
+            <div>
+              <div style="font-weight: 700; font-size: 0.92rem; color: #ffffff;"><%= rev.authorName %></div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);"><%= rev.cabinExperienced %> &bull; <%= rev.authorLocation %></div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section style="padding: 80px 0; background: linear-gradient(135deg, #0b1f3a 0%, #050d1a 100%); border-top: 1px solid var(--border-gold); text-align: center;">
+  <div class="container" style="max-width: 800px;">
+    <h2 style="font-size: 2.8rem; margin-bottom: 18px;">Your Next Horizon <span class="gold-text">Awaits</span></h2>
+    <p style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 32px;">
+      Join thousands of discerning travelers who sail the seven seas with Odysseus. Instant booking, transparent pricing, and zero hidden fees.
+    </p>
+    <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+      <a href="/cruises" class="btn btn-lg btn-primary">Browse All Cruises</a>
+      <a href="/register?role=owner" class="btn btn-lg btn-outline-gold">Partner With Us</a>
+    </div>
+  </div>
 </section>

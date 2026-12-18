@@ -3,33 +3,143 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' | ' : '' %>Odysseus Cruise Booking</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title><%= typeof title !== 'undefined' ? title : 'Odysseus | Premier Luxury Ocean Voyages' %></title>
   <link rel="stylesheet" href="/styles.css">
-  <style>
-    body { font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
 </head>
-<body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white min-h-screen">
-  <nav class="bg-black/40 backdrop-blur border-b border-blue-500/20 py-4">
-    <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2 hover:opacity-90 transition">
-        <span class="text-2xl">🚢</span>
-        <span class="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Odysseus Cruises</span>
+<body>
+
+  <!-- Luxury Navigation Header -->
+  <header class="navbar no-print">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <div class="brand-crest">⚓</div>
+        <div class="brand-text">
+          <span class="brand-name">ODYSSEUS</span>
+          <span class="brand-tagline">Luxury Marine & Expeditions</span>
+        </div>
       </a>
-      <div class="flex items-center gap-6">
-        <a href="/" class="text-sm <%= typeof activeNav !== 'undefined' && activeNav === 'home' ? 'text-white font-medium' : 'text-blue-300 hover:text-blue-200' %> transition">Home</a>
-        <a href="/cruises" class="text-sm <%= typeof activeNav !== 'undefined' && activeNav === 'cruises' ? 'text-white font-medium' : 'text-blue-300 hover:text-blue-200' %> transition">Browse Cruises</a>
+
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
+          <li><a href="/cruises" class="nav-link <%= currentPath.startsWith('/cruises') ? 'active' : '' %>">Voyages & Fleet</a></li>
+          <li><a href="/cruises?destination=Caribbean" class="nav-link">Caribbean</a></li>
+          <li><a href="/cruises?destination=Mediterranean" class="nav-link">Mediterranean</a></li>
+          <li><a href="/cruises?destination=Alaska" class="nav-link">Alaska</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <% if (currentUser) { %>
+          <div class="user-menu-pill">
+            <img src="<%= currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="<%= currentUser.name %>" class="user-avatar-sm" />
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 0.85rem; font-weight: 700; color: #ffffff;"><%= currentUser.name.split(' ')[0] %></span>
+              <span class="role-badge <%= currentUser.role %>"><%= currentUser.role %></span>
+            </div>
+          </div>
+
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/dashboard/admin" class="btn btn-sm btn-primary">👑 Admin Portal</a>
+          <% } else if (currentUser.role === 'owner') { %>
+            <a href="/dashboard/owner" class="btn btn-sm btn-outline-gold">🚢 Fleet Portal</a>
+          <% } else { %>
+            <a href="/dashboard/customer" class="btn btn-sm btn-secondary">🎫 My Trips</a>
+          <% } %>
+
+          <a href="/logout" class="btn btn-sm btn-secondary" title="Sign Out">Logout</a>
+        <% } else { %>
+          <a href="/login" class="btn btn-sm btn-secondary">Sign In</a>
+          <a href="/register" class="btn btn-sm btn-primary">Join Odysseus</a>
+        <% } %>
       </div>
     </div>
-  </nav>
-  
-  <main class="max-w-6xl mx-auto px-4 py-8">
+  </header>
+
+  <!-- Flash Alerts -->
+  <% if (typeof success !== 'undefined' && success) { %>
+    <div class="container" style="margin-top: 20px;">
+      <div class="alert alert-success">
+        <span>✓</span>
+        <span><%= success %></span>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="container" style="margin-top: 20px;">
+      <div class="alert alert-danger">
+        <span>⚠</span>
+        <span><%= error %></span>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Main View Slot -->
+  <main style="flex-grow: 1;">
     <%- body %>
   </main>
-  
-  <footer class="text-center text-sm text-slate-400 py-8 mt-12 border-t border-blue-500/10">
-    Odysseus Solutions © 2026 | Campus Placement Technical Assessment
+
+  <!-- Luxury Footer -->
+  <footer class="footer no-print">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="nav-brand" style="margin-bottom: 16px;">
+            <div class="brand-crest" style="width: 36px; height: 36px; font-size: 1.1rem;">⚓</div>
+            <span class="brand-name" style="font-size: 1.2rem;">ODYSSEUS</span>
+          </div>
+          <p style="font-size: 0.88rem; color: #94a3b8; max-width: 320px; margin-bottom: 20px;">
+            Curating the finest ultra-luxury ocean voyages and polar expeditions across the seven seas with unmatched service and Michelin-standard dining.
+          </p>
+          <div style="display: flex; gap: 12px; font-size: 0.8rem; color: var(--gold-light);">
+            <span>🛡️ 256-Bit SSL Encrypted</span>
+            <span>⭐ CLIA Certified Partner</span>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h4>Destinations</h4>
+          <ul class="footer-links">
+            <li><a href="/cruises?destination=Caribbean">Caribbean Islands</a></li>
+            <li><a href="/cruises?destination=Mediterranean">Greek Isles & Med</a></li>
+            <li><a href="/cruises?destination=Alaska">Alaskan Fjords</a></li>
+            <li><a href="/cruises?destination=Northern+Europe">Norwegian Fjords</a></li>
+            <li><a href="/cruises?destination=Bahamas">Bahamas & Private Islands</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Fleet & Partners</h4>
+          <ul class="footer-links">
+            <li><a href="/cruises?cruiseLine=Royal+Caribbean">Royal Caribbean</a></li>
+            <li><a href="/cruises?cruiseLine=Celebrity+Cruises">Celebrity Cruises</a></li>
+            <li><a href="/cruises?cruiseLine=Norwegian+Cruise+Line">Norwegian Cruise Line</a></li>
+            <li><a href="/cruises?cruiseLine=Princess+Cruises">Princess Cruises</a></li>
+            <li><a href="/cruises?cruiseLine=MSC+Cruises">MSC Luxury Yacht Club</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Portals & Support</h4>
+          <ul class="footer-links">
+            <li><a href="/dashboard/customer">Customer Itineraries</a></li>
+            <li><a href="/dashboard/owner">Cruise Line Partner Portal</a></li>
+            <li><a href="/dashboard/admin">Platform Admin Console</a></li>
+            <li><a href="/login">Account Sign In</a></li>
+            <li><a href="/register?role=owner">Become a Cruise Partner</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Odysseus Luxury Marine Inc. All rights reserved. Precision Pricing Engine & Global Fleet Management.</p>
+        <p>Built with Node.js, Express, MongoDB/Mongoose & EJS.</p>
+      </div>
+    </div>
   </footer>
+
+  <script src="/js/app.js"></script>
 </body>
 </html>

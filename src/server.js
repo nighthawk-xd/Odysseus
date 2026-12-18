@@ -1,70 +1,107 @@
 const express = require('express');
 const path = require('path');
-const dotenv = require('dotenv');
-const sequelize = require('./config/db');
-const routes = require('./routes');
-const uiRoutes = require('./routes/uiRoutes');
-const { Cruise } = require('./models');
-const seed = require('./seed/seed');
+require('dotenv').config();
+const cookieParser = require('cookie-parser');
+const connectDB = require('./config/db');
+const { attachUser } = require('./middleware/auth');
 
-dotenv.config();
+// Routes
+const uiRoutes = require('./routes/uiRoutes');
+const authRoutes = require('./routes/authRoutes');
+const cruiseRoutes = require('./routes/cruiseRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const apiRoutes = require('./routes');
+
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Static files (CSS) — must be served before page routes
-app.use(express.static(path.join(__dirname, '../public')));
-
+// Body Parsers & Cookie Parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// View engine setup (EJS)
+// Static Assets
+app.use(express.static(path.join(__dirname, '../public')));
+
+// Express EJS Layouts
+const expressLayouts = require('express-ejs-layouts');
+app.use(expressLayouts);
+app.set('layout', 'layout');
+
+// Global Auth Context Middleware
+app.use(attachUser);
+
+// Global flash & helper middleware
+app.use((req, res, next) => {
+  res.locals.currentUser = req.user || null;
+  res.locals.currentPath = req.path;
+  res.locals.formatCurrency = (num) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num || 0);
+  };
+  res.locals.formatDate = (date) => {
+    if (!date) return '';
+    return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  next();
+});
+
+// View Engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// UI Routes (booking flow) - root
+// Mount Routes
 app.use('/', uiRoutes);
-
-// API Routes
-app.use('/api', routes);
+app.use('/', authRoutes);
+app.use('/cruises', cruiseRoutes);
+app.use('/booking', bookingRoutes);
+app.use('/dashboard', dashboardRoutes);
+app.use('/api', apiRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date() });
+  res.json({
+    status: 'OK',
+    service: 'Odysseus Luxury Cruise System',
+    timestamp: new Date(),
+    authenticatedUser: req.user ? { email: req.user.email, role: req.user.role } : null,
+  });
 });
 
-// Start Database and Server
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).render('error', {
+    title: 'Page Not Found (404)',
+    message: 'The requested luxury voyage or page could not be located.',
+    error: { status: 404 },
+  });
+});
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  console.error('[Server Error]', err);
+  res.status(err.status || 500).render('error', {
+    title: 'System Error',
+    message: err.message || 'An unexpected error occurred.',
+    error: process.env.NODE_ENV === 'development' ? err : {},
+  });
+});
+
+// Start Database & Server
 async function startServer() {
   try {
-    // Connect and synchronize DB
-    const isTest = process.env.NODE_ENV === 'test';
-    
-    // Sync models
-    await sequelize.authenticate();
-    console.log('Database connection established successfully.');
+    console.log('[Odysseus Engine] Initializing database connection...');
+    await connectDB();
 
-    await sequelize.sync();
-    
-    // Auto-seed if db has no cruises (convenience for development)
-    if (!isTest) {
-      const count = await Cruise.count();
-      if (count === 0) {
-        console.log('Cruises table empty. Running auto-seeding...');
-        await seed();
-      }
-    }
-
-    if (!isTest) {
-      app.listen(PORT, () => {
-        console.log(`Server is running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-      });
-    }
-  } catch (error) {
-    console.error('Unable to connect to the database or start the server:', error);
-    process.exit(1);
+    app.listen(PORT, () => console.log('Odysseus listening on port', PORT));
+  } catch {
+    console.error('Startup failed. Check MongoDB connectivity and configuration.');
+    process.exitCode = 1;
   }
 }
 
-startServer();
+if (require.main === module) startServer();
 
 module.exports = app;

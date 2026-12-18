@@ -1,0 +1,142 @@
+<div class="container" style="padding: 40px 24px 80px;">
+  <!-- Header -->
+  <div style="margin-bottom: 32px; text-align: center;">
+    <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Step 3 of 3: Final Reservation</span>
+    <h1 style="font-size: 2.6rem; margin-top: 6px;">Secure Luxury <span class="gold-text">Payment Gateway</span></h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
+      256-Bit SSL Encrypted &bull; Instant Ticket & Boarding Pass Issuance
+    </p>
+  </div>
+
+  <div class="payment-checkout-container">
+    <!-- Left Column: Payment Gateway Form -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; box-shadow: var(--shadow-md);">
+      
+      <!-- Live Card Visualizer -->
+      <div class="credit-card-preview">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="card-chip"></div>
+          <span style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--gold-light); letter-spacing: 1px;">ODYSSEUS VIP</span>
+        </div>
+
+        <div class="card-number-display" id="cardDisplayNumber">
+          4242 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 4242
+        </div>
+
+        <div class="card-footer-info">
+          <div>
+            <div style="font-size: 0.65rem; color: #94a3b8;">Cardholder</div>
+            <div id="cardDisplayName" style="font-weight: 700; color: #ffffff;"><%= user ? user.name : 'ALEXANDER VANCE' %></div>
+          </div>
+          <div>
+            <div style="font-size: 0.65rem; color: #94a3b8;">Expires</div>
+            <div id="cardDisplayExpiry" style="font-weight: 700; color: #ffffff;">12/28</div>
+          </div>
+        </div>
+      </div>
+
+      <form action="/booking/checkout" method="POST">
+        <input type="hidden" name="quoteId" value="<%= quote._id %>" />
+
+        <h3 style="font-size: 1.2rem; margin-bottom: 16px;">1. Primary Guest & Billing Contact</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">First Name *</label>
+            <input type="text" name="firstName" class="form-control" placeholder="First Name" value="<%= user ? user.name.split(' ')[0] : '' %>" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Last Name *</label>
+            <input type="text" name="lastName" class="form-control" placeholder="Last Name" value="<%= user ? (user.name.split(' ')[1] || '') : '' %>" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Email Address (for E-Ticket) *</label>
+            <input type="email" name="email" class="form-control" placeholder="name@example.com" value="<%= user ? user.email : '' %>" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 000-0000" value="<%= user ? user.phone : '' %>" required />
+          </div>
+        </div>
+
+        <h3 style="font-size: 1.2rem; margin-bottom: 16px;">2. Payment Method Details</h3>
+        
+        <div class="form-group">
+          <label class="form-label">Card Number *</label>
+          <input type="text" name="cardNumber" id="cardNumberInput" class="form-control" placeholder="4242 •••• •••• 4242" required maxlength="19" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Name on Card *</label>
+            <input type="text" name="cardHolder" id="cardNameInput" class="form-control" placeholder="Cardholder Full Name" value="<%= user ? user.name : '' %>" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Expiry *</label>
+            <input type="text" name="expiry" id="cardExpiryInput" class="form-control" placeholder="MM/YY" required maxlength="5" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">CVV *</label>
+            <input type="password" name="cvv" id="cardCvvInput" class="form-control" placeholder="•••" required maxlength="4" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label class="form-label">Special Requests / Dietary Needs (Optional)</label>
+          <textarea name="specialRequests" class="form-control" rows="2" placeholder="e.g., Champagne on arrival, celebration anniversary, vegan dining preference..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="font-size: 1.15rem;">
+          <span>🔒 Authorize & Pay <%= formatCurrency(quote.pricing.grandTotal) %> &rarr;</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Order Summary & Trust Guarantee -->
+    <div>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 28px; margin-bottom: 24px;">
+        <h3 style="font-size: 1.2rem; margin-bottom: 16px; color: var(--gold-light);">Reservation Summary</h3>
+        
+        <div style="display: flex; gap: 14px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle);">
+          <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=400&q=80' %>" alt="<%= cruise.title %>" style="width: 80px; height: 60px; object-fit: cover; border-radius: 8px;" />
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem;"><%= cruise.title %></div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);"><%= cruise.ship %> &bull; <%= cruise.nights %> Nights</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Stateroom:</span>
+            <strong><%= quote.cabinType.name %></strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Guests:</span>
+            <strong><%= quote.passengers.length %> Registered</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Departure:</span>
+            <strong><%= formatDate(cruise.departureDate) %></strong>
+          </div>
+        </div>
+
+        <div style="padding-top: 16px; border-top: 1px solid var(--border-gold); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 1rem; font-weight: 700;">Total Charged:</span>
+          <span style="font-size: 1.6rem; font-weight: 800; color: var(--gold-light); font-family: var(--font-heading);">
+            <%= formatCurrency(quote.pricing.grandTotal) %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Trust Badges -->
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; text-align: center;">
+        <div style="font-size: 0.8rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase; margin-bottom: 10px;">🛡️ Odysseus Guarantee</div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
+          Your transaction is processed via high-grade 256-bit encrypted banking channels. Official E-Ticket & Boarding Pass with QR code generated immediately.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

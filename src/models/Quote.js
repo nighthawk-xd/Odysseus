@@ -1,72 +1,50 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/db');
+const mongoose = require('mongoose');
 
-const Quote = sequelize.define('Quote', {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  },
-  customerId: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
+const QuoteSchema = new mongoose.Schema({
   cruiseId: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Cruise',
+    required: true,
   },
-  adultsCount: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
+  cabinType: {
+    id: { type: String, default: 'balcony' },
+    name: { type: String, default: 'Luxury Balcony Suite' },
+    priceMultiplier: { type: Number, default: 1.25 },
   },
-  children: {
-    type: DataTypes.TEXT,
-    allowNull: false,
-    get() {
-      const val = this.getDataValue('children');
-      return val ? JSON.parse(val) : [];
-    },
-    set(val) {
-      this.setDataValue('children', JSON.stringify(val));
-    }
-  },
-  optionalServices: {
-    type: DataTypes.TEXT,
-    allowNull: false,
-    get() {
-      const val = this.getDataValue('optionalServices');
-      return val ? JSON.parse(val) : {};
-    },
-    set(val) {
-      this.setDataValue('optionalServices', JSON.stringify(val));
-    }
-  },
+  passengers: [{
+    name: { type: String, default: 'Guest' },
+    age: { type: Number, default: 30 },
+    ageBand: { type: String, default: 'Adult' },
+    calculatedFare: { type: Number, default: 0 },
+  }],
+  optionalServices: [{
+    id: { type: String },
+    name: { type: String },
+    unitPrice: { type: Number },
+    billingType: { type: String },
+    totalPrice: { type: Number },
+  }],
   promoCode: {
-    type: DataTypes.STRING,
-    allowNull: true,
+    code: { type: String, default: '' },
+    discountValue: { type: Number, default: 0 },
+    discountType: { type: String, default: '' },
   },
-  bookingDate: {
-    type: DataTypes.DATEONLY,
-    allowNull: false,
+  pricing: {
+    baseGrossTotal: { type: Number, default: 0 },
+    ageDiscountSavings: { type: Number, default: 0 },
+    groupDiscountPercent: { type: Number, default: 0 },
+    groupDiscountSavings: { type: Number, default: 0 },
+    promoDiscountSavings: { type: Number, default: 0 },
+    servicesTotal: { type: Number, default: 0 },
+    taxRate: { type: Number, default: 0.12 },
+    taxAmount: { type: Number, default: 0 },
+    grandTotal: { type: Number, default: 0 },
   },
-  frozenPriceBreakdown: {
-    type: DataTypes.TEXT,
-    allowNull: false,
-    get() {
-      const val = this.getDataValue('frozenPriceBreakdown');
-      return val ? JSON.parse(val) : {};
-    },
-    set(val) {
-      this.setDataValue('frozenPriceBreakdown', JSON.stringify(val));
-    }
+  createdAt: {
+    type: Date,
+    default: Date.now,
+    expires: 86400, // auto expires in 24 hours
   },
-  expiresAt: {
-    type: DataTypes.DATE,
-    allowNull: false,
-  }
-}, {
-  tableName: 'quotes',
-  timestamps: true,
 });
 
-module.exports = Quote;
+module.exports = mongoose.model('Quote', QuoteSchema);

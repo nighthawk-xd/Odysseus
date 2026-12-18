@@ -1,13 +1,7 @@
-const { Sequelize } = require('sequelize');
-require('dotenv').config();
+const mongoose = require('mongoose');
 
-const isTest = process.env.NODE_ENV === 'test';
-const storagePath = process.env.DB_STORAGE || './database.sqlite';
-
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: isTest ? ':memory:' : storagePath,
-  logging: false, // Turn off logs for clean console
-});
-
-module.exports = sequelize;
+module.exports = function connectDB() {
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
+  if (!uri) throw new Error('Set MONGODB_URI before starting the application.');
+  return mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+};

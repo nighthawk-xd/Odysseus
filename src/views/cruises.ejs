@@ -1,62 +1,129 @@
-<div class="py-8">
-  <div class="text-center mb-12">
-    <h2 class="text-4xl font-bold mb-2">Available Cruises</h2>
-    <p class="text-slate-300">Bookable sailings with remaining capacity — select your adventure below</p>
+<div class="container" style="padding: 40px 24px 80px;">
+  <!-- Header Banner -->
+  <div style="margin-bottom: 40px; text-align: center;">
+    <span style="font-size: 0.82rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Global Itineraries</span>
+    <h1 style="font-size: 3rem; margin-top: 8px;">Explore Our <span class="gold-text">Luxury Voyages</span></h1>
+    <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 650px; margin: 10px auto 0;">
+      Browse available departures, choose your preferred stateroom category, and generate instant transparent quotes.
+    </p>
   </div>
 
-  <% if (typeof error !== 'undefined' && error) { %>
-    <div class="bg-red-900/30 border border-red-500/50 rounded-lg p-4 mb-6 max-w-2xl mx-auto text-center">
-      <p class="text-red-300 font-medium"><%= error %></p>
+  <!-- Multi-Filter Bar -->
+  <div class="search-widget-box" style="margin-bottom: 40px;">
+    <form action="/cruises" method="GET" class="search-form-grid" style="grid-template-columns: repeat(4, 1fr) auto;">
+      <div class="search-field">
+        <label>Destination</label>
+        <select name="destination" class="search-select">
+          <option value="all">All Destinations</option>
+          <% (destinations || []).forEach(d => { %>
+            <option value="<%= d %>" <%= query.destination === d ? 'selected' : '' %>><%= d %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="search-field">
+        <label>Cruise Line</label>
+        <select name="cruiseLine" class="search-select">
+          <option value="all">All Cruise Lines</option>
+          <% (cruiseLines || []).forEach(c => { %>
+            <option value="<%= c %>" <%= query.cruiseLine === c ? 'selected' : '' %>><%= c %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="search-field">
+        <label>Duration</label>
+        <select name="duration" class="search-select">
+          <option value="">Any Length</option>
+          <option value="short" <%= query.duration === 'short' ? 'selected' : '' %>>1 - 5 Nights</option>
+          <option value="medium" <%= query.duration === 'medium' ? 'selected' : '' %>>6 - 9 Nights</option>
+          <option value="long" <%= query.duration === 'long' ? 'selected' : '' %>>10+ Nights</option>
+        </select>
+      </div>
+
+      <div class="search-field">
+        <label>Sort By</label>
+        <select name="sort" class="search-select">
+          <option value="recommended" <%= query.sort === 'recommended' ? 'selected' : '' %>>Featured & Recommended</option>
+          <option value="price-asc" <%= query.sort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
+          <option value="price-desc" <%= query.sort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
+          <option value="rating" <%= query.sort === 'rating' ? 'selected' : '' %>>Highest Rated</option>
+          <option value="duration-asc" <%= query.sort === 'duration-asc' ? 'selected' : '' %>>Duration: Shortest</option>
+          <option value="duration-desc" <%= query.sort === 'duration-desc' ? 'selected' : '' %>>Duration: Longest</option>
+        </select>
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary" style="height: 48px; width: 100%;">
+          <span>Apply Filters</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Results Count & Active Filters -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; color: var(--text-muted); font-size: 0.9rem;">
+    <div>
+      Showing <strong style="color: #ffffff;"><%= cruises.length %></strong> voyages available
     </div>
-  <% } %>
+    <% if (query.destination || query.cruiseLine || query.duration) { %>
+      <div>
+        <a href="/cruises" style="color: var(--gold-light); text-decoration: underline;">Clear All Filters</a>
+      </div>
+    <% } %>
+  </div>
 
-  <% if (cruises && cruises.length > 0) { %>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <% cruises.forEach(cruise => { %>
-        <div class="bg-white/10 backdrop-blur border border-blue-400/30 rounded-lg overflow-hidden hover:border-blue-400/60 transition group">
-          <div class="p-6">
-            <div class="mb-4">
-              <h3 class="text-xl font-bold text-blue-200 group-hover:text-blue-100 transition"><%= cruise.ship %></h3>
-              <p class="text-sm text-slate-400"><%= cruise.cruiseLine %></p>
-            </div>
-
-            <div class="space-y-3 mb-6 text-sm">
-              <div class="flex justify-between">
-                <span class="text-slate-400">Destination:</span>
-                <span class="text-white font-medium"><%= cruise.destination %></span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Departure:</span>
-                <span class="text-white font-medium"><%= new Date(cruise.departureDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Duration:</span>
-                <span class="text-white font-medium"><%= cruise.nights %> nights</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Adult Fare:</span>
-                <span class="text-green-400 font-bold text-lg">$<%= parseFloat(cruise.basePrice).toFixed(2) %></span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Spots Left:</span>
-                <span class="text-green-400 font-medium"><%= cruise.capacityLeft %> spots</span>
-              </div>
-            </div>
-
-            <form action="/booking/form" method="POST" class="w-full">
-              <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
-              <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium py-2 px-4 rounded transition">
-                Book Now →
-              </button>
-            </form>
-          </div>
-        </div>
-      <% }); %>
+  <!-- Cruise Grid -->
+  <% if (cruises.length === 0) { %>
+    <div style="text-align: center; padding: 80px 20px; background: var(--bg-card); border-radius: 14px; border: 1px solid var(--border-subtle);">
+      <div style="font-size: 3rem; margin-bottom: 16px;">🌊</div>
+      <h3 style="font-size: 1.5rem; margin-bottom: 8px;">No Voyages Match Your Criteria</h3>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">Try loosening your filters or explore all destinations.</p>
+      <a href="/cruises" class="btn btn-primary">View All Available Cruises</a>
     </div>
   <% } else { %>
-    <div class="text-center py-12">
-      <p class="text-slate-400 mb-4">No cruises available at the moment. All sailings are currently sold out.</p>
-      <a href="/" class="text-blue-400 hover:text-blue-300">← Back to Home</a>
+    <div class="cruise-grid">
+      <% cruises.forEach(cruise => { %>
+        <div class="cruise-card">
+          <div class="cruise-card-img-wrap">
+            <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.title %>" class="cruise-card-img" />
+            <div class="cruise-badge-floating"><%= cruise.badge || 'Featured' %></div>
+            <div class="cruise-nights-pill"><%= cruise.nights %> NIGHTS</div>
+          </div>
+
+          <div class="cruise-card-body">
+            <div class="cruise-line-tag"><%= cruise.cruiseLine %> &bull; <%= cruise.ship %></div>
+            <h3 class="cruise-card-title"><%= cruise.title %></h3>
+            
+            <div class="cruise-ports-route">
+              <span>📍 <%= cruise.departurePort %></span>
+              <span>&rarr;</span>
+              <span><%= cruise.destination %></span>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              <%= cruise.overview %>
+            </p>
+
+            <div class="cruise-features-pills">
+              <span class="feature-pill">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> reviews)</span>
+              <span class="feature-pill">⚡ <%= cruise.capacityLeft %> Cabins Left</span>
+              <span class="feature-pill">🗓️ <%= formatDate(cruise.departureDate) %></span>
+            </div>
+
+            <div class="cruise-card-footer">
+              <div class="cruise-price-block">
+                <span class="price-label">Fares From</span>
+                <span class="price-amount"><%= formatCurrency(cruise.basePrice) %></span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary">Details</a>
+                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary">Book Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
     </div>
   <% } %>
 </div>
