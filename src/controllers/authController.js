@@ -12,6 +12,7 @@ function createSendToken(user, res) {
   const cookieOptions = {
     expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
   };
 
@@ -87,7 +88,7 @@ exports.login = async (req, res) => {
 
     createSendToken(user, res);
 
-    if (redirectUrl && redirectUrl.startsWith('/') && !redirectUrl.startsWith('/login')) {
+    if (typeof redirectUrl === 'string' && /^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*$/.test(redirectUrl)) {
       return res.redirect(redirectUrl);
     }
 
@@ -145,7 +146,7 @@ exports.register = async (req, res) => {
     }
 
     // Allowed self-registration roles
-    const safeRole = role === 'owner' ? 'owner' : 'customer';
+    const safeRole = process.env.NODE_ENV !== 'production' && role === 'owner' ? 'owner' : 'customer';
 
     const newUser = await User.create({
       name: name.trim(),

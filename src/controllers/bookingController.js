@@ -64,7 +64,10 @@ exports.processQuote = async (req, res) => {
     }
 
     // Build passenger array
-    const count = Number(passengerCount) || 1;
+    const count = Number(passengerCount);
+    if (!Number.isInteger(count) || count < 1 || count > 6) {
+      return res.status(400).render('error', { title: 'Invalid party size', message: 'Choose one to six passengers.' });
+    }
     const names = Array.isArray(passengerNames) ? passengerNames : [passengerNames];
     const ages = Array.isArray(passengerAges) ? passengerAges : [passengerAges];
     const serviceKeys = Array.isArray(services) ? services : (services ? [services] : []);
@@ -166,7 +169,7 @@ exports.processPayment = async (req, res) => {
 
     // Check capacity
     if (cruise.capacityLeft < passengerCount) {
-      return res.redirect(`/checkout/${quoteId}?error=Sorry,+only+${cruise.capacityLeft}+spots+remain+on+this+ship.`);
+      return res.redirect(`/booking/checkout/${quoteId}?error=Sorry,+only+${cruise.capacityLeft}+spots+remain+on+this+ship.`);
     }
 
     // Decrement capacity
@@ -246,7 +249,7 @@ exports.processPayment = async (req, res) => {
  */
 exports.renderConfirmation = async (req, res) => {
   try {
-    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef })
+    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef, ...(req.user.role === 'admin' ? {} : { userId: req.user._id }) })
       .populate('cruiseId')
       .populate('userId', 'name email');
 

@@ -37,8 +37,16 @@ const PORT = process.env.PORT || 3000;
 
 // Body Parsers & Cookie Parser
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: false, limit: '32kb' }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+  if (req.method === 'POST' && (req.get('Sec-Fetch-Site') === 'cross-site' ||
+      (process.env.NODE_ENV === 'production' && req.get('Origin') && req.get('Origin') !== origin()))) {
+    return res.sendStatus(403);
+  }
+  res.locals.production = process.env.NODE_ENV === 'production';
+  next();
+});
 
 // Static Assets
 app.use(express.static(path.join(__dirname, '../public')));
@@ -83,7 +91,6 @@ app.get('/health', (req, res) => {
     status: 'OK',
     service: 'Odysseus Luxury Cruise System',
     timestamp: new Date(),
-    authenticatedUser: req.user ? { email: req.user.email, role: req.user.role } : null,
   });
 });
 

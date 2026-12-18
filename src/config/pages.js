@@ -7,6 +7,7 @@ const pages = {
   register: ['Create an account', 'Create an Odysseus account to organise your cruise bookings.'],
   quote: ['Build a cruise quote', 'Choose a cabin, add passengers and estimate the cost of your voyage.'],
   'quote-display': ['Your cruise quote', 'Review passenger fares, optional services and the estimated total.'],
+  'checkout-paused': ['Checkout unavailable', 'Online reservations are currently closed. Browse voyages and compare quotes.'],
   checkout: ['Booking checkout', 'Check the availability of online reservations for your selected quote.'],
   confirmation: ['Booking confirmation', 'Review the details of your confirmed reservation.'],
   'dashboard/customer': ['My trips', 'View your reservations and manage upcoming voyages.'],

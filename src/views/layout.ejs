@@ -62,7 +62,7 @@
             <a href="/dashboard/customer" class="btn btn-sm btn-secondary">🎫 My Trips</a>
           <% } %>
 
-          <a href="/logout" class="btn btn-sm btn-secondary" title="Sign Out">Logout</a>
+          <form action="/logout" method="post"><button class="btn btn-sm btn-secondary">Sign out</button></form>
         <% } else { %>
           <a href="/login" class="btn btn-sm btn-secondary">Sign In</a>
           <a href="/register" class="btn btn-sm btn-primary">Join Odysseus</a>
@@ -142,7 +142,7 @@
             <li><a href="/dashboard/owner">Cruise Line Partner Portal</a></li>
             <li><a href="/dashboard/admin">Platform Admin Console</a></li>
             <li><a href="/login">Account Sign In</a></li>
-            <li><a href="/register?role=owner">Become a Cruise Partner</a></li>
+            <li><a href="/register">Create a cruise account</a></li>
           </ul>
         </div>
       </div>

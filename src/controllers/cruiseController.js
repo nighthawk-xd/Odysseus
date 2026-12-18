@@ -3,6 +3,10 @@ const { Cruise, Review, User } = require('../models');
 /**
  * Get all cruises with multi-parameter filtering, search, and sorting
  */
+function literalSearch(value) {
+  return String(value).slice(0, 100).replace(/[.*+?^$\{\}()|[\]\\]/g, '\\exports.getAllCruises =');
+}
+
 exports.getAllCruises = async (req, res) => {
   try {
     const {
@@ -18,11 +22,11 @@ exports.getAllCruises = async (req, res) => {
     const filter = { status: 'active' };
 
     if (destination && destination !== 'all') {
-      filter.destination = new RegExp(`^${destination}$`, 'i');
+      filter.destination = new RegExp(`^${literalSearch(destination)}$`, 'i');
     }
 
     if (cruiseLine && cruiseLine !== 'all') {
-      filter.cruiseLine = new RegExp(`^${cruiseLine}$`, 'i');
+      filter.cruiseLine = new RegExp(`^${literalSearch(cruiseLine)}$`, 'i');
     }
 
     if (minPrice || maxPrice) {
@@ -38,7 +42,7 @@ exports.getAllCruises = async (req, res) => {
     }
 
     if (search && search.trim()) {
-      const q = search.trim();
+      const q = literalSearch(search.trim());
       filter.$or = [
         { title: new RegExp(q, 'i') },
         { destination: new RegExp(q, 'i') },

@@ -106,9 +106,10 @@
       <a href="/booking/quote/<%= cruise._id %>" class="btn btn-secondary">
         &larr; Modify Guests / Cabins
       </a>
+      <% if (production) { %><p>Online reservations are currently closed.</p><% } else { %>
       <a href="/booking/checkout/<%= quote._id %>" class="btn btn-primary btn-lg" style="min-width: 260px;">
         <span>🔒 Proceed to Secure Payment &rarr;</span>
-      </a>
+      </a><% } %>
     </div>
   </div>
 </div>

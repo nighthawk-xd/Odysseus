@@ -17,13 +17,13 @@
           <input type="radio" name="role" value="customer" <%= role !== 'owner' ? 'checked' : '' %> onchange="toggleOwnerFields(false)" />
           <div style="font-weight: 700; font-size: 0.95rem; margin-top: 4px;">👤 Guest Passenger</div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">Book & manage cruises</div>
-        </label>
+        </label><% if (!production) { %>
 
         <label style="background: rgba(255,255,255,0.04); border: 2px solid var(--border-subtle); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer;">
           <input type="radio" name="role" value="owner" <%= role === 'owner' ? 'checked' : '' %> onchange="toggleOwnerFields(true)" />
           <div style="font-weight: 700; font-size: 0.95rem; margin-top: 4px;">🚢 Cruise Line Partner</div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">List ships & manage fleet</div>
-        </label>
+        </label><% } %>
       </div>
 
       <div class="form-group">
