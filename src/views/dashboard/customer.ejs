@@ -2,7 +2,7 @@
   <!-- Customer Profile Header -->
   <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
     <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="<%= user.name %>" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
+      <img src="<%= user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
       <div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <h1 style="font-size: 1.8rem;"><%= user.name %></h1>
@@ -32,7 +32,7 @@
       <div style="display: flex; flex-direction: column; gap: 20px;">
         <% upcomingBookings.forEach(b => { %>
           <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 24px; display: grid; grid-template-columns: 140px 1fr auto; gap: 24px; align-items: center;">
-            <img src="<%= (b.cruiseId && b.cruiseId.images && b.cruiseId.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=400&q=80' %>" alt="Cruise Image" style="width: 140px; height: 100px; object-fit: cover; border-radius: 8px;" />
+            <img src="<%= (b.cruiseId && b.cruiseId.images && b.cruiseId.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=400&q=80' %>" alt="" style="width: 140px; height: 100px; object-fit: cover; border-radius: 8px;" />
             <div>
               <div style="font-size: 0.75rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase;"><%= b.cruiseId ? b.cruiseId.cruiseLine : 'Odysseus Marine' %></div>
               <h3 style="font-size: 1.25rem; margin: 2px 0 6px;"><%= b.cruiseId ? b.cruiseId.title : 'Voyage Reservation' %></h3>

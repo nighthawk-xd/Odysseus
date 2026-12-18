@@ -16,6 +16,23 @@ const apiRoutes = require('./routes');
 
 
 const app = express();
+const { metadata, mountDiscovery, origin } = require('./config/pages');
+origin();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  const render = res.render.bind(res);
+  res.render = (view, data = {}, callback) => {
+    const meta = metadata(view, data, res.statusCode, req.path);
+    if (!meta.index || req.user) res.set('Cache-Control', 'private, no-store');
+    if (!meta.index) res.set('X-Robots-Tag', 'noindex');
+    return render(view, { ...data, meta }, callback);
+  };
+  next();
+});
+mountDiscovery(app);
 const PORT = process.env.PORT || 3000;
 
 // Body Parsers & Cookie Parser

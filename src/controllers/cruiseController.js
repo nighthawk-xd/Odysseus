@@ -84,7 +84,7 @@ exports.getAllCruises = async (req, res) => {
  */
 exports.getCruiseDetail = async (req, res) => {
   try {
-    const cruise = await Cruise.findById(req.params.id).populate('ownerId', 'name companyName avatar');
+    const cruise = /^[a-f\d]{24}$/i.test(req.params.id) && await Cruise.findOne({ _id: req.params.id, status: 'active' }).populate('ownerId', 'name companyName avatar');
     if (!cruise) {
       return res.status(404).render('error', {
         title: 'Cruise Not Found',

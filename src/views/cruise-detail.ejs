@@ -36,10 +36,10 @@
 
     <!-- Image Gallery -->
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; height: 420px; border-radius: 16px; overflow: hidden;">
-      <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80' %>" alt="<%= cruise.title %>" style="width: 100%; height: 100%; object-fit: cover;" />
+      <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80' %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
       <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 16px;">
-        <img src="<%= (cruise.images && cruise.images[1]) || 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80' %>" alt="Interior View" style="width: 100%; height: 100%; object-fit: cover;" />
-        <img src="<%= (cruise.images && cruise.images[2]) || 'https://images.unsplash.com/photo-1512353087810-25dfcd100962?auto=format&fit=crop&w=800&q=80' %>" alt="Ocean View" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="<%= (cruise.images && cruise.images[1]) || 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.imageDescriptions?.[1] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="<%= (cruise.images && cruise.images[2]) || 'https://images.unsplash.com/photo-1512353087810-25dfcd100962?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.imageDescriptions?.[2] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
     </div>
   </div>
@@ -78,7 +78,7 @@
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <% (cruise.cabinTypes || []).forEach(cabin => { %>
             <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 20px; align-items: center;">
-              <img src="<%= cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80' %>" alt="<%= cabin.name %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
+              <img src="<%= cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80' %>" alt="<%= cabin.imageDescription || '' %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                   <h4 style="font-size: 1.1rem;"><%= cabin.name %></h4>

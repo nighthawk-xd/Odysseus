@@ -7,6 +7,7 @@ const CabinTypeSchema = new mongoose.Schema({
   priceMultiplier: { type: Number, default: 1.0 },
   capacity: { type: Number, default: 20 },
   maxGuests: { type: Number, default: 4 },
+  imageDescription: String,
   image: { type: String, default: '' },
   badge: { type: String, default: '' },
   amenities: [{ type: String }],
@@ -97,6 +98,7 @@ const CruiseSchema = new mongoose.Schema({
     type: Number,
     default: 84,
   },
+  imageDescriptions: [String],
   images: [{
     type: String,
   }],
