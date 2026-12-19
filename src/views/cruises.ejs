@@ -10,6 +10,7 @@
 
   <!-- Multi-Filter Bar -->
   <div class="search-widget-box" style="margin-bottom: 40px;">
+    <form class="voyage-search" action="/cruises"><label for="ship-search">Search voyages</label><input id="ship-search" type="search" name="search" maxlength="100" placeholder="Ship, port or destination" value="<%= query.search || '' %>"><button class="btn btn-secondary">Search</button></form>
     <form action="/cruises" method="GET" class="search-form-grid" style="grid-template-columns: repeat(4, 1fr) auto;">
       <div class="search-field">
         <label>Destination</label>
@@ -82,6 +83,11 @@
       <a href="/cruises" class="btn btn-primary">View All Available Cruises</a>
     </div>
   <% } else { %>
+    <div class="catalog-switch" hidden role="group" aria-label="Show voyages">
+      <button type="button" aria-pressed="true">All voyages</button>
+      <button type="button" aria-pressed="false">Saved here</button>
+    </div>
+    <p id="saved-empty" hidden>No saved voyages match these filters. Select a heart to save a voyage on this device.</p>
     <div class="cruise-grid">
       <% cruises.forEach(cruise => { %>
         <div class="cruise-card">
@@ -91,7 +97,7 @@
             <div class="cruise-nights-pill"><%= cruise.nights %> NIGHTS</div>
           </div>
 
-          <div class="cruise-card-body">
+          <div class="cruise-card-body"><button hidden type="button" class="save-voyage" data-save="<%= cruise._id %>" aria-label="Save <%= cruise.title %> on this device" aria-pressed="false">?</button>
             <div class="cruise-line-tag"><%= cruise.cruiseLine %> &bull; <%= cruise.ship %></div>
             <h3 class="cruise-card-title"><%= cruise.title %></h3>
             

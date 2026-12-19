@@ -34,8 +34,8 @@
         </div>
       </a>
 
-      <nav>
-        <ul class="nav-menu">
+      <nav aria-label="Main navigation"><button hidden id="menu-trigger" aria-expanded="false" aria-controls="voyage-nav">Menu</button>
+        <ul class="nav-menu" id="voyage-nav">
           <li><a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
           <li><a href="/cruises" class="nav-link <%= currentPath.startsWith('/cruises') ? 'active' : '' %>">Voyages & Fleet</a></li>
           <li><a href="/cruises?destination=Caribbean" class="nav-link">Caribbean</a></li>
@@ -105,7 +105,7 @@
             <span class="brand-name" style="font-size: 1.2rem;">ODYSSEUS</span>
           </div>
           <p style="font-size: 0.88rem; color: #94a3b8; max-width: 320px; margin-bottom: 20px;">
-            Curating the finest ultra-luxury ocean voyages and polar expeditions across the seven seas with unmatched service and Michelin-standard dining.
+            Explore cruise itineraries, compare cabins and plan your time at sea.
           </p>
           <div style="display: flex; gap: 12px; font-size: 0.8rem; color: var(--gold-light);">
             
@@ -149,11 +149,12 @@
 
       <div class="footer-bottom">
         <p>&copy; 2026 Odysseus Luxury Marine Inc. All rights reserved. Precision Pricing Engine & Global Fleet Management.</p>
-        <p>Built with Node.js, Express, MongoDB/Mongoose & EJS.</p>
+        
       </div>
     </div>
   </footer>
 
+  <script defer src="/js/motion.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
