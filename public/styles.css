@@ -1123,3 +1123,20 @@ h1, h2, h3, h4, .brand-font {
 .catalog-switch::before { content:''; position:absolute; z-index:-1; inset:4px auto 4px 4px; width:7rem; background:#22626a; border-radius:2rem; transition:transform .22s ease-out }
 .catalog-switch.saved-only::before { transform:translateX(100%) }
 .catalog-switch:active::before { border-radius:1.35rem }
+.lost-course { display:grid; place-items:center; position:relative; width:min(100%,18rem); height:7rem; margin:0 auto 1rem; border-radius:50%; background:repeating-radial-gradient(ellipse at center,transparent 0 18px,#45778266 19px 20px,transparent 21px 34px) }
+.lost-course span { padding:0 .35em; color:#c6ebdf; background:#102a3b; letter-spacing:.18em; font:600 2.9rem Georgia,serif }
+.hero-title { font-size:clamp(2.55rem,6vw,5.6rem); text-wrap:balance; letter-spacing:-.035em }
+.hero-subtitle { text-wrap:balance }
+.hero-section { background-color:#12354b }
+@media (min-width:1001px) { .catalog-filters { grid-template-columns:repeat(4,minmax(0,1fr)) auto } }
+@media(max-width:700px) {
+ .cruise-grid { grid-template-columns:minmax(0,1fr) }
+ .cruise-card-footer { flex-wrap:wrap; gap:.7rem }
+ .catalog-filters { grid-template-columns:minmax(0,1fr) }
+ .search-select { min-width:0; max-width:100% }
+}
+@media(max-width:760px) {
+ .voyage-detail .detail-columns,.voyage-detail .detail-cabin { grid-template-columns:minmax(0,1fr)!important }
+ .voyage-detail img { min-width:0 }
+ .voyage-detail [style*="position: sticky"] { position:static!important }
+}

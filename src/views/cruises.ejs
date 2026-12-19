@@ -11,10 +11,10 @@
   <!-- Multi-Filter Bar -->
   <div class="search-widget-box" style="margin-bottom: 40px;">
     <form class="voyage-search" action="/cruises"><label for="ship-search">Search voyages</label><input id="ship-search" type="search" name="search" maxlength="100" placeholder="Ship, port or destination" value="<%= query.search || '' %>"><button class="btn btn-secondary">Search</button></form>
-    <form action="/cruises" method="GET" class="search-form-grid" style="grid-template-columns: repeat(4, 1fr) auto;">
+    <form action="/cruises" method="GET" class="search-form-grid catalog-filters">
       <div class="search-field">
-        <label>Destination</label>
-        <select name="destination" class="search-select">
+        <label for="filter-destination">Destination</label>
+        <select id="filter-destination" name="destination" class="search-select">
           <option value="all">All Destinations</option>
           <% (destinations || []).forEach(d => { %>
             <option value="<%= d %>" <%= query.destination === d ? 'selected' : '' %>><%= d %></option>
@@ -23,8 +23,8 @@
       </div>
 
       <div class="search-field">
-        <label>Cruise Line</label>
-        <select name="cruiseLine" class="search-select">
+        <label for="filter-cruiseLine">Cruise Line</label>
+        <select id="filter-cruiseLine" name="cruiseLine" class="search-select">
           <option value="all">All Cruise Lines</option>
           <% (cruiseLines || []).forEach(c => { %>
             <option value="<%= c %>" <%= query.cruiseLine === c ? 'selected' : '' %>><%= c %></option>
@@ -33,8 +33,8 @@
       </div>
 
       <div class="search-field">
-        <label>Duration</label>
-        <select name="duration" class="search-select">
+        <label for="filter-duration">Duration</label>
+        <select id="filter-duration" name="duration" class="search-select">
           <option value="">Any Length</option>
           <option value="short" <%= query.duration === 'short' ? 'selected' : '' %>>1 - 5 Nights</option>
           <option value="medium" <%= query.duration === 'medium' ? 'selected' : '' %>>6 - 9 Nights</option>
@@ -43,8 +43,8 @@
       </div>
 
       <div class="search-field">
-        <label>Sort By</label>
-        <select name="sort" class="search-select">
+        <label for="filter-sort">Sort By</label>
+        <select id="filter-sort" name="sort" class="search-select">
           <option value="recommended" <%= query.sort === 'recommended' ? 'selected' : '' %>>Featured & Recommended</option>
           <option value="price-asc" <%= query.sort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
           <option value="price-desc" <%= query.sort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
@@ -97,7 +97,7 @@
             <div class="cruise-nights-pill"><%= cruise.nights %> NIGHTS</div>
           </div>
 
-          <div class="cruise-card-body"><button hidden type="button" class="save-voyage" data-save="<%= cruise._id %>" aria-label="Save <%= cruise.title %> on this device" aria-pressed="false">?</button>
+          <div class="cruise-card-body"><button hidden type="button" class="save-voyage" data-save="<%= cruise._id %>" aria-label="Save <%= cruise.title %> on this device" aria-pressed="false">&#9829;</button>
             <div class="cruise-line-tag"><%= cruise.cruiseLine %> &bull; <%= cruise.ship %></div>
             <h3 class="cruise-card-title"><%= cruise.title %></h3>
             
@@ -123,8 +123,8 @@
                 <span class="price-amount"><%= formatCurrency(cruise.basePrice) %></span>
               </div>
               <div style="display: flex; gap: 8px;">
-                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary">Details</a>
-                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary">Book Now</a>
+                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary" aria-label="View itinerary for <%= cruise.title %>">View itinerary</a>
+                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary" aria-label="Build a quote for <%= cruise.title %>">Get a quote</a>
               </div>
             </div>
           </div>

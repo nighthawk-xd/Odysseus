@@ -19,6 +19,9 @@ function origin() {
   if (!process.env.SITE_URL && process.env.NODE_ENV === 'production') throw Error('Set SITE_URL to the public HTTPS origin.');
   const url = new URL(process.env.SITE_URL || 'http://localhost:' + (process.env.PORT || 3000));
   if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') throw Error('SITE_URL requires HTTPS.');
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw Error('SITE_URL must be an origin without credentials, path, query or fragment.');
+  }
   return url.origin;
 }
 
@@ -29,11 +32,18 @@ function metadata(view, data, status, path) {
     entry = [c.title, `Explore the ${c.nights}-night voyage to ${c.destination} aboard ${c.ship}. See the itinerary, cabins and fares.`, '/cruises/' + c._id];
   }
   if (!entry) entry = status === 404 ? ['Page not found', 'Find your way back to the cruise catalog or the Odysseus homepage.'] : ['Request unavailable', 'Return to Odysseus to browse voyages or try your request again.'];
+  if (view === 'quote' && data.cruise) entry = ['Quote for ' + data.cruise.title, 'Choose a cabin and calculate passenger fares for ' + data.cruise.title + '.'];
   const base = origin();
   const publicPath = entry[2];
+  let image = base + '/images/odysseus-share.png';
+  let imageAlt = 'Odysseus cruise ship at sea';
+  if (view === 'cruise-detail' && data.cruise.imageDescriptions?.[0] && /^https:\/\//i.test(data.cruise.images?.[0] || '')) {
+    image = data.cruise.images[0];
+    imageAlt = data.cruise.imageDescriptions[0];
+  }
   return { title: entry[0] + ' | Odysseus', description: entry[1], index: Boolean(publicPath),
-    url: base + (publicPath || (/^\/(login|register)$/.test(path) ? path : '/')),
-    image: base + '/images/odysseus-share.png' };
+    url: base + (publicPath || path),
+    image, imageAlt, defaultImage: image === base + '/images/odysseus-share.png' };
 }
 
 function mountDiscovery(app) {

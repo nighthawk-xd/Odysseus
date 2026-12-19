@@ -23,16 +23,9 @@ app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
-  const render = res.render.bind(res);
-  res.render = (view, data = {}, callback) => {
-    const meta = metadata(view, data, res.statusCode, req.path);
-    if (!meta.index || req.user) res.set('Cache-Control', 'private, no-store');
-    if (!meta.index) res.set('X-Robots-Tag', 'noindex');
-    return render(view, { ...data, meta }, callback);
-  };
   next();
 });
-mountDiscovery(app);
+
 const PORT = process.env.PORT || 3000;
 
 // Body Parsers & Cookie Parser
@@ -54,6 +47,16 @@ app.use(express.static(path.join(__dirname, '../public')));
 // Express EJS Layouts
 const expressLayouts = require('express-ejs-layouts');
 app.use(expressLayouts);
+app.use((req, res, next) => {
+  const render = res.render.bind(res);
+  res.render = (view, data = {}, callback) => {
+    const meta = metadata(view, data, res.statusCode, req.path);
+    if (!meta.index || req.user) res.set('Cache-Control', 'private, no-store');
+    if (!meta.index) res.set('X-Robots-Tag', 'noindex');
+    return render(view, { ...data, meta }, callback);
+  };
+  next();
+});
 app.set('layout', 'layout');
 
 // Global Auth Context Middleware
@@ -77,6 +80,8 @@ app.use((req, res, next) => {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+mountDiscovery(app);
+
 // Mount Routes
 app.use('/', uiRoutes);
 app.use('/', authRoutes);
@@ -98,17 +103,19 @@ app.get('/health', (req, res) => {
 app.use((req, res) => {
   res.status(404).render('error', {
     title: 'Page Not Found (404)',
-    message: 'The requested luxury voyage or page could not be located.',
+    message: 'This address may have changed. Return to the homepage or browse the current cruise itineraries.',
     error: { status: 404 },
   });
 });
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[Server Error]', err);
+  if (res.headersSent) return next(err);
+  console.error('[Server Error]', err.name, err.status || 500);
+  if (!res.locals.formatDate) return res.sendStatus(err.status || 500);
   res.status(err.status || 500).render('error', {
     title: 'System Error',
-    message: err.message || 'An unexpected error occurred.',
+    message: 'The request could not be completed. Please try again later.',
     error: process.env.NODE_ENV === 'development' ? err : {},
   });
 });

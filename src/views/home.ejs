@@ -1,21 +1,18 @@
 <!-- Hero Section -->
 <section class="hero-section">
-  <div class="voyage-track" aria-hidden="true"><span>???</span></div>
+  <div class="voyage-track" aria-hidden="true"><span>&#128755;</span></div>
   <div class="container hero-content">
-    <div class="hero-badge">
-      <span>✨ THE PINNACLE OF MARITIME ELEGANCE</span>
-    </div>
     <h1 class="hero-title">Find your next <span class="gold-text">ocean voyage</span></h1>
     <p class="hero-subtitle">
-      Embark on bespoke ocean voyages to the most breathtaking destinations across the globe, aboard state-of-the-art superliners and boutique expedition vessels.
+      Compare routes, explore cabins and plan your time at sea.
     </p>
 
     <!-- Interactive Search Widget -->
     <div class="search-widget-box">
       <form action="/cruises" method="GET" class="search-form-grid">
         <div class="search-field">
-          <label>Destination</label>
-          <select name="destination" class="search-select">
+          <label for="filter-destination">Destination</label>
+          <select id="filter-destination" name="destination" class="search-select">
             <option value="all">All Global Destinations</option>
             <% (destinations || []).forEach(dest => { %>
               <option value="<%= dest %>"><%= dest %></option>
@@ -24,8 +21,8 @@
         </div>
 
         <div class="search-field">
-          <label>Cruise Line</label>
-          <select name="cruiseLine" class="search-select">
+          <label for="filter-cruiseLine">Cruise Line</label>
+          <select id="filter-cruiseLine" name="cruiseLine" class="search-select">
             <option value="all">All Luxury Lines</option>
             <% (cruiseLines || []).forEach(line => { %>
               <option value="<%= line %>"><%= line %></option>
@@ -34,8 +31,8 @@
         </div>
 
         <div class="search-field">
-          <label>Voyage Length</label>
-          <select name="duration" class="search-select">
+          <label for="filter-duration">Voyage Length</label>
+          <select id="filter-duration" name="duration" class="search-select">
             <option value="">Any Duration</option>
             <option value="short">1 - 5 Nights (Short Getaway)</option>
             <option value="medium">6 - 9 Nights (Classic Journey)</option>
@@ -44,8 +41,8 @@
         </div>
 
         <div class="search-field">
-          <label>Price Range</label>
-          <select name="maxPrice" class="search-select">
+          <label for="filter-maxPrice">Price Range</label>
+          <select id="filter-maxPrice" name="maxPrice" class="search-select">
             <option value="">Any Budget</option>
             <option value="1000">Under $1,000 / person</option>
             <option value="2000">Under $2,000 / person</option>
@@ -136,8 +133,8 @@
                 <span class="price-amount"><%= formatCurrency(cruise.basePrice) %></span>
               </div>
               <div style="display: flex; gap: 8px;">
-                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary">Details</a>
-                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary">Book Now</a>
+                <a href="/cruises/<%= cruise._id %>" class="btn btn-sm btn-secondary" aria-label="View itinerary for <%= cruise.title %>">View itinerary</a>
+                <a href="/booking/quote/<%= cruise._id %>" class="btn btn-sm btn-primary" aria-label="Build a quote for <%= cruise.title %>">Get a quote</a>
               </div>
             </div>
           </div>
@@ -246,7 +243,7 @@
     </p>
     <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
       <a href="/cruises" class="btn btn-lg btn-primary">Browse All Cruises</a>
-      <a href="/register?role=owner" class="btn btn-lg btn-outline-gold">Partner With Us</a>
+      <a href="/register" class="btn btn-lg btn-outline-gold">Create an account</a>
     </div>
   </div>
 </section>

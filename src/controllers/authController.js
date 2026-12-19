@@ -172,37 +172,6 @@ exports.register = async (req, res) => {
 };
 
 /**
- * 1-Click Quick Role Switch (For fast testing & review)
- */
-exports.quickRoleLogin = async (req, res) => {
-  try {
-    const targetRole = req.params.role;
-    let user;
-
-    if (targetRole === 'admin') {
-      user = await User.findOne({ role: 'admin' });
-    } else if (targetRole === 'owner') {
-      user = await User.findOne({ role: 'owner' });
-    } else {
-      user = await User.findOne({ role: 'customer' });
-    }
-
-    if (!user) {
-      return res.redirect('/login?error=Demo user not found. Please run seed script.');
-    }
-
-    createSendToken(user, res);
-
-    if (user.role === 'admin') return res.redirect('/dashboard/admin');
-    if (user.role === 'owner') return res.redirect('/dashboard/owner');
-    return res.redirect('/dashboard/customer');
-  } catch (error) {
-    console.error('Quick login error:', error);
-    res.redirect('/login');
-  }
-};
-
-/**
  * Handle Logout
  */
 exports.logout = (req, res) => {

@@ -233,8 +233,10 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Ship Photo Image URL</label>
-        <input type="url" name="imageUrl" class="form-control" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80" />
+        <label for="voyage-photo" class="form-label">Cruise photo URL</label>
+        <input type="url" id="voyage-photo" name="imageUrl" class="form-control" placeholder="https://images.unsplash.com/photo-..." value="https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80" />
+        <label class="form-label" for="photo-description">Photo description</label>
+        <input id="photo-description" class="form-control" name="imageDescription" maxlength="200" placeholder="Describe what the photo shows; leave blank for decoration">
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">

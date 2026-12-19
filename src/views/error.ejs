@@ -1,10 +1,13 @@
 <div class="container" style="max-width: 600px; padding: 100px 24px; text-align: center;">
   <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 48px 32px; box-shadow: var(--shadow-lg);">
-    <div style="font-size: 3.5rem; margin-bottom: 16px;">🌊</div>
+    <% if (meta.title.startsWith('Page not found')) { %>
+      <div class="lost-course" aria-hidden="true"><span>404</span></div>
+    <% } else { %><div style="font-size: 3.5rem; margin-bottom: 16px;">🌊</div>
+    <% } %>
     <span style="font-size: 0.8rem; color: var(--coral-accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">
       <%= (typeof error !== 'undefined' && error && error.status) ? `HTTP Status ${error.status}` : 'System Notice' %>
     </span>
-    <h1 style="font-size: 2.2rem; margin: 8px 0 16px;"><%= typeof title !== 'undefined' ? title : 'Page Not Found' %></h1>
+    <h1 style="font-size: 2.2rem; margin: 8px 0 16px;"><%= meta.title.startsWith('Page not found') ? 'This page is off the chart' : title %></h1>
     <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 32px;">
       <%= typeof message !== 'undefined' ? message : 'The requested voyage or luxury destination could not be located.' %>
     </p>

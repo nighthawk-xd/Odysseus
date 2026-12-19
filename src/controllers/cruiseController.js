@@ -132,6 +132,7 @@ exports.createCruise = async (req, res) => {
       totalCapacity,
       overview,
       imageUrl,
+      imageDescription,
     } = req.body;
 
     const depDate = new Date(departureDate);
@@ -192,6 +193,7 @@ exports.createCruise = async (req, res) => {
       totalCapacity: Number(totalCapacity),
       ownerId: req.user._id,
       overview,
+      imageDescriptions: [String(imageDescription || '').trim().slice(0, 200)],
       images: [imageUrl || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80'],
       cabinTypes: standardCabinTypes,
       amenities: ['Fine Dining', 'Wellness Spa', 'Infinity Pool', 'Starlink Wi-Fi', 'Nightly Entertainment'],

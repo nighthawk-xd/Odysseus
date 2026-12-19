@@ -101,7 +101,7 @@ exports.processQuote = async (req, res) => {
         discountValue: quoteResult.promo.discountValue,
         discountType: quoteResult.promo.discountType,
       } : {},
-      pricing: quoteResult.pricing,
+      pricing: { ...quoteResult.pricing, baseGrossTotal: quoteResult.pricing.rawGrossTotal },
     });
 
     res.render('quote-display', {

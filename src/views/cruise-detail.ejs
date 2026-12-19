@@ -1,4 +1,4 @@
-<div class="container" style="padding: 40px 24px 80px;">
+<div class="container voyage-detail" style="padding: 40px 24px 80px;">
   <!-- Breadcrumb -->
   <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
     <a href="/" style="color: var(--text-muted);">Home</a> &bull;
@@ -21,7 +21,7 @@
           <span>&bull;</span>
           <span>🗓️ Departs <strong><%= formatDate(cruise.departureDate) %></strong></span>
           <span>&bull;</span>
-          <span style="color: var(--gold-light);">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> verified reviews)</span>
+          <span style="color: var(--gold-light);">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> reviews)</span>
         </div>
       </div>
 
@@ -45,7 +45,7 @@
   </div>
 
   <!-- Main Content & Booking Box Grid -->
-  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: flex-start;">
+  <div class="detail-columns" style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: flex-start;">
     <!-- Left Column: Details, Cabins, Itinerary -->
     <div>
       <!-- Overview & Highlights -->
@@ -77,7 +77,7 @@
 
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <% (cruise.cabinTypes || []).forEach(cabin => { %>
-            <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 20px; align-items: center;">
+            <div class="detail-cabin" style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 20px; align-items: center;">
               <img src="<%= cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80' %>" alt="<%= cabin.imageDescription || '' %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
@@ -149,7 +149,7 @@
                   <% for(let i=0; i<rev.rating; i++) { %>★<% } %>
                 </div>
               </div>
-              <div style="font-size: 0.75rem; color: var(--gold-light); margin-bottom: 8px;">Verified Stay &bull; <%= rev.cabinExperienced %></div>
+              <div style="font-size: 0.75rem; color: var(--gold-light); margin-bottom: 8px;">Cabin &bull; <%= rev.cabinExperienced %></div>
               <h5 style="font-size: 0.95rem; margin-bottom: 6px; color: #ffffff;">"<%= rev.title %>"</h5>
               <p style="font-size: 0.88rem; color: #cbd5e1;"><%= rev.comment %></p>
             </div>
