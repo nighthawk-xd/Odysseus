@@ -1,0 +1,31 @@
+﻿<% if (!cruises.length) { %>
+  <p>No departures found. <a href="/cruises">Clear your filters</a></p>
+<% } else { %>
+  <div class="catalog-switch" hidden role="group" aria-label="Show voyages">
+    <button type="button" aria-pressed="true">All cruises</button>
+    <button type="button" aria-pressed="false">Saved here</button>
+  </div>
+  <p id="saved-empty" hidden>Save a cruise with the heart to find it here.</p>
+  <div class="cruise-grid sailings">
+    <% for (const cruise of cruises) { %>
+      <article class="cruise-card sailing">
+        <div class="cruise-card-img-wrap">
+          <a href="/cruises/<%= cruise.id %>" aria-label="Explore <%= cruise.title %>"><img class="cruise-card-img" src="<%= voyagePhoto(cruise) %>" alt="" loading="lazy"></a>
+          <button hidden type="button" class="save-voyage" data-save="<%= cruise.id %>" aria-label="Save <%= cruise.title %>" aria-pressed="false">&#9829;</button>
+        </div>
+        <div class="sailing-copy">
+          <p class="kicker"><%= cruise.destination %> &middot; <%= cruise.nights %> nights</p>
+          <h3><a href="/cruises/<%= cruise.id %>"><%= cruise.title %></a></h3>
+          <p><%= cruise.ship %></p>
+          <p>From <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
+          <div class="sailing-price"><span>From <strong><%= formatCurrency(cruise.basePrice) %></strong> / guest</span>
+            <a href="/cruises/<%= cruise.id %>">Itinerary &rarr;</a>
+          </div>
+          <% if (cruise.capacityLeft > 0 && cruise.departureDate > new Date()) { %>
+            <a class="btn btn-primary" href="/booking/quote/<%= cruise.id %>"><%= currentUser ? 'Select cabin' : 'Sign in to book' %></a>
+          <% } else { %><p>Unavailable</p><% } %>
+        </div>
+      </article>
+    <% } %>
+  </div>
+<% } %>

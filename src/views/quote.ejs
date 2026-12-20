@@ -5,10 +5,10 @@
   <form action="/booking/quote" method="post" id="quoteBuilderForm" class="trip-panel">
     <input hidden name="company_website" autocomplete="off">
     <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
-    <label>Cabin
+    <label>Cabin and fare per adult
       <select class="form-control" name="cabinTypeId" required>
         <% for (const cabin of cruise.cabinTypes) { %>
-          <option value="<%= cabin.id %>" <%= selectedCabin === cabin.id ? 'selected' : '' %>><%= cabin.name %> &middot; <%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> per adult</option>
+          <option value="<%= cabin.id %>" <%= selectedCabin === cabin.id ? 'selected' : '' %>><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &middot; <%= cabin.name %></option>
         <% } %>
       </select>
     </label>

@@ -2,11 +2,24 @@
   <h1>My trips</h1>
   <a href="/cruises">Find another cruise &rarr;</a>
   <% if (!upcomingBookings.length && !pastBookings.length) { %><p>Your reservation requests will appear here.</p><% } %>
-  <% for (const b of [...upcomingBookings,...pastBookings]) { %>
-    <article class="trip-panel">
+  <% const trips = [...upcomingBookings, ...pastBookings]; %>
+  <% if (trips.length) { %>
+    <div class="trip-panel trip-filters" hidden>
+      <label>Find a trip<input class="form-control" id="trip-search" type="search" placeholder="Voyage or reference"></label>
+      <label>Status<select class="form-control" id="trip-status">
+        <option value="">All trips</option>
+        <% for (const status of new Set(trips.map(b => b.status))) { %>
+          <option value="<%= status %>"><%= status === 'requested' ? 'Awaiting confirmation' : status %></option>
+        <% } %>
+      </select></label>
+      <span role="status"></span>
+    </div>
+  <% } %>
+  <% for (const b of trips) { %>
+    <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived voyage' %>">
       <p><%= b.status === 'requested' ? 'Awaiting confirmation' : b.status %> &middot; <%= b.bookingRef %></p>
       <h2><%= b.cruiseId?.title || 'Archived voyage' %></h2>
-      <p><%= formatDate(b.cruiseId?.departureDate) %> &middot; <%= b.passengers.length %> travelers &middot; <%= formatCurrency(b.pricingBreakdown.grandTotal) %></p>
+      <p><%= formatDate(b.cruiseId?.departureDate) %> &middot; <%= b.passengers.length %> <%= b.passengers.length === 1 ? 'traveler' : 'travelers' %> &middot; <%= formatCurrency(b.pricingBreakdown.grandTotal) %></p>
       <a href="/booking/confirmation/<%= b.bookingRef %>">View reservation details</a>
       <% if (b.status === 'requested') { %>
         <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">

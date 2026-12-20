@@ -178,7 +178,6 @@ exports.renderConfirmation = async (req, res) => {
     }
 
     res.render('confirmation', {
-      title: `Boarding Pass & Confirmation | ${booking.bookingRef}`,
       booking,
       cruise: booking.cruiseId,
       user: req.user,

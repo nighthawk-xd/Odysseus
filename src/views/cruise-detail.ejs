@@ -1,181 +1,24 @@
-<div class="container voyage-detail" style="padding: 40px 24px 80px;">
-  <!-- Breadcrumb -->
-  <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
-    <a href="/" style="color: var(--text-muted);">Home</a> &bull;
-    <a href="/cruises" style="color: var(--text-muted);">Cruises</a> &bull;
-    <span style="color: var(--gold-light);"><%= cruise.title %></span>
-  </div>
-
-  <!-- Cruise Header & Gallery -->
-  <div style="margin-bottom: 40px;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; margin-bottom: 20px;">
-      <div>
-        <span style="font-size: 0.85rem; color: var(--cyan-accent); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;">
-          <%= cruise.cruiseLine %> &bull; <%= cruise.ship %>
-        </span>
-        <h1 style="font-size: 2.8rem; margin: 6px 0 12px;"><%= cruise.title %></h1>
-        <div style="display: flex; gap: 16px; align-items: center; color: var(--text-muted); font-size: 0.95rem; flex-wrap: wrap;">
-          <span>📍 Roundtrip from <strong><%= cruise.departurePort %></strong></span>
-          <span>&bull;</span>
-          <span>⏳ <strong><%= cruise.nights %> Nights</strong></span>
-          <span>&bull;</span>
-          <span>🗓️ Departs <strong><%= formatDate(cruise.departureDate) %></strong></span>
-          <span>&bull;</span>
-        </div>
-      </div>
-
-      <div style="text-align: right;">
-        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Starting From</span>
-        <div style="font-size: 2.2rem; font-weight: 800; color: var(--gold-light); font-family: var(--font-heading);">
-          <%= formatCurrency(cruise.basePrice) %>
-        </div>
-        <span style="font-size: 0.75rem; color: var(--text-muted);">per guest / base fare</span>
-      </div>
-    </div>
-
-    <!-- Image Gallery -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; height: 420px; border-radius: 16px; overflow: hidden;">
-      <img src="<%= imageSource((cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80') %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
-      <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 16px;">
-        <img src="<%= imageSource((cruise.images && cruise.images[1]) || 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80') %>" alt="<%= cruise.imageDescriptions?.[1] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
-        <img src="<%= imageSource((cruise.images && cruise.images[2]) || 'https://images.unsplash.com/photo-1512353087810-25dfcd100962?auto=format&fit=crop&w=800&q=80') %>" alt="<%= cruise.imageDescriptions?.[2] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
-      </div>
+﻿<section class="discover">
+  <div class="container collection">
+    <a href="/cruises">&larr; All cruises</a>
+    <h1><%= cruise.title %></h1>
+    <p><%= cruise.ship %> &middot; <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
+    <a class="btn btn-primary jump-cabins" href="#cabins">See cabins and prices &darr;</a>
+    <img class="detail-photo" src="<%= voyagePhoto(cruise) %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>">
+    <div class="itinerary">
+      <article><h2>Itinerary</h2>
+        <% for (const stop of cruise.itinerary) { %><div class="stop"><b>Day <%= stop.day %></b><div><strong><%= stop.port %></strong><p><%= stop.highlight %></p></div></div><% } %>
+        <h2>On board</h2><p><%= cruise.amenities.join(' · ') %></p>
+      </article>
+      <aside id="cabins"><h2>Choose a cabin</h2><p>Starting prices per adult</p>
+        <% if (cruise.capacityLeft > 0 && cruise.departureDate > new Date()) { %>
+          <% for (const cabin of cruise.cabinTypes) { %>
+            <a class="cabin-line" href="/booking/quote/<%= cruise.id %>?cabin=<%= encodeURIComponent(cabin.id) %>"><span><%= cabin.name %></span><b><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &rarr;</b></a>
+          <% } %>
+          <% if (!currentUser) { %><p>Sign in after choosing a cabin to continue.</p><% } %>
+        <% } else { %><p>This departure is unavailable.</p><% } %>
+      </aside>
     </div>
   </div>
-
-  <!-- Main Content & Booking Box Grid -->
-  <div class="detail-columns" style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px; align-items: flex-start;">
-    <!-- Left Column: Details, Cabins, Itinerary -->
-    <div>
-      <!-- Overview & Highlights -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 32px; margin-bottom: 36px;">
-        <h2 style="font-size: 1.6rem; margin-bottom: 16px;">Voyage Overview</h2>
-        <p style="font-size: 1rem; color: #cbd5e1; line-height: 1.7; margin-bottom: 24px;">
-          <%= cruise.overview %>
-        </p>
-
-        <% if (cruise.highlights && cruise.highlights.length > 0) { %>
-          <h3 style="font-size: 1.15rem; margin-bottom: 14px; color: var(--gold-light);">Expedition Highlights</h3>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px;">
-            <% cruise.highlights.forEach(h => { %>
-              <li style="display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: #f1f5f9;">
-                <span style="color: var(--gold-primary);">✦</span>
-                <span><%= h %></span>
-              </li>
-            <% }) %>
-          </ul>
-        <% } %>
-      </div>
-
-      <!-- Cabin Selection Options -->
-      <div style="margin-bottom: 36px;">
-        <h2 style="font-size: 1.6rem; margin-bottom: 8px;">Available Stateroom Classes</h2>
-        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
-          All accommodations include twice-daily stateroom service, 24-hour in-suite dining, and premium bath amenities.
-        </p>
-
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          <% (cruise.cabinTypes || []).forEach(cabin => { %>
-            <div class="detail-cabin" style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 20px; align-items: center;">
-              <img src="<%= imageSource(cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80') %>" alt="<%= cabin.imageDescription || '' %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
-              <div>
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                  <h4 style="font-size: 1.1rem;"><%= cabin.name %></h4>
-                  <% if (cabin.badge) { %>
-                    <span style="background: rgba(229, 184, 105, 0.15); color: var(--gold-light); font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;"><%= cabin.badge %></span>
-                  <% } %>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;"><%= cabin.description %></p>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <% (cabin.amenities || []).slice(0, 3).forEach(am => { %>
-                    <span class="feature-pill"><%= am %></span>
-                  <% }) %>
-                </div>
-              </div>
-              <div style="text-align: right; min-width: 140px;">
-                <span style="font-size: 0.72rem; color: var(--text-muted);">Fare per person</span>
-                <div style="font-size: 1.35rem; font-weight: 800; color: var(--gold-light);">
-                  <%= formatCurrency(cruise.basePrice * (cabin.priceMultiplier || 1.0)) %>
-                </div>
-                <a href="/booking/quote/<%= cruise._id %>?cabin=<%= cabin.id %>" class="btn btn-sm btn-primary" style="margin-top: 6px;">Select Cabin</a>
-              </div>
-            </div>
-          <% }) %>
-        </div>
-      </div>
-
-      <!-- Day-by-Day Itinerary -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 32px; margin-bottom: 36px;">
-        <h2 style="font-size: 1.6rem; margin-bottom: 20px;">Daily Port Itinerary</h2>
-
-        <div style="display: flex; flex-direction: column; gap: 20px; border-left: 2px solid var(--border-gold); padding-left: 24px; margin-left: 10px;">
-          <% (cruise.itinerary || []).forEach(day => { %>
-            <div style="position: relative;">
-              <div style="position: absolute; left: -31px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--gold-gradient); box-shadow: var(--gold-glow);"></div>
-              <div style="font-size: 0.8rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase;">DAY <%= day.day %></div>
-              <h4 style="font-size: 1.15rem; margin: 2px 0 6px;"><%= day.port %></h4>
-              <div style="font-size: 0.85rem; color: var(--cyan-accent); margin-bottom: 6px;">
-                Arrive: <strong><%= day.arrival %></strong> &bull; Depart: <strong><%= day.departure %></strong>
-              </div>
-              <p style="font-size: 0.88rem; color: var(--text-muted);"><%= day.highlight %></p>
-            </div>
-          <% }) %>
-        </div>
-      </div>
-
-      <!-- Onboard Amenities -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 32px; margin-bottom: 36px;">
-        <h2 style="font-size: 1.6rem; margin-bottom: 20px;">Onboard Amenities & Dining</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-          <% (cruise.amenities || []).forEach(am => { %>
-            <div style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.03); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <span style="color: var(--gold-light); font-size: 1.2rem;">⚓</span>
-              <span style="font-size: 0.9rem; font-weight: 500;"><%= am %></span>
-            </div>
-          <% }) %>
-        </div>
-      </div>
-
-      <%- include('review-placeholder') %>
-    </div>
-
-    <!-- Right Sticky Action Card -->
-    <div style="position: sticky; top: 100px;">
-      <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; padding: 30px; box-shadow: var(--shadow-lg), var(--gold-glow);">
-        <div style="text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px;">
-          <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Instant Quote & Reserve</span>
-          <div style="font-size: 2.4rem; font-weight: 800; color: var(--gold-light); font-family: var(--font-heading); margin-top: 4px;">
-            <%= formatCurrency(cruise.basePrice) %>
-          </div>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">Standard base fare per guest</span>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; font-size: 0.9rem;">
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Duration:</span>
-            <strong><%= cruise.nights %> Nights</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Departure:</span>
-            <strong><%= formatDate(cruise.departureDate) %></strong>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Remaining Cabins:</span>
-            <strong style="color: var(--emerald-accent);"><%= cruise.capacityLeft %> Staterooms</strong>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Port Taxes & Fees:</span>
-            <span>12% Flat</span>
-          </div>
-        </div>
-
-        <a href="/booking/quote/<%= cruise._id %>" class="btn btn-primary btn-block btn-lg" style="margin-bottom: 12px;">
-          Configure Guests & Quote &rarr;
-        </a>
-        <p style="text-align: center; font-size: 0.75rem; color: var(--text-muted);">
-          🔒 No deposit required to preview transparent pricing breakdown.
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
+</section>
+<%- include('review-placeholder') %>

@@ -20,9 +20,8 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 | /register | Create an account \| Odysseus | Create an Odysseus account to organise your cruise bookings. | No |
 | /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |
 | /privacy | Privacy policy \| Odysseus | Learn how Odysseus handles account, quote and booking information and your analytics choice. | Yes |
-| /booking/checkout/:quoteId (production) | Checkout unavailable \| Odysseus | Online reservations are currently closed. Browse voyages and compare quotes. | No |
-| /booking/checkout/:quoteId (development) | Booking checkout \| Odysseus | Check the availability of online reservations for your selected quote. | No |
-| /booking/confirmation/:bookingRef | Booking confirmation \| Odysseus | Review the details of your confirmed reservation. | No |
+| /booking/checkout/:quoteId | Your cruise quote \| Odysseus | Review passenger fares, optional services and the estimated total. | No |
+| /booking/confirmation/:bookingRef | Reservation details \| Odysseus | Review the details of your reservation request. | No |
 | /dashboard/customer | My trips \| Odysseus | View your reservations and manage upcoming voyages. | No |
 | /dashboard/owner | Fleet dashboard \| Odysseus | Manage your cruise listings and review fleet reservations. | No |
 | /dashboard/admin | Administration \| Odysseus | Manage platform accounts, cruise listings and promotional offers. | No |

@@ -1,0 +1,27 @@
+﻿<form action="/cruises#results" method="get" class="finder">
+  <input hidden name="company_website" autocomplete="off">
+  <label>Where to?<input type="search" name="search" placeholder="Destination, port or ship" value="<%= query.search || '' %>" maxlength="100"></label>
+  <label>Destination<select name="destination">
+    <option value="">Anywhere</option>
+    <% for (const d of destinations) { %><option <%= query.destination===d?'selected':'' %>><%= d %></option><% } %>
+  </select></label>
+  <label>Duration<select name="duration">
+    <% for (const [key,label] of [['','Any length'],['short','1 to 5 nights'],['medium','6 to 9 nights'],['long','10+ nights']]) { %>
+      <option value="<%= key %>" <%= query.duration===key?'selected':'' %>><%= label %></option>
+    <% } %>
+  </select></label>
+  <label>Budget per person<input type="number" name="maxPrice" min="0" max="100000000" placeholder="Max USD" value="<%= query.maxPrice || '' %>"></label>
+  <button type="submit" class="btn btn-primary">Find cruises &rarr;</button>
+  <details class="advanced" <%= query.cruiseLine || (query.sort && query.sort !== 'recommended') ? 'open':'' %>><summary>More filters</summary>
+    <div class="extra-filters">
+      <label>Cruise line<select name="cruiseLine"><option value="">All lines</option>
+        <% for (const line of cruiseLines) { %><option <%= query.cruiseLine===line?'selected':'' %>><%= line %></option><% } %>
+      </select></label>
+      <label>Order by<select name="sort">
+        <% for (const [key,label] of [['recommended','Recommended'],['price-asc','Lowest price'],['price-desc','Highest price'],['duration-asc','Shortest first'],['duration-desc','Longest first']]) { %>
+          <option value="<%= key %>" <%= query.sort===key?'selected':'' %>><%= label %></option>
+        <% } %>
+      </select></label>
+    </div>
+  </details>
+</form>

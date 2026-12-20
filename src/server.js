@@ -34,6 +34,14 @@ app.use((req, res, next) => {
     } catch {}
     return '/images/odysseus-share.png';
   };
+  res.locals.voyagePhoto = cruise => {
+    const local = { Caribbean:'islands', Mediterranean:'med', Alaska:'mountain', 'Northern Europe':'glacier', Bahamas:'sea' };
+    const image = cruise.images?.[0];
+    if (image?.startsWith('https://images.unsplash.com/') && !cruise.imageDescriptions?.[0] && local[cruise.destination]) {
+      return '/images/' + local[cruise.destination] + '.jpg';
+    }
+    return image ? res.locals.imageSource(image) : '/images/sea.jpg';
+  };
   res.locals.analyticsId = /^G-[A-Z0-9]{4,20}$/.test(id) && id !== 'G-XXXXXXXXXX' ? id : '';
   next();
 });

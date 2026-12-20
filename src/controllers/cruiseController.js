@@ -5,7 +5,7 @@ const { Cruise } = require('../models');
  * Get all cruises with multi-parameter filtering, search, and sorting
  */
 function literalSearch(value) {
-  return String(value).slice(0, 100).replace(/[.*+?^$\{\}()|[\]\\]/g, '\\exports.getAllCruises =');
+  return String(value).slice(0, 100).replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
 }
 
 exports.getAllCruises = async (req, res) => {
