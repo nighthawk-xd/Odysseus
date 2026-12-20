@@ -934,8 +934,12 @@ dialog .photo-view figcaption { padding:14px 20px }
 }
 .hold-confirm span { grid-area:1/1; display:grid; place-items:center; padding:12px; pointer-events:none }
 .hold-confirm .hold-fill {
-  background:#ff9b9b; color:#570b16;
-  clip-path:inset(0 calc(100% - var(--held,0%)) 0 0)
+  position:relative; background:linear-gradient(165deg,#ffb2aa,#ff9295); color:#570b16;
+  clip-path:var(--wave,inset(0 100% 0 0))
+}
+.hold-confirm::before {
+  content:""; grid-area:1/1; background:#ff92954d; pointer-events:none;
+  clip-path:var(--ripple,inset(0 100% 0 0))
 }
 .hold-confirm[aria-busy] { cursor:wait }
 .refund-policy { font-size:.9rem }

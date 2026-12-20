@@ -68,9 +68,31 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
   const duration = 1500;
   let source = null, start, frame, submitted = false;
 
+  let level = 0;
+
   function draw(value) {
-    const progress = motion.matches ? value : Math.floor(value / 25) * 25;
-    button.style.setProperty('--held', progress + '%');
+    level = value;
+    if (!motion.matches || value === 0 || value === 100) {
+      const edge = Math.floor(value / 25) * 25;
+      button.style.setProperty('--wave', 'inset(0 ' + (100 - edge) + '% 0 0)');
+      button.style.removeProperty('--ripple');
+      return;
+    }
+
+    // Taper both waves at the ends so only a completed hold fills the button.
+    const phase = performance.now() / 210;
+    const amplitude = Math.min(1, value / 10, (100 - value) / 10);
+    function wave(offset, shift) {
+      const points = ['0 0'];
+      for (let y = 0; y <= 100; y += 4) {
+        const angle = y * Math.PI / 50 + phase + shift;
+        const x = amplitude * (offset + 7 * Math.sin(angle) + 2 * Math.sin(2 * angle - phase));
+        points.push('calc(' + value + '% + ' + x.toFixed(2) + 'px) ' + y + '%');
+      }
+      return 'polygon(' + points.join(',') + ',0 100%)';
+    }
+    button.style.setProperty('--wave', wave(0, 0));
+    button.style.setProperty('--ripple', wave(7, 1.6));
   }
 
   function reset() {
@@ -82,14 +104,28 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
   }
 
   function abort() {
-    if (source !== null) reset();
+    if (source === null) return;
+    source = null;
+    cancelAnimationFrame(frame);
+    if (!motion.matches || !level) return reset();
+
+    // Release cancels immediately. Only the visual fill continues draining.
+    const from = level;
+    const released = performance.now();
+    function drain() {
+      const remaining = Math.max(0, 1 - (performance.now() - released) / 280);
+      draw(from * remaining ** 2);
+      if (remaining > 0) frame = requestAnimationFrame(drain);
+    }
+    frame = requestAnimationFrame(drain);
   }
 
   function tick() {
     if (source === null) return;
     const elapsed = performance.now() - start;
     if (elapsed < duration) {
-      draw(elapsed * 100 / duration);
+      const t = elapsed / duration;
+      draw(100 * (t - 0.06 * Math.sin(2 * Math.PI * t)));
       frame = requestAnimationFrame(tick);
       return;
     }
@@ -102,6 +138,8 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
 
   function begin(input) {
     if (submitted || source !== null || !form.reportValidity()) return;
+    cancelAnimationFrame(frame);
+    draw(0);
     source = input;
     start = performance.now();
     frame = requestAnimationFrame(tick);
@@ -110,7 +148,7 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
   function release(input) {
     if (source !== input) return;
     if (performance.now() - start >= duration) tick();
-    else reset();
+    else abort();
   }
 
   form.addEventListener('submit', event => {
