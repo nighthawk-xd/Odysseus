@@ -1,6 +1,7 @@
 <% const topup = payment.kind === 'topup';
 const back = topup ? '/booking/wallet' + (payment.quoteId ? '?quote=' + payment.quoteId : '') : '/booking/pay/' + payment.quoteId; %>
-<section class="pay-grid pay-verify">
+<section class="pay-grid pay-verify <%= topup ? '' : 'booking-payment' %>">
+  <% if (!topup) { %><%- include('booking-steps', {step:4}) %><% } %>
   <div class="pay-overview">
     <small>Demo &middot; <%= payment.method.toUpperCase() %></small>
     <h1><%= topup ? 'Wallet top-up' : 'Cruise payment' %></h1>

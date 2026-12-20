@@ -1,18 +1,23 @@
-﻿<article class="trip-panel">
-  <h2><%= cruise.title %></h2>
-  <p><%= formatDate(cruise.departureDate) %> &middot; <%= quote.cabinType.name %></p>
-  <% for (const person of quote.passengers) { %>
-    <div class="fare"><span><%= person.name %> &middot; <%= person.age %> yrs</span><strong><%= formatCurrency(person.calculatedFare) %></strong></div>
-  <% } %>
-  <% for (const item of quote.optionalServices) { %>
-    <div class="fare"><span><%= item.name %></span><span><%= formatCurrency(item.totalPrice) %></span></div>
-  <% } %>
-  <% if (quote.pricing.groupDiscountSavings || quote.pricing.promoDiscountSavings) { %>
-    <div class="fare">Discounts <span>&minus;<%= formatCurrency(quote.pricing.groupDiscountSavings + quote.pricing.promoDiscountSavings) %></span></div>
-  <% } %>
-  <div class="fare">Taxes and fees <span><%= formatCurrency(quote.pricing.taxAmount) %></span></div>
-  <div class="fare"><strong>Estimated total</strong><strong><%= formatCurrency(quote.pricing.grandTotal) %></strong></div>
-  <p>Choose a demo payment method to book one cabin for all travelers. No real money moves.</p>
-  <a class="btn btn-primary" href="/booking/pay/<%= quote.id %>">Continue to payment</a>
-  <a href="/booking/quote/<%= cruise._id %>?cabin=<%= encodeURIComponent(quote.cabinType.id) %>">Start a new quote</a>
-</article>
+<section class="container booking-shell">
+  <%- include('booking-steps', {step:2}) %>
+  <%- include('booking-voyage') %>
+  <article class="trip-panel booking-panel booking-review">
+    <h2>Your quote is ready.</h2>
+    <p>Review your fare before payment. Quotes last up to 24 hours.</p>
+    <% for (const person of quote.passengers) { %>
+      <div class="fare"><span><%= person.name %> &middot; <%= person.age %> yrs</span><strong><%= formatCurrency(person.calculatedFare) %></strong></div>
+    <% } %>
+    <% for (const item of quote.optionalServices) { %>
+      <div class="fare"><span><%= item.name %></span><span><%= formatCurrency(item.totalPrice) %></span></div>
+    <% } %>
+    <% if (quote.pricing.groupDiscountSavings || quote.pricing.promoDiscountSavings) { %>
+      <div class="fare">Discounts <span>&minus;<%= formatCurrency(quote.pricing.groupDiscountSavings + quote.pricing.promoDiscountSavings) %></span></div>
+    <% } %>
+    <div class="fare">Taxes and fees <span><%= formatCurrency(quote.pricing.taxAmount) %></span></div>
+    <div class="fare review-total"><strong>Estimated total</strong><strong><%= formatCurrency(quote.pricing.grandTotal) %></strong></div>
+    <p>This checkout uses demo funds. No real money moves.</p>
+    <%- include('refund-policy') %>
+    <a class="btn btn-primary" href="/booking/pay/<%= quote._id %>">Continue to payment</a>
+    <a href="/booking/quote/<%= cruise._id %>?cabin=<%= encodeURIComponent(quote.cabinType.id) %>">Start a new quote</a>
+  </article>
+</section>

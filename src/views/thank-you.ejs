@@ -1,6 +1,9 @@
+<% if (quote && cruise) { %>
+  <%- include('quote-display', {quote, cruise}) %>
+<% } else { %>
 ﻿<section class="container journey">
   <h1><%= heading %></h1><p><%= summary %></p>
   <% if (nextUrl) { %><a class="btn btn-primary" href="<%= nextUrl %>"><%= nextLabel %></a><% } %>
-  <% if (quote && cruise) { %><%- include('quote-display', {quote, cruise}) %><% } %>
   <a href="/cruises">Find cruises</a>
 </section>
+<% } %>

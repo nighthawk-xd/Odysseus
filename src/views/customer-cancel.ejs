@@ -3,7 +3,7 @@
   <form action="/booking/cancel/<%= booking.bookingRef %>" method="post">
     <input hidden name="company_website" autocomplete="off">
     <input type="hidden" name="expectedCents" value="<%= refund.cents %>">
-    <strong>Cancel for all <%= booking.passengers.length === 1 ? 'travelers' : booking.passengers.length + ' travelers' %>?</strong>
+    <strong><%= booking.passengers.length === 1 ? 'Cancel this booking?' : 'Cancel for all ' + booking.passengers.length + ' travelers?' %></strong>
     <p>Your cabin and seats will be released. You cannot undo this.</p>
     <% if (refund.paid) { %>
       <div>Paid <b><%= formatCurrency(refund.paid/100) %></b></div>

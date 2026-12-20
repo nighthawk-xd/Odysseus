@@ -1,0 +1,14 @@
+<ol class="booking-steps" aria-label="Booking progress">
+  <% ['Travelers', 'Review', 'Payment', 'Verify'].forEach((label, index) => { %>
+    <li class="<%= index < step ? 'reached' : '' %>" <%- index + 1 === step ? 'aria-current="step"' : '' %>>
+      <% if (index + 1 === step) { %>
+        <svg aria-hidden="true" viewBox="0 0 64 40" width="42" height="28" fill="currentColor">
+          <path d="M3 23h37l21-6-10 14H10zM9 20V10h29l7 8-6 2zm8-12V3h8v5zm11 0V3h7v5z"/>
+          <path d="M14 15h21" stroke="#0a3445" stroke-width="3" stroke-dasharray="3 3"/>
+          <path d="M4 35q7 4 14 0t14 0t14 0t14 0" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      <% } %>
+      <span><%= label %></span>
+    </li>
+  <% }) %>
+</ol>

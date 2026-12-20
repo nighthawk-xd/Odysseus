@@ -1,0 +1,15 @@
+<aside class="booking-voyage">
+  <img src="<%= voyagePhoto(cruise) %>" alt="">
+  <div>
+    <small><%= cruise.destination %> &middot; <%= cruise.nights %> nights</small>
+    <h1><%= cruise.title %></h1>
+    <p><%= cruise.ship %></p>
+    <p>From <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
+    <% if (typeof quote === 'undefined') { %>
+      <p><%= cruise.seatsLeft %> of <%= cruise.totalCapacity %> seats available</p>
+      <a href="/cruises/<%= cruise.id %>">&larr; View itinerary</a>
+    <% } else { %>
+      <p><%= quote.cabinType.name %></p>
+    <% } %>
+  </div>
+</aside>
