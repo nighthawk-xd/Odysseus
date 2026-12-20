@@ -26,3 +26,31 @@ test('rejects full cabins, oversized groups and closed departures', () => {
   cruise.departureDate = new Date(0);
   expect(allocate(cruise,[],'suite',1)).toBeNull();
 });
+
+test('a released cabin and its seat numbers can be used again', () => {
+  const remaining = { seatNumbers:[3,4], cabinType:{id:'oceanview',cabinNumber:'OCEANVIEW-002'} };
+  expect(allocate(sailing(),[remaining],'oceanview',2)).toEqual({
+    seatNumbers:[1,2], 'cabinType.cabinNumber':'OCEANVIEW-001'
+  });
+});
+
+test('deleting a booking requires a confirmed unpaid reservation on the owner sailing', async () => {
+  const { decide } = require('../src/services/inventory');
+  const { Booking, Cruise } = require('../src/models');
+  const sailingId = 'a'.repeat(24);
+  const ownerId = 'b'.repeat(24);
+  try {
+    jest.spyOn(Booking,'findOne').mockResolvedValue({ _id:'booking', cruiseId:sailingId });
+    const scope = jest.spyOn(Cruise,'findOneAndUpdate').mockResolvedValue({ ...sailing(), _id:sailingId });
+    jest.spyOn(Booking,'find').mockReturnValue({lean:async()=>[]});
+    const update = jest.spyOn(Booking,'updateOne').mockResolvedValue({modifiedCount:0});
+    const unlock = jest.spyOn(Cruise,'updateOne').mockResolvedValue({});
+    expect(await decide('ODY-TEST01',ownerId,'delete')).toBe(409);
+    expect(scope.mock.calls[0][0]).toMatchObject({_id:sailingId,ownerId});
+    expect(update).toHaveBeenCalledWith({
+      _id:'booking', cruiseId:sailingId, status:'confirmed', paymentStatus:'pending'
+    }, { $set:{status:'cancelled',ownerCancelledAt:expect.any(Date)} });
+    expect(unlock).toHaveBeenCalledTimes(1);
+    expect(unlock.mock.calls[0][1]).toEqual({$unset:{busyUntil:1}});
+  } finally { jest.restoreAllMocks(); }
+});

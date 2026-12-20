@@ -17,13 +17,13 @@
   <% } %>
   <% for (const b of trips) { %>
     <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived cruise' %>">
-      <p><%= b.status === 'requested' ? 'Awaiting approval' : b.status %> &middot; <%= b.bookingRef %></p>
+      <p><%= b.status === 'requested' ? 'Awaiting approval' : b.ownerCancelledAt ? 'Cancelled by operator' : b.status %> &middot; <%= b.bookingRef %></p>
       <h2><%= b.cruiseId?.title || 'Archived cruise' %></h2>
       <% if (b.status === 'confirmed' && b.cabinType.cabinNumber) { %>
         <strong class="assigned">Cabin <%= b.cabinType.cabinNumber %></strong>
       <% } %>
       <p><%= formatDate(b.cruiseId?.departureDate) %> &middot; <%= b.passengers.length %> <%= b.passengers.length === 1 ? 'traveler' : 'travelers' %> &middot; <%= formatCurrency(b.pricingBreakdown.grandTotal) %></p>
-      <a href="/booking/confirmation/<%= b.bookingRef %>">View reservation details</a>
+      <a href="/booking/confirmation/<%= b.bookingRef %>" class="<%= b.status === 'confirmed' ? 'btn btn-primary ticket-link' : '' %>"><%= b.status === 'confirmed' ? 'View ticket' : b.ownerCancelledAt ? 'View cancelled ticket' : 'View reservation details' %></a>
       <% if (b.status === 'requested') { %>
         <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
           <input hidden name="company_website" autocomplete="off">

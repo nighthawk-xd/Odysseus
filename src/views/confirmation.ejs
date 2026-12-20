@@ -1,14 +1,58 @@
-﻿<section class="container journey"><h1>Reservation details</h1>
-  <div class="trip-panel"><h2><%= cruise?.title || 'Archived cruise' %></h2>
-      <% if (booking.status === 'confirmed' && booking.cabinType.cabinNumber) { %>
-        <strong class="assigned">Cabin <%= booking.cabinType.cabinNumber %></strong>
+<%
+  const confirmed = booking.status === 'confirmed';
+  const released = Boolean(booking.ownerCancelledAt);
+  const status = released ? 'Cancelled by operator' : ({
+    requested:'Awaiting approval', confirmed:'Confirmed', rejected:'Declined',
+    completed:'Completed', cancelled:'Withdrawn'
+  })[booking.status];
+%>
+<section class="container ticket-page">
+  <nav class="fare no-print">
+    <a href="/dashboard/customer">&larr; My trips</a>
+    <% if (confirmed) { %><button type="button" class="btn btn-secondary" onclick="window.print()">Print or save PDF</button><% } %>
+  </nav>
+  <article class="ticket <%= released ? 'ticket-cancelled' : '' %>">
+    <header>
+      <div class="fare">
+        <span class="ticket-brand">Odysseus</span>
+        <span class="ticket-status"><%= status %></span>
+      </div>
+      <h1><%= confirmed ? 'Cruise ticket' : released ? 'Cancelled ticket' : 'Reservation details' %></h1>
+      <p><%= cruise?.title || 'Archived cruise' %></p>
+    </header>
+    <div class="ticket-body">
+      <% if (released) { %>
+        <p class="ticket-warning">The operator cancelled this booking on <%= formatDate(booking.ownerCancelledAt) %>. The cabin and seats have been released.</p>
+      <% } else if (booking.status === 'requested') { %>
+        <p>The operator will assign a cabin if they approve your request.</p>
       <% } %>
-    <p>Reference <strong><%= booking.bookingRef %></strong></p>
-    <p>Status &middot; <%= booking.status === 'requested' ? 'Awaiting operator approval' : booking.status %></p>
-    <p><%= formatDate(cruise?.departureDate) %> &middot; <%= booking.cabinType.name %></p>
-    <% for (const guest of booking.passengers) { %><p><%= guest.name %></p><% } %>
-    <p>Total &middot; <%= formatCurrency(booking.pricingBreakdown.grandTotal) %></p>
-    <p>Payment &middot; <%= booking.paymentStatus === 'pending' ? 'No payment taken' : booking.paymentStatus %></p>
-    <a href="/dashboard/customer">Back to My trips</a>
-  </div>
+      <div class="ticket-route">
+        <div><small>Departure</small><strong><%= cruise?.departurePort || 'Unavailable' %></strong><%= formatDate(cruise?.departureDate) %></div>
+        <svg aria-hidden="true" viewBox="0 0 60 42" width="54" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 23h30l18-6-9 14H14zM14 23V13h25l4 7M20 13V7h10v6M23 7V3m-4 15h2m5 0h2m5 0h2M5 36q6 5 12 0 6 5 12 0 6 5 12 0 6 5 12 0"/>
+        </svg>
+        <div><small>Arrival</small><strong><%= cruise?.arrivalPort || 'Unavailable' %></strong><%= formatDate(cruise?.returnDate) %></div>
+      </div>
+      <div class="ticket-fields">
+        <div><small>Ship</small><strong><%= cruise?.ship || 'Unavailable' %></strong><%= cruise?.cruiseLine %></div>
+        <div><small><%= released ? 'Former cabin' : 'Cabin number' %></small><strong><%= booking.cabinType.cabinNumber || 'Unassigned' %></strong><%= booking.cabinType.name %></div>
+      </div>
+      <div>
+        <small>Travelers (<%= booking.passengers.length %>)</small>
+        <% booking.passengers.forEach((guest, i) => { %>
+          <div class="fare ticket-person"><strong><%= guest.name %></strong>
+            <% if (confirmed && booking.seatNumbers?.[i]) { %><span>Seat <%= booking.seatNumbers[i] %></span><% } %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <div class="ticket-stub">
+      <div class="fare">
+        <div><small>Booking reference</small><strong><%= booking.bookingRef %></strong></div>
+        <div><small><%= released ? 'Original fare' : 'Total fare' %></small><strong><%= formatCurrency(booking.pricingBreakdown.grandTotal) %></strong></div>
+      </div>
+      <p><%= booking.paymentStatus === 'pending' ? 'No payment taken' : 'Payment ' + booking.paymentStatus %></p>
+      <% if (confirmed) { %><p>This ticket records your Odysseus reservation. Contact the cruise line for boarding documents.</p><% } %>
+    </div>
+  </article>
 </section>

@@ -95,6 +95,17 @@ async function decide(bookingRef, ownerId, decision) {
   const booking = await Booking.findOne({ bookingRef });
   if (!booking) return 404;
   return withInventory(booking.cruiseId, ownerId, async (cruise, prior, lock) => {
+    if (decision === 'delete') {
+      // Preserve the reference and original assignment for the customer's history.
+      // Only confirmed bookings occupy the unique seat and cabin indexes.
+      const result = await Booking.updateOne({
+        _id: booking._id, cruiseId: cruise._id, status: 'confirmed', paymentStatus: 'pending'
+      }, { $set: { status: 'cancelled', ownerCancelledAt: new Date() } });
+      if (!result.modifiedCount) return 409;
+      availability(cruise, prior.filter(b => !b._id.equals(booking._id)));
+      await Cruise.updateOne(lock, { $set: { capacityLeft: cruise.seatsLeft } });
+      return 303;
+    }
     if (booking.status !== 'requested') return 409;
     const pending = { _id: booking._id, status: 'requested' };
     if (decision === 'reject') {

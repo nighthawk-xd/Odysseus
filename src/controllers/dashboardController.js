@@ -149,10 +149,13 @@ exports.decideBooking = async (req, res, next) => {
     const status = await inventory.decide(bookingRef, req.user._id, decision);
     if (status === 303) return res.redirect(303, '/dashboard/owner#' + bookingRef);
     if (status !== 409) return res.sendStatus(status);
-    return res.status(409).render('error', {
-      title: 'Request could not be updated',
-      message: 'The request has changed or the sailing no longer has space for this party. Refresh the fleet dashboard.'
-    });
+    return res.status(409).render('error', decision === 'delete' ? {
+        title: 'Could not delete booking',
+        message: 'Refresh My fleet and check the booking status. Only confirmed, unpaid bookings can be deleted.'
+      } : {
+        title: 'Request could not be updated',
+        message: 'The request has changed or the sailing no longer has space for this party. Refresh My fleet.'
+      });
   } catch (error) { next(error); }
 };
 

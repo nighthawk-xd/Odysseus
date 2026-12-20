@@ -86,6 +86,7 @@ const BookingSchema = new mongoose.Schema({
     enum: ['requested', 'rejected', 'confirmed', 'cancelled', 'completed'],
     default: 'requested',
   },
+  ownerCancelledAt: Date,
   specialRequests: {
     type: String,
     default: '',
