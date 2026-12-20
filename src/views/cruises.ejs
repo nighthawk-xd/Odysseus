@@ -10,8 +10,10 @@
 
   <!-- Multi-Filter Bar -->
   <div class="search-widget-box" style="margin-bottom: 40px;">
-    <form class="voyage-search" action="/cruises"><label for="ship-search">Search voyages</label><input id="ship-search" type="search" name="search" maxlength="100" placeholder="Ship, port or destination" value="<%= query.search || '' %>"><button class="btn btn-secondary">Search</button></form>
+    <form class="voyage-search" action="/cruises">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label><label for="ship-search">Search voyages</label><input id="ship-search" type="search" name="search" maxlength="100" placeholder="Ship, port or destination" value="<%= query.search || '' %>"><button class="btn btn-secondary">Search</button></form>
     <form action="/cruises" method="GET" class="search-form-grid catalog-filters">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
       <div class="search-field">
         <label for="filter-destination">Destination</label>
         <select id="filter-destination" name="destination" class="search-select">
@@ -48,7 +50,6 @@
           <option value="recommended" <%= query.sort === 'recommended' ? 'selected' : '' %>>Featured & Recommended</option>
           <option value="price-asc" <%= query.sort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
           <option value="price-desc" <%= query.sort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
-          <option value="rating" <%= query.sort === 'rating' ? 'selected' : '' %>>Highest Rated</option>
           <option value="duration-asc" <%= query.sort === 'duration-asc' ? 'selected' : '' %>>Duration: Shortest</option>
           <option value="duration-desc" <%= query.sort === 'duration-desc' ? 'selected' : '' %>>Duration: Longest</option>
         </select>
@@ -92,7 +93,7 @@
       <% cruises.forEach(cruise => { %>
         <div class="cruise-card">
           <div class="cruise-card-img-wrap">
-            <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80' %>" alt="" class="cruise-card-img" />
+            <img src="<%= imageSource((cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=800&q=80') %>" alt="" class="cruise-card-img" />
             <div class="cruise-badge-floating"><%= cruise.badge || 'Featured' %></div>
             <div class="cruise-nights-pill"><%= cruise.nights %> NIGHTS</div>
           </div>
@@ -112,7 +113,6 @@
             </p>
 
             <div class="cruise-features-pills">
-              <span class="feature-pill">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> reviews)</span>
               <span class="feature-pill">⚡ <%= cruise.capacityLeft %> Cabins Left</span>
               <span class="feature-pill">🗓️ <%= formatDate(cruise.departureDate) %></span>
             </div>

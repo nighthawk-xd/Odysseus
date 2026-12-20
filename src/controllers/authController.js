@@ -1,3 +1,4 @@
+const { submitted } = require('../routes/receipts');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { JWT_SECRET } = require('../middleware/auth');
@@ -159,8 +160,7 @@ exports.register = async (req, res) => {
 
     createSendToken(newUser, res);
 
-    if (newUser.role === 'owner') return res.redirect('/dashboard/owner');
-    return res.redirect('/dashboard/customer');
+    return submitted(res,'register');
   } catch (error) {
     console.error('Registration error:', error);
     res.render('register', {

@@ -2,7 +2,7 @@
   <!-- Owner Header -->
   <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 20px;">
     <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= user.avatar || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80' %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
+      <img src="<%= imageSource(user.avatar || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
       <div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <h1 style="font-size: 1.8rem;"><%= user.companyName || user.name %></h1>
@@ -98,6 +98,7 @@
                   <div style="display: flex; gap: 8px;">
                     <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
                     <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Archive/Delete this cruise listing?');">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
                       <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
                   </div>
@@ -173,6 +174,7 @@
     <h2 style="font-size: 1.8rem; margin-bottom: 20px;">🚢 Add New Cruise Voyage Listing</h2>
 
     <form action="/cruises/create" method="POST">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
       <div class="form-group">
         <label class="form-label">Voyage Title *</label>
         <input type="text" name="title" class="form-control" placeholder="e.g. 7-Night Southern Caribbean & Aruba Escape" required />

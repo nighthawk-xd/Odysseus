@@ -19,10 +19,28 @@ const app = express();
 const { metadata, mountDiscovery, origin } = require('./config/pages');
 origin();
 app.disable('x-powered-by');
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY.split(',').map(s => s.trim()));
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production') {
+    if (!req.secure) return res.redirect(308, origin() + req.originalUrl);
+    res.set('Strict-Transport-Security','max-age=31536000');
+  }
+  const id = process.env.GA4_MEASUREMENT_ID || '';
+  res.locals.imageSource = value => {
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'http:') url.protocol = 'https:';
+      if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+    } catch {}
+    return '/images/odysseus-share.png';
+  };
+  res.locals.analyticsId = /^G-[A-Z0-9]{4,20}$/.test(id) && id !== 'G-XXXXXXXXXX' ? id : '';
+  next();
+});
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.set('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  res.set('Content-Security-Policy', (process.env.NODE_ENV === 'production' ? 'upgrade-insecure-requests; ' : '') + " frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
   next();
 });
 
@@ -31,7 +49,8 @@ const PORT = process.env.PORT || 3000;
 // Body Parsers & Cookie Parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
-app.use(cookieParser());
+app.use(cookieParser(process.env.JWT_SECRET));
+app.use(require('./middleware/forms'));
 app.use((req, res, next) => {
   if (req.method === 'POST' && (req.get('Sec-Fetch-Site') === 'cross-site' ||
       (process.env.NODE_ENV === 'production' && req.get('Origin') && req.get('Origin') !== origin()))) {
@@ -82,6 +101,8 @@ app.set('views', path.join(__dirname, 'views'));
 
 mountDiscovery(app);
 
+app.get('/thank-you', require('./routes/receipts').thankYou);
+app.get('/privacy', (req,res) => res.render('privacy'));
 // Mount Routes
 app.use('/', uiRoutes);
 app.use('/', authRoutes);

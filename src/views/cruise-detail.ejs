@@ -21,7 +21,6 @@
           <span>&bull;</span>
           <span>🗓️ Departs <strong><%= formatDate(cruise.departureDate) %></strong></span>
           <span>&bull;</span>
-          <span style="color: var(--gold-light);">⭐ <%= cruise.rating %> (<%= cruise.reviewCount %> reviews)</span>
         </div>
       </div>
 
@@ -36,10 +35,10 @@
 
     <!-- Image Gallery -->
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; height: 420px; border-radius: 16px; overflow: hidden;">
-      <img src="<%= (cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80' %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
+      <img src="<%= imageSource((cruise.images && cruise.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80') %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
       <div style="display: grid; grid-template-rows: 1fr 1fr; gap: 16px;">
-        <img src="<%= (cruise.images && cruise.images[1]) || 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.imageDescriptions?.[1] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
-        <img src="<%= (cruise.images && cruise.images[2]) || 'https://images.unsplash.com/photo-1512353087810-25dfcd100962?auto=format&fit=crop&w=800&q=80' %>" alt="<%= cruise.imageDescriptions?.[2] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="<%= imageSource((cruise.images && cruise.images[1]) || 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=800&q=80') %>" alt="<%= cruise.imageDescriptions?.[1] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="<%= imageSource((cruise.images && cruise.images[2]) || 'https://images.unsplash.com/photo-1512353087810-25dfcd100962?auto=format&fit=crop&w=800&q=80') %>" alt="<%= cruise.imageDescriptions?.[2] || '' %>" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
     </div>
   </div>
@@ -78,7 +77,7 @@
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <% (cruise.cabinTypes || []).forEach(cabin => { %>
             <div class="detail-cabin" style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 140px 1fr auto; gap: 20px; align-items: center;">
-              <img src="<%= cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80' %>" alt="<%= cabin.imageDescription || '' %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
+              <img src="<%= imageSource(cabin.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80') %>" alt="<%= cabin.imageDescription || '' %>" style="width: 140px; height: 95px; object-fit: cover; border-radius: 8px;" />
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                   <h4 style="font-size: 1.1rem;"><%= cabin.name %></h4>
@@ -137,25 +136,7 @@
         </div>
       </div>
 
-      <!-- Reviews Section -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 32px;">
-        <h2 style="font-size: 1.6rem; margin-bottom: 20px;">Guest Ratings & Reviews</h2>
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-          <% (reviews || []).forEach(rev => { %>
-            <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <div style="font-weight: 700;"><%= rev.authorName %> (<%= rev.authorLocation %>)</div>
-                <div style="color: var(--gold-light); font-size: 0.9rem;">
-                  <% for(let i=0; i<rev.rating; i++) { %>★<% } %>
-                </div>
-              </div>
-              <div style="font-size: 0.75rem; color: var(--gold-light); margin-bottom: 8px;">Cabin &bull; <%= rev.cabinExperienced %></div>
-              <h5 style="font-size: 0.95rem; margin-bottom: 6px; color: #ffffff;">"<%= rev.title %>"</h5>
-              <p style="font-size: 0.88rem; color: #cbd5e1;"><%= rev.comment %></p>
-            </div>
-          <% }) %>
-        </div>
-      </div>
+      <%- include('review-placeholder') %>
     </div>
 
     <!-- Right Sticky Action Card -->

@@ -1,4 +1,4 @@
-const { Cruise, Review } = require('../models');
+const { Cruise } = require('../models');
 
 /**
  * Render Home Page with Luxury Hero Banner, Curated Voyages, and Testimonials
@@ -6,17 +6,16 @@ const { Cruise, Review } = require('../models');
 exports.renderHome = async (req, res) => {
   try {
     const featuredCruises = await Cruise.find({ status: 'active' })
-      .sort({ featured: -1, rating: -1 })
+      .sort({ featured: -1, createdAt: -1 })
       .limit(6);
 
-    const reviews = await Review.find().sort({ rating: -1, helpfulVotes: -1 }).limit(3);
     const destinations = await Cruise.distinct('destination', { status: 'active' });
     const cruiseLines = await Cruise.distinct('cruiseLine', { status: 'active' });
 
     res.render('home', {
       title: 'Odysseus Luxury Marine | Premier Ocean Voyages & World Expeditions',
       featuredCruises,
-      reviews,
+      faq: require('../config/faq'),
       destinations,
       cruiseLines,
       user: req.user,

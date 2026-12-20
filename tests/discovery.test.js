@@ -21,7 +21,7 @@ test('robots advertises the canonical sitemap and the sitemap includes active vo
   const { text } = await request(app).get('/sitemap.xml').expect(200).expect('Content-Type', /xml/);
   expect(find).toHaveBeenCalledWith({ status: 'active' });
   const urls = Array.from(text.matchAll(/<loc>(.*?)<\/loc>/g), match => match[1]);
-  expect(urls).toEqual(['https://odysseus.example/', 'https://odysseus.example/cruises', 'https://odysseus.example/cruises/aaaaaaaaaaaaaaaaaaaaaaaa']);
+  expect(urls).toEqual(['https://odysseus.example/privacy','https://odysseus.example/', 'https://odysseus.example/cruises', 'https://odysseus.example/cruises/aaaaaaaaaaaaaaaaaaaaaaaa']);
 });
 
 test('private pages have share metadata and the share image has the specified dimensions', async () => {

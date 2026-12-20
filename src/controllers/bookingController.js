@@ -1,3 +1,4 @@
+const { submitted } = require('../routes/receipts');
 const { Cruise, Booking, Quote, PromoCode } = require('../models');
 const { calculateQuote, AVAILABLE_SERVICES, AGE_BANDS } = require('../services/pricingService');
 
@@ -63,6 +64,10 @@ exports.processQuote = async (req, res) => {
       return res.status(404).render('error', { title: 'Cruise Not Found', message: 'Invalid cruise.', error: { status: 404 } });
     }
 
+    if (cruise.status !== 'active' || !cruise.cabinTypes.some(c => c.id === cabinTypeId)) {
+      return res.status(400).send('Choose an available cruise and cabin.');
+    }
+
     // Build passenger array
     const count = Number(passengerCount);
     if (!Number.isInteger(count) || count < 1 || count > 6) {
@@ -104,13 +109,7 @@ exports.processQuote = async (req, res) => {
       pricing: { ...quoteResult.pricing, baseGrossTotal: quoteResult.pricing.rawGrossTotal },
     });
 
-    res.render('quote-display', {
-      title: 'Voyage Price Breakdown & Quote | Odysseus',
-      cruise,
-      quote: savedQuote,
-      quoteResult,
-      user: req.user,
-    });
+    return submitted(res,'quote',String(savedQuote._id));
   } catch (error) {
     console.error('Process quote error:', error);
     res.status(500).render('error', { title: 'Pricing Error', message: 'Could not calculate quote.', error });
@@ -237,7 +236,7 @@ exports.processPayment = async (req, res) => {
       specialRequests: specialRequests || '',
     });
 
-    res.redirect(`/booking/confirmation/${newBooking.bookingRef}`);
+    submitted(res,'checkout',newBooking.bookingRef);
   } catch (error) {
     console.error('Payment processing error:', error);
     res.status(500).render('error', { title: 'Payment Processing Failed', message: error.message, error });
@@ -298,8 +297,7 @@ exports.cancelBooking = async (req, res) => {
       await booking.cruiseId.save();
     }
 
-    const redirectBack = req.user.role === 'admin' ? '/dashboard/admin' : '/dashboard/customer';
-    res.redirect(`${redirectBack}?success=Reservation+${booking.bookingRef}+cancelled+and+refunded.`);
+    return submitted(res,'cancel');
   } catch (error) {
     console.error('Cancel booking error:', error);
     res.redirect('/dashboard/customer?error=Could+not+cancel+booking');

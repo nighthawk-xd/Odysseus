@@ -2,7 +2,7 @@
   <!-- Admin Header -->
   <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 20px;">
     <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80' %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--coral-accent);" />
+      <img src="<%= imageSource(user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--coral-accent);" />
       <div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <h1 style="font-size: 1.8rem;"><%= user.name %></h1>
@@ -128,6 +128,7 @@
                 <div style="display: flex; gap: 8px;">
                   <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
                   <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Remove cruise listing?');">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                   </form>
                 </div>
@@ -160,7 +161,7 @@
             <tr>
               <td>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <img src="<%= u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
+                  <img src="<%= imageSource(u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
                   <strong><%= u.name %></strong>
                 </div>
               </td>
@@ -170,6 +171,7 @@
               <td><%= formatDate(u.createdAt) %></td>
               <td>
                 <form action="/dashboard/admin/user-role" method="POST" style="display: flex; gap: 8px;">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
                   <input type="hidden" name="userId" value="<%= u._id %>" />
                   <select name="role" class="form-control" style="width: 120px; padding: 4px 8px; font-size: 0.8rem;">
                     <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>Customer</option>
@@ -195,6 +197,7 @@
     <h2 style="font-size: 1.8rem; margin-bottom: 20px;">🎟️ Issue New Promo Code</h2>
 
     <form action="/dashboard/admin/promo" method="POST">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
       <div class="form-group">
         <label class="form-label">Promotional Code *</label>
         <input type="text" name="code" class="form-control" placeholder="e.g. AUTUMN20" required style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" />

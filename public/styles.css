@@ -1140,3 +1140,5 @@ h1, h2, h3, h4, .brand-font {
  .voyage-detail img { min-width:0 }
  .voyage-detail [style*="position: sticky"] { position:static!important }
 }
+
+.consent-box{position:fixed;bottom:1rem;left:1rem;z-index:100;background:#122a38;color:white;border:1px solid #83b5b6;border-radius:1rem;padding:1rem;max-width:min(32rem,calc(100% - 2rem))}.consent-box p{margin-bottom:.75rem}.consent-box a{display:block;margin-top:.5rem}.policy{max-width:54rem;line-height:1.7}.policy h2{margin:1.5rem 0 .4rem}

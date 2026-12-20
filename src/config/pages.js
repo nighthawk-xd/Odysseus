@@ -1,6 +1,8 @@
 const { Cruise } = require('../models');
 
 const pages = {
+  privacy: ['Privacy policy','Learn how Odysseus handles account, quote and booking information and your analytics choice.', '/privacy'],
+  'thank-you': ['Thank you','Your submission was received. Review what happens next.'],
   home: ['Cruise holidays', 'Explore ocean voyages, compare cabin styles and find a cruise that suits your plans.', '/'],
   cruises: ['Cruise finder', 'Filter voyages by destination, cruise line and duration to find your next sailing.', '/cruises'],
   login: ['Sign in', 'Sign in to manage your trips and account.'],

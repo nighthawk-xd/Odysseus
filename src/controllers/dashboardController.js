@@ -1,3 +1,4 @@
+const { submitted } = require('../routes/receipts');
 const { Cruise, Booking, User, PromoCode } = require('../models');
 
 /**
@@ -140,7 +141,7 @@ exports.createPromoCode = async (req, res) => {
       isActive: true,
     });
 
-    res.redirect('/dashboard/admin?success=Promo+code+created+successfully!');
+    submitted(res,'promo');
   } catch (error) {
     console.error('Create promo error:', error);
     res.redirect(`/dashboard/admin?error=${encodeURIComponent(error.message)}`);
@@ -154,7 +155,7 @@ exports.updateUserRole = async (req, res) => {
   try {
     const { userId, role } = req.body;
     await User.findByIdAndUpdate(userId, { role });
-    res.redirect('/dashboard/admin?success=User+role+updated+successfully!');
+    submitted(res,'role');
   } catch (error) {
     console.error('Update role error:', error);
     res.redirect(`/dashboard/admin?error=${encodeURIComponent(error.message)}`);

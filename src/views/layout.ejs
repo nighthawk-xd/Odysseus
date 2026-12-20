@@ -48,7 +48,7 @@
       <div class="nav-actions">
         <% if (currentUser) { %>
           <div class="user-menu-pill">
-            <img src="<%= currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' %>" alt="" class="user-avatar-sm" />
+            <img src="<%= imageSource(currentUser.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80') %>" alt="" class="user-avatar-sm" />
             <div style="display: flex; flex-direction: column;">
               <span style="font-size: 0.85rem; font-weight: 700; color: #ffffff;"><%= currentUser.name.split(' ')[0] %></span>
               <span class="role-badge <%= currentUser.role %>"><%= currentUser.role %></span>
@@ -63,7 +63,8 @@
             <a href="/dashboard/customer" class="btn btn-sm btn-secondary">🎫 My Trips</a>
           <% } %>
 
-          <form action="/logout" method="post"><button class="btn btn-sm btn-secondary">Sign out</button></form>
+          <form action="/logout" method="post">
+        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label><button class="btn btn-sm btn-secondary">Sign out</button></form>
         <% } else { %>
           <a href="/login" class="btn btn-sm btn-secondary">Sign In</a>
           <a href="/register" class="btn btn-sm btn-primary">Join Odysseus</a>
@@ -148,13 +149,20 @@
         </div>
       </div>
 
-      <div class="footer-bottom">
+      <div class="footer-bottom"><a href="/privacy">Privacy policy</a><button type="button" id="analytics-settings" class="btn btn-secondary" hidden>Analytics settings</button>
         <p>&copy; 2026 Odysseus Luxury Marine Inc. All rights reserved. Precision Pricing Engine & Global Fleet Management.</p>
         
       </div>
     </div>
   </footer>
 
+  <aside id="analytics-choice" class="consent-box" aria-label="Optional analytics" hidden data-measurement="<%= analyticsId %>" data-measure="<%= (meta.index || (typeof measureReceipt !== 'undefined' && measureReceipt)) ? 'yes' : 'no' %>">
+    <p>Allow Google Analytics to measure visits and completed submissions?</p>
+    <button type="button" class="btn btn-secondary" data-decline>Decline</button>
+    <button type="button" class="btn btn-secondary" data-allow>Accept analytics</button>
+    <a href="/privacy">Read the privacy policy</a>
+  </aside>
+  <script defer src="/js/consent.js"></script>
   <script defer src="/js/motion.js"></script>
   <script src="/js/app.js"></script>
 </body>

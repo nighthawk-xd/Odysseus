@@ -1,4 +1,5 @@
-const { Cruise, Review, User } = require('../models');
+const { submitted } = require('../routes/receipts');
+const { Cruise } = require('../models');
 
 /**
  * Get all cruises with multi-parameter filtering, search, and sorting
@@ -97,12 +98,10 @@ exports.getCruiseDetail = async (req, res) => {
       });
     }
 
-    const reviews = await Review.find({ cruiseId: cruise._id }).sort({ createdAt: -1 });
 
     res.render('cruise-detail', {
       title: `${cruise.title} | Odysseus Luxury Marine`,
       cruise,
-      reviews,
     });
   } catch (error) {
     console.error('Error loading cruise detail:', error);
@@ -203,7 +202,7 @@ exports.createCruise = async (req, res) => {
       ],
     });
 
-    res.redirect(`/dashboard/owner?success=Cruise+${encodeURIComponent(newCruise.title)}+created+successfully!`);
+    submitted(res,'create');
   } catch (error) {
     console.error('Create cruise error:', error);
     res.redirect(`/dashboard/owner?error=${encodeURIComponent(error.message)}`);
@@ -225,7 +224,7 @@ exports.deleteCruise = async (req, res) => {
     }
 
     await Cruise.findByIdAndDelete(req.params.id);
-    res.redirect('/dashboard/owner?success=Cruise+successfully+removed');
+    submitted(res,'remove');
   } catch (error) {
     console.error('Delete cruise error:', error);
     res.redirect(`/dashboard/owner?error=${encodeURIComponent(error.message)}`);
