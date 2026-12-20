@@ -68,31 +68,12 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
   const duration = 1500;
   let source = null, start, frame, submitted = false;
 
+  const fill = button.querySelector('.hold-fill');
   let level = 0;
 
   function draw(value) {
     level = value;
-    if (!motion.matches || value === 0 || value === 100) {
-      const edge = Math.floor(value / 25) * 25;
-      button.style.setProperty('--wave', 'inset(0 ' + (100 - edge) + '% 0 0)');
-      button.style.removeProperty('--ripple');
-      return;
-    }
-
-    // Taper both waves at the ends so only a completed hold fills the button.
-    const phase = performance.now() / 210;
-    const amplitude = Math.min(1, value / 10, (100 - value) / 10);
-    function wave(offset, shift) {
-      const points = ['0 0'];
-      for (let y = 0; y <= 100; y += 4) {
-        const angle = y * Math.PI / 50 + phase + shift;
-        const x = amplitude * (offset + 7 * Math.sin(angle) + 2 * Math.sin(2 * angle - phase));
-        points.push('calc(' + value + '% + ' + x.toFixed(2) + 'px) ' + y + '%');
-      }
-      return 'polygon(' + points.join(',') + ',0 100%)';
-    }
-    button.style.setProperty('--wave', wave(0, 0));
-    button.style.setProperty('--ripple', wave(7, 1.6));
+    fill.style.clipPath = 'inset(0 ' + (100 - value) + '% 0 0)';
   }
 
   function reset() {
@@ -124,8 +105,7 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
     if (source === null) return;
     const elapsed = performance.now() - start;
     if (elapsed < duration) {
-      const t = elapsed / duration;
-      draw(100 * (t - 0.06 * Math.sin(2 * Math.PI * t)));
+      draw(100 * elapsed / duration);
       frame = requestAnimationFrame(tick);
       return;
     }

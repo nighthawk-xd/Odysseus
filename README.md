@@ -22,7 +22,7 @@ Only a confirmed booking debits the wallet. An operator cancellation reverses th
 
 ## Cancellations
 
-Hold the confirmation button for 1.5 seconds with a mouse or touch, or focus it and hold Space or Enter. A light red wave moves across the button and submits the action when it reaches the right edge. Releasing early or moving outside the button resets it. This browser safeguard requires JavaScript.
+Hold the confirmation button for 1.5 seconds with a mouse or touch, or focus it and hold Space or Enter. A light red fill moves at constant speed across the button and submits the action when it reaches the right edge. Releasing early or moving outside the button resets it. This browser safeguard requires JavaScript.
 
 In My fleet, choose Cancel booking for one party or Cancel sailing for an entire future departure. Enter a reason and confirm. Everyone affected sees the reason on their next signed-in page and can look it up later in My trips or on their ticket. Archiving a listing after departure leaves existing tickets unchanged.
 
