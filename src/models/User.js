@@ -15,6 +15,7 @@ const UserSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  accountBusyUntil: { type: Date, select: false },
   authVersion: { type: Number, default: 0 },
   password: {
     type: String,

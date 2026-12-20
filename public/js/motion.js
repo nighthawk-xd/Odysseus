@@ -1,6 +1,20 @@
 'use strict';
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 const fine = matchMedia('(pointer: fine)');
+const accountMenu = document.querySelector('.account-menu');
+if (accountMenu) {
+  const closeOutside = event => {
+    if (!accountMenu.contains(event.target) || (event.type === 'click' && event.target.closest('a'))) accountMenu.open = false;
+  };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && accountMenu.open) {
+      accountMenu.open = false;
+      accountMenu.querySelector('summary').focus();
+    }
+  });
+}
 const menu = document.querySelector('#menu-trigger');
 menu.hidden = false;
 function closeMenu() { menu.setAttribute('aria-expanded', 'false'); }
@@ -69,6 +83,8 @@ const catalogSwitch = document.querySelector('.catalog-switch');
 if (catalogSwitch && document.querySelector('[data-save]:not([hidden])')) {
   catalogSwitch.hidden = false;
   const [all, saved] = catalogSwitch.querySelectorAll('button');
+  const results = document.querySelector('#results h2');
+  const originalHeading = results?.textContent;
   const refresh = () => {
     const onlySaved = saved.getAttribute('aria-pressed') === 'true';
     let count = 0;
@@ -77,13 +93,22 @@ if (catalogSwitch && document.querySelector('[data-save]:not([hidden])')) {
       if (!card.hidden) count++;
     });
     document.querySelector('#saved-empty').hidden = count > 0;
+    if (results) results.textContent = onlySaved ? 'Saved cruises (' + count + ')' : originalHeading;
   };
   for (const btn of [all, saved]) btn.onclick = () => {
     all.setAttribute('aria-pressed', String(btn === all));
     saved.setAttribute('aria-pressed', String(btn === saved));
     catalogSwitch.classList.toggle('saved-only', btn === saved);
+    if (btn === all && location.hash === '#saved') history.replaceState(null, '', '#results');
     refresh();
   };
+  function showSaved() {
+    if (location.hash !== '#saved') return;
+    saved.click();
+    (results || catalogSwitch).scrollIntoView({block:'center'});
+  }
+  showSaved();
+  window.addEventListener('hashchange', showSaved);
   document.querySelector('.cruise-grid').addEventListener('click', e => {
     if (e.target.closest('[data-save]')) refresh();
   });

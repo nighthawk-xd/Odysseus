@@ -754,5 +754,46 @@ summary { cursor:pointer; font-weight:600 }
   .ticket-body { gap:10px }
   .ticket-stub:before,.ticket-stub:after { display:none }
 }
-.password-change { display:grid; gap:16px; margin-top:18px }
-.password-change button { justify-self:start }
+.settings-form { display:grid; gap:16px; margin-top:18px }
+.settings-form button { justify-self:start }
+.account-menu { position:relative }
+.account-menu summary { display:flex; align-items:center; gap:9px; padding:6px 13px 6px 7px; background:#0d2b3b; color:#fff; font-size:.9rem; border:1px solid #466171; border-radius:24px; cursor:pointer; list-style:none }
+.account-menu summary::-webkit-details-marker { display:none }
+.account-menu summary span { display:grid; place-items:center; width:28px; height:28px; background:#b8e9dc; color:#0a4144; border-radius:50%; font-weight:700 }
+.account-menu summary:after { content:''; border:solid currentColor; border-width:0 1.5px 1.5px 0; padding:3px; transform:rotate(45deg); margin:-3px 2px 0 3px }
+.account-menu[open] summary:after { transform:rotate(225deg); margin-top:4px }
+.account-popover { position:absolute; right:0; top:calc(100% + 10px); width:min(280px,calc(100vw - 24px)); padding:8px; background:#10263b; border:1px solid #365467; border-radius:16px; box-shadow:0 18px 44px #0007; max-height:calc(100dvh - 116px); overflow:auto; z-index:22 }
+.account-identity { display:grid; gap:2px; padding:10px 14px 14px; overflow-wrap:anywhere; border-bottom:1px solid #325064; margin-bottom:4px }
+.account-identity small { color:#bbcfde }
+.account-popover a,.account-popover button,.settings-grid nav a { display:block; text-align:left; padding:11px 14px; color:#e4edf5; font:inherit; font-size:.93rem; line-height:1.4; border-radius:9px }
+.account-popover button { background:none; border:0; width:100%; cursor:pointer }
+.account-popover form { border-top:1px solid #325064; padding-top:4px; margin-top:4px }
+.account-popover a:hover,.account-popover button:hover,.settings-grid nav a:hover,.settings-grid nav a[aria-current] { background:#17434a; color:white }
+.account-popover a[href="/account/delete"],.settings-grid nav a[href="/account/delete"] { color:#ffb7ae }
+.settings { padding-block:42px 70px; max-width:980px }
+.settings h1,.settings h2 { font-family:Georgia,serif; font-weight:400 }
+.settings h1 { font-size:clamp(2rem,4vw,3rem); margin-bottom:26px }
+.settings-grid { display:grid; grid-template-columns:220px minmax(0,1fr); gap:28px; align-items:start }
+.settings-grid .trip-panel { margin:0; overflow-wrap:anywhere }
+.settings-grid .btn { white-space:normal }
+.settings-grid .btn-primary { background:#08716d; color:white; box-shadow:none; border:0 }
+.settings-grid a:not(nav a) { color:#a5ece2 }
+@media(max-width:900px) {
+ .account-menu { position:static }
+ .account-popover { right:12px; top:calc(100% + 4px) }
+ .account-menu summary { font-size:.82rem; padding:5px 10px; gap:5px }
+ .account-menu summary span { display:none }
+}
+@media(max-width:700px) {
+ .settings { padding:28px 14px 48px }
+ .settings-grid { grid-template-columns:1fr; gap:18px }
+ .settings-grid nav { display:grid; grid-template-columns:1fr 1fr }
+ .settings-grid nav a { font-size:.88rem; padding:10px 6px }
+ .settings-grid .trip-panel { min-width:0 }
+}
+@media(max-width:400px) {
+ .nav-actions:has(.account-menu) { margin-left:auto }
+ .nav-actions:has(.account-menu) > a { display:none }
+}
+.catalog-switch { scroll-margin-top:130px }
+@media(min-width:401px) { .account-popover .mobile-portal { display:none } }

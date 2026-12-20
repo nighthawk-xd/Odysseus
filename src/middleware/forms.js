@@ -18,7 +18,7 @@ function validPassenger(value) {
     && number(0,120,true)(value.age)
     && optional(text())(value.name) && optional(text(20))(value.title);
 }
-const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
+const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises|account)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
 const schemas = {
   capacity: { cruiseId: id, totalCapacity: number(0,100000,true) },
   decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('delete') },
@@ -29,6 +29,9 @@ const schemas = {
   search: { search: optional(text(100)), destination: optional(text()), cruiseLine: optional(text()), duration: optional(one('short','medium','long')), sort: optional(one('recommended','price-asc','price-desc','duration-asc','duration-desc')), minPrice: optional(number(0,1e8)), maxPrice: optional(number(0,1e8)), error: optional(text(200)), success: optional(text(200)) },
   login: { email, password: text(256), redirectUrl: returnPath },
   register: { redirectUrl: returnPath, name: text(), email, password: v => text(128)(v) && v.length >= 6 && Buffer.byteLength(v) <= 72, confirmPassword: text(128), role: optional(one('customer','owner')), phone: optional(phone), companyName: optional(text()) },
+  profile: { name: text(), phone: optional(phone) },
+  sessionCleanup: {},
+  accountDelete: { currentPassword: text(256), confirmation: one('DELETE') },
   logout: {},
   refresh: {},
   passwordChange: {
@@ -42,7 +45,9 @@ const schemas = {
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
   role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{}
 };
-const post = { '/account/password':'passwordChange','/auth/refresh':'refresh', '/dashboard/owner/capacity':'capacity', '/dashboard/owner/decision':'decision', '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
+const post = {
+  '/account':'profile', '/account/sessions':'sessionCleanup', '/account/delete':'accountDelete',
+  '/account/password':'passwordChange','/auth/refresh':'refresh', '/dashboard/owner/capacity':'capacity', '/dashboard/owner/decision':'decision', '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
 const counts = new Map();
 const period = 60000;
 const timer = setInterval(() => counts.clear(), period);
@@ -60,7 +65,7 @@ module.exports = function guardForm(req, res, next) {
   if (!kind) return next();
   const api = kind.startsWith('api');
   const reject = (status,message) => api ? res.status(status).json({success:false,message}) : res.status(status).type('text').send(message);
-  const bucket = (kind === 'search' || kind === 'apiCatalog') ? 'search' : ['login','register','passwordChange'].includes(kind) ? 'auth' : kind === 'refresh' ? 'refresh' : 'submit';
+  const bucket = (kind === 'search' || kind === 'apiCatalog') ? 'search' : ['login','register','passwordChange','accountDelete'].includes(kind) ? 'auth' : kind === 'refresh' ? 'refresh' : 'submit';
   const key = bucket + ':' + req.ip;
   const count = (counts.get(key) || 0) + 1;
   counts.set(key,count);

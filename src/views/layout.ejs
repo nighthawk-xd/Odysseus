@@ -51,8 +51,21 @@
             <a href="/dashboard/owner" class="btn btn-sm btn-outline-gold">My fleet</a>
           <% } %>
 
-          <form action="/logout" method="post">
-        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label><button class="btn btn-sm btn-secondary">Sign out</button></form>
+          <details class="account-menu">
+            <summary><span aria-hidden="true"><%= currentUser.name?.trim().charAt(0).toUpperCase() %></span>Account</summary>
+            <div class="account-popover">
+              <div class="account-identity"><strong><%= currentUser.name %></strong><small><%= currentUser.email %></small></div>
+              <% if (currentUser.role === 'admin') { %><a class="mobile-portal" href="/dashboard/admin">Admin</a><% } %>
+              <% if (currentUser.role === 'owner') { %><a class="mobile-portal" href="/dashboard/owner">My fleet</a><% } %>
+              <a href="/dashboard/customer">My trips</a>
+              <a href="/cruises#saved">Saved cruises</a>
+              <%- include('account-links') %>
+              <form action="/logout" method="post">
+                <input hidden name="company_website" autocomplete="off">
+                <button type="submit">Sign out</button>
+              </form>
+            </div>
+          </details>
         <% } else { %>
           <a href="/login" class="btn btn-sm btn-secondary">Sign in</a>
           <a href="/register" class="btn btn-sm btn-primary">Register</a>

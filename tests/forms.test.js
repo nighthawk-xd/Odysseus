@@ -16,6 +16,7 @@ test('valid quote redirects to a one-use noindex receipt', async () => {
   jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean: async () => []});
   const cruise = {_id:id,status:'active',totalCapacity:10,departureDate:new Date(Date.now()+86400000),title:'Test voyage',basePrice:1000,nights:3,cabinTypes:[{id:'balcony',name:'Balcony',priceMultiplier:1,capacity:2,maxGuests:4}]};
   jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
+  jest.spyOn(require('../src/models').User, 'updateOne').mockResolvedValue({matchedCount:1});
   let saved;
   jest.spyOn(Quote,'create').mockImplementation(async row => (saved={...row,_id:id,cruiseId:cruise}));
   jest.spyOn(require('../src/services/sessions'),'authenticate').mockResolvedValue({_id:id,name:'Example Guest',role:'customer'});

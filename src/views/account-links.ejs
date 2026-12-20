@@ -1,0 +1,3 @@
+<% for (const [url, label] of [['/account','My profile'],['/account/password','Change password'],['/account/sessions','Sign-in sessions'],['/account/delete','Delete account']]) { %>
+  <a href="<%= url %>" <%= currentPath === url ? 'aria-current=page' : '' %>><%= label %></a>
+<% } %>

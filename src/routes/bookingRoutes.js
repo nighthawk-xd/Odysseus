@@ -1,12 +1,12 @@
 const router = require('express').Router();
 const booking = require('../controllers/bookingController');
-const { requireAuth } = require('../middleware/auth');
+const { accountWrite, requireAuth } = require('../middleware/auth');
 
 router.use(requireAuth);
 router.get('/quote/:cruiseId?', booking.renderQuoteForm);
-router.post('/quote', booking.processQuote);
+router.post('/quote', accountWrite(booking.processQuote));
 router.get('/checkout/:quoteId', booking.renderCheckout);
-router.post('/checkout', booking.confirmBooking);
+router.post('/checkout', accountWrite(booking.confirmBooking));
 router.get('/confirmation/:bookingRef', booking.renderConfirmation);
 router.post('/cancel/:bookingRef', booking.cancelBooking);
 

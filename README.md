@@ -14,7 +14,13 @@ The browser receives two HttpOnly cookies. Access lasts 15 minutes. The next req
 
 MongoDB stores the refresh token hash and the session expiry. Each access check verifies the session and reads the current account role. Reusing a rotated token ends that session. Clients that explicitly call `POST /auth/refresh` must serialize renewals. The server returns 204 and sets both cookies on success.
 
-Sign out to end the current session. Under My trips, choose Change password to sign out on every device. Existing single-token sign-ins require a fresh login after this upgrade.
+Sign out to end the current session. Under Account, choose Change password to sign out on every device. Existing single-token sign-ins require a fresh login after this upgrade.
+
+## Account settings
+
+Open Account in the navigation bar to edit your name and phone number, change your password, or sign out other sessions. Saved cruises are specific to the current browser.
+
+Deletion requires your password and typed confirmation. Resolve upcoming or ongoing bookings and archive active listings first. The last administrator cannot delete their account. Deletion removes the profile, sessions, quotes and reviews. Historical booking records remain without the account link, contact details or passenger names.
 
 ## Quick start
 
@@ -45,6 +51,7 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 | `npm run dev` | Start the server and reload it when files change |
 | `npm start` | Start the server using the current environment |
 | `npm test` | Run the Jest and Supertest suites |
+| `npm run test:account` | Check profiles, sessions and account deletion in an isolated database on local MongoDB |
 | `npm run test:auth` | Check token expiry, rotation, replay and revocation in an isolated database on local MongoDB |
 | `npm run test:inventory` | Race six customer checkouts against two seats in an isolated temporary database on local MongoDB |
 | `npm run seed` | Populate an empty development database with demo data |

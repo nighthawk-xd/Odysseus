@@ -1,6 +1,10 @@
 const { Cruise } = require('../models');
 
 const pages = {
+  profile: ['My profile','Update the name and phone number on your account.'],
+  password: ['Change password','Choose a new password and sign out on all devices.'],
+  sessions: ['Sign-in sessions','Check your active sessions and sign out on other devices.'],
+  delete: ['Delete account','Review what happens to your bookings and personal details before deleting your account.'],
   privacy: ['Privacy policy','Learn how Odysseus handles account, quote and booking information and your analytics choice.', '/privacy'],
   'thank-you': ['Thank you','Your submission was received. Review what happens next.'],
   home: ['Cruise holidays', 'Search cruises by destination, port or ship. Compare cabin prices and check how many seats are left.', '/'],
@@ -26,7 +30,7 @@ function origin() {
 }
 
 function metadata(view, data, status, path) {
-  let entry = pages[view];
+  let entry = pages[view === 'account' ? data.section : view];
   if (view === 'cruise-detail') {
     const c = data.cruise;
     entry = [c.title, `See the itinerary, cabins and fares for ${c.nights} nights on ${c.ship}, departing from ${c.departurePort}.`, '/cruises/' + c._id];

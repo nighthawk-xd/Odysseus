@@ -65,6 +65,7 @@ async function sessionUser(session) {
     await Session.deleteOne({ _id: session._id });
     return null;
   }
+  user.$locals.sessionId = session._id;
   return user;
 }
 

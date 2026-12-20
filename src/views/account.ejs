@@ -1,0 +1,56 @@
+<section class="container settings">
+  <h1>Account settings</h1>
+  <div class="settings-grid">
+    <nav aria-label="Account settings"><%- include('account-links') %></nav>
+    <section class="trip-panel">
+    <% if (section === 'profile') { %>
+      <h2>My profile</h2>
+      <p><%= currentUser.email %></p>
+      <form action="/account" method="post" class="settings-form">
+        <input hidden name="company_website" autocomplete="off">
+        <label>Full name<input class="form-control" name="name" autocomplete="name" required maxlength="120" value="<%= currentUser.name %>"></label>
+        <label>Phone (optional)<input class="form-control" type="tel" name="phone" autocomplete="tel" maxlength="31" value="<%= currentUser.phone || '' %>"></label>
+        <p>Changes apply to future bookings. Existing tickets stay the same.</p>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+      </form>
+    <% } else if (section === 'password') { %>
+      <h2>Change password</h2>
+      <form action="/account/password" method="post" class="settings-form">
+        <input hidden name="company_website" autocomplete="off">
+        <label>Current password<input class="form-control" type="password" name="currentPassword" autocomplete="current-password" required></label>
+        <label>New password (at least 8 characters)<input class="form-control" type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <label>Repeat new password<input class="form-control" type="password" name="confirmPassword" autocomplete="new-password" required></label>
+        <p>Changing your password signs you out on every device.</p>
+        <button class="btn btn-primary" type="submit">Change password</button>
+      </form>
+    <% } else if (section === 'sessions') { %>
+      <h2>Sign-in sessions</h2>
+      <p>You have <strong><%= count %> active <%= count === 1 ? 'session' : 'sessions' %></strong>, including this one.</p>
+      <% if (count > 1) { %>
+        <form method="post" action="/account/sessions">
+          <input hidden name="company_website" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Sign out of other sessions</button>
+        </form>
+      <% } %>
+      <a href="/account/password">Change password and sign out everywhere &rarr;</a>
+    <% } else { %>
+      <h2>Delete account</h2>
+      <% if (blocked) { %>
+        <p><%= blocked %></p>
+        <a href="/dashboard/customer">Review my trips &rarr;</a>
+        <% if (currentUser.role === 'owner') { %><a href="/dashboard/owner">Manage my fleet &rarr;</a><% } %>
+        <% if (currentUser.role === 'admin') { %><a href="/dashboard/admin">Manage administrators &rarr;</a><% } %>
+      <% } else { %>
+        <p>Deleting <strong><%= currentUser.email %></strong> signs you out everywhere and permanently removes your profile, quotes and reviews. You will lose access to past tickets.</p>
+        <p>We keep booking records without your account details or passenger names. Saved cruises stay in this browser.</p>
+        <form method="post" action="/account/delete" class="settings-form">
+          <input hidden name="company_website" autocomplete="off">
+          <label>Current password<input class="form-control" type="password" name="currentPassword" autocomplete="current-password" required></label>
+          <label>Type DELETE to confirm<input class="form-control" name="confirmation" pattern="DELETE" autocomplete="off" required></label>
+          <div class="fare"><a href="/account">Keep account</a><button class="btn btn-danger" type="submit">Delete account permanently</button></div>
+        </form>
+      <% } %>
+    <% } %>
+    </section>
+  </div>
+</section>

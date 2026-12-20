@@ -16,6 +16,10 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 | /booking/quote/6b27df0288efe87c34e2e6d4 | Quote for Alaska’s glaciers and the Inside Passage \| Odysseus | Choose a cabin and calculate passenger fares for Alaska’s glaciers and the Inside Passage. | No |
 | /cruises/6b27df0288efe87c34e2e6b9 | Western Caribbean and CocoCay \| Odysseus | See the itinerary, cabins and fares for 7 nights on Wonder of the Seas, departing from Miami, Florida. | Yes |
 | /booking/quote/6b27df0288efe87c34e2e6b9 | Quote for Western Caribbean and CocoCay \| Odysseus | Choose a cabin and calculate passenger fares for Western Caribbean and CocoCay. | No |
+| /account | My profile \| Odysseus | Update the name and phone number on your account. | No |
+| /account/password | Change password \| Odysseus | Choose a new password and sign out on all devices. | No |
+| /account/sessions | Sign-in sessions \| Odysseus | Check your active sessions and sign out on other devices. | No |
+| /account/delete | Delete account \| Odysseus | Review what happens to your bookings and personal details before deleting your account. | No |
 | /login | Sign in \| Odysseus | Sign in to manage your trips and account. | No |
 | /register | Create an account \| Odysseus | Create an Odysseus account to organise your cruise bookings. | No |
 | /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |

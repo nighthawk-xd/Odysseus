@@ -1,4 +1,6 @@
 const sessions = require('../services/sessions');
+const User = require('../models/User');
+const { setTimeout: wait } = require('node:timers/promises');
 
 async function attachUser(req, res, next) {
   req.user = res.locals.currentUser = null;
@@ -61,7 +63,32 @@ const requireRole = (...roles) => {
   };
 };
 
+// Serialize account removal with trip and listing creation on standalone MongoDB.
+function accountWrite(handler) {
+  return async (req, res, next) => {
+    const scope = { _id: req.user._id };
+    try {
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const until = new Date(Date.now() + 60000);
+        const result = await User.updateOne({
+          ...scope, $or:[{accountBusyUntil:null},{accountBusyUntil:{$lte:new Date()}}]
+        }, { $set:{accountBusyUntil:until} });
+        if (result.matchedCount) {
+          try {
+            return await handler(req, res, next);
+          } finally {
+            await User.updateOne({ ...scope, accountBusyUntil:until }, { $unset:{accountBusyUntil:1} });
+          }
+        }
+        await wait(40);
+      }
+      return res.status(409).send('Account busy. Please try again.');
+    } catch (error) { next(error); }
+  };
+}
+
 module.exports = {
+  accountWrite,
   attachUser,
   requireAuth,
   requireRole,
