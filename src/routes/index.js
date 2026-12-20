@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { Cruise, Booking, PromoCode } = require('../models');
+const { Cruise, PromoCode } = require('../models');
 const { calculateQuote } = require('../services/pricingService');
 
 // API: Get All Cruises
@@ -9,18 +9,18 @@ router.get('/cruises', async (req, res) => {
     const cruises = await Cruise.find({ status: 'active' });
     res.json({ success: true, count: cruises.length, data: cruises });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
 });
 
 // API: Get Single Cruise
 router.get('/cruises/:id', async (req, res) => {
   try {
-    const cruise = await Cruise.findById(req.params.id);
+    const cruise = /^[a-f\d]{24}$/i.test(req.params.id) && await Cruise.findOne({ _id:req.params.id, status:'active' });
     if (!cruise) return res.status(404).json({ success: false, message: 'Cruise not found' });
     res.json({ success: true, data: cruise });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
 });
 
@@ -28,9 +28,12 @@ router.get('/cruises/:id', async (req, res) => {
 router.post('/quotes/calculate', async (req, res) => {
   try {
     const { cruiseId, cabinTypeId, passengers, services, promoCode } = req.body;
-    const cruise = await Cruise.findById(cruiseId);
+    const cruise = await Cruise.findOne({ _id:cruiseId, status:'active' });
     if (!cruise) return res.status(404).json({ success: false, message: 'Cruise not found' });
 
+    if (!cruise.cabinTypes.some(c => c.id === (cabinTypeId || 'balcony'))) {
+      return res.status(400).json({success:false,message:'Choose an available cabin.'});
+    }
     const quote = await calculateQuote({
       cruise,
       cabinTypeId,
@@ -41,7 +44,7 @@ router.post('/quotes/calculate', async (req, res) => {
 
     res.json({ success: true, quote });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
 });
 
@@ -58,13 +61,13 @@ router.post('/promos/validate', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Promo code has expired.' });
     }
 
-    if (amount && promo.minSpend && amount < promo.minSpend) {
+    if (amount !== undefined && promo.minSpend && amount < promo.minSpend) {
       return res.status(400).json({ success: false, message: `Minimum spend of $${promo.minSpend} required.` });
     }
 
     res.json({ success: true, promo });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
 });
 

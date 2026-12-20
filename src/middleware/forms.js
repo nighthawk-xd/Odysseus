@@ -11,18 +11,29 @@ const phone = matches(/^\+?[\d\s().-]{6,30}$/);
 const code = matches(/^[\w-]{1,40}$/);
 const day = v => matches(/^\d{4}-\d{2}-\d{2}$/)(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
 const uri = v => { try { const u = new URL(v); return v.length <= 2048 && u.protocol === 'https:' && !u.username && !u.password; } catch { return false; } };
+const service = one('insurance','wifi','excursion','beverage');
+function validPassenger(value) {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).every(key => ['age','name','title'].includes(key))
+    && number(0,120,true)(value.age)
+    && optional(text())(value.name) && optional(text(20))(value.title);
+}
 const schemas = {
+  apiCatalog: {},
+  apiQuote: { cruiseId:id, cabinTypeId:optional(code), passengers:v => Array.isArray(v) && many(validPassenger,6)(v),
+    services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },
+  apiPromo: { code, amount:optional(number(0,1e8)) },
   search: { search: optional(text(100)), destination: optional(text()), cruiseLine: optional(text()), duration: optional(one('short','medium','long')), sort: optional(one('recommended','price-asc','price-desc','duration-asc','duration-desc')), minPrice: optional(number(0,1e8)), maxPrice: optional(number(0,1e8)), error: optional(text(200)), success: optional(text(200)) },
   login: { email, password: text(256), redirectUrl: optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[\w-]+)*$/)) },
   register: { name: text(), email, password: v => text(128)(v) && v.length >= 6 && Buffer.byteLength(v) <= 72, confirmPassword: text(128), role: optional(one('customer','owner')), phone: optional(phone), companyName: optional(text()) },
   logout: {},
-  quote: { cruiseId: id, cabinTypeId: code, passengerCount: number(1,6,true), passengerNames: many(text(),6), passengerAges: many(number(0,120,true),6), services: optional(many(one('insurance','wifi','excursion','beverage'),4)), promoCode: optional(code) },
+  quote: { cruiseId: id, cabinTypeId: code, passengerCount: number(1,6,true), passengerNames: many(text(),6), passengerAges: many(number(0,120,true),6), services: optional(many(service,4)), promoCode: optional(code) },
   checkout: { quoteId: id, firstName:text(), lastName:text(), email, phone, cardNumber:matches(/^4242\s?4242\s?4242\s?4242$/), cardHolder:text(), expiry:matches(/^(0[1-9]|1[0-2])\/\d{2}$/), cvv:matches(/^\d{3,4}$/), specialRequests:optional(text(1500)) },
   create: { title:text(180), cruiseLine:text(), ship:text(), destination:one('Caribbean','Mediterranean','Alaska','Northern Europe','Bahamas','Greek Isles'), departurePort:text(), arrivalPort:optional(text()), departureDate:day, nights:number(1,365,true), basePrice:number(100,1e7), totalCapacity:number(10,100000,true), overview:optional(text(6000)), imageUrl:optional(uri), imageDescription:optional(text(200)) },
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
   role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{}
 };
-const post = { '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
+const post = { '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
 const counts = new Map();
 const period = 60000;
 const timer = setInterval(() => counts.clear(), period);
@@ -36,15 +47,21 @@ module.exports = function guardForm(req, res, next) {
     if (path.startsWith('/booking/cancel/')) kind = 'cancel';
     if (path.startsWith('/cruises/delete/')) kind = 'remove';
   } else if (req.method === 'GET' && path === '/cruises') kind = 'search';
+  if (['GET','HEAD'].includes(req.method) && /^\/api\/cruises(?:\/[^/]+)?$/.test(path)) kind = 'apiCatalog';
   if (!kind) return next();
-  const bucket = kind === 'search' ? 'search' : ['login','register'].includes(kind) ? 'auth' : 'submit';
+  const api = kind.startsWith('api');
+  const reject = (status,message) => api ? res.status(status).json({success:false,message}) : res.status(status).type('text').send(message);
+  const bucket = (kind === 'search' || kind === 'apiCatalog') ? 'search' : ['login','register'].includes(kind) ? 'auth' : 'submit';
   const key = bucket + ':' + req.ip;
   const count = (counts.get(key) || 0) + 1;
   counts.set(key,count);
-  if (count > {search:90,auth:15,submit:30}[bucket]) return res.set('Retry-After','60').status(429).send('Too many requests. Please try again in a minute.');
+  if (count > {search:90,auth:15,submit:30}[bucket]) {
+    res.set('Retry-After','60');
+    return reject(429,'Too many requests. Please try again in a minute.');
+  }
   if (kind === 'checkout' && process.env.NODE_ENV === 'production') return next();
-  const fields = kind === 'search' ? req.query : req.body;
-  const fail = field => res.status(400).type('text').send('Please check the form field: ' + field + '.');
+  const fields = bucket === 'search' ? req.query : req.body;
+  const fail = field => reject(400,'Please check the field: ' + field + '.');
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return fail('submission');
   if (fields.company_website !== undefined && fields.company_website !== '') return fail('submission');
   const schema = schemas[kind];
