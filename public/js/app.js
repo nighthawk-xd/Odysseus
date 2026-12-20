@@ -18,21 +18,29 @@ if (travelers) {
 const filters = document.querySelector('.trip-filters');
 if (filters) {
   const search = filters.querySelector('#trip-search');
-  const status = filters.querySelector('#trip-status');
+  const tabs = filters.querySelectorAll('[data-group]');
   const trips = document.querySelectorAll('[data-trip]');
-  function filterTrips() {
+  const reset = filters.querySelector('[data-reset]');
+  function filterTrips(group = filters.querySelector('[aria-pressed=true]').dataset.group) {
     const term = search.value.trim().toLowerCase();
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.group === group));
     let count = 0;
     for (const trip of trips) {
-      trip.hidden = !trip.dataset.trip.toLowerCase().includes(term)
-        || !!(status.value && trip.dataset.status !== status.value);
+      trip.hidden = !trip.dataset.trip.toLowerCase().includes(term) || (group && trip.dataset.status !== group);
       if (!trip.hidden) count++;
     }
+    reset.hidden = !term && !group;
     filters.querySelector('[role=status]').textContent = count ? count + ' of ' + trips.length + ' shown' : 'No matching trips';
   }
+  for (const tab of tabs) tab.addEventListener('click', () => filterTrips(tab.dataset.group));
+  reset.addEventListener('click', () => {
+    search.value = '';
+    filterTrips('');
+    search.focus();
+  });
   filters.hidden = false;
-  filters.addEventListener('input', filterTrips);
-  window.addEventListener('pageshow', filterTrips);
+  search.addEventListener('input', () => filterTrips());
+  window.addEventListener('pageshow', () => filterTrips());
   filterTrips();
 }
 

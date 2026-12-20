@@ -1,37 +1,77 @@
-﻿<section class="container journey">
-  <h1>My trips</h1>
-  <a href="/cruises">Find another cruise &rarr;</a>
-  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>You haven’t booked a cruise yet.</p><% } %>
-  <% const trips = [...upcomingBookings, ...pastBookings]; %>
-  <% if (trips.length) { %>
-    <div class="trip-panel trip-filters" hidden>
-      <label>Find a trip<input class="form-control" id="trip-search" type="search" placeholder="Cruise or booking reference"></label>
-      <label>Status<select class="form-control" id="trip-status">
-        <option value="">All trips</option>
-        <% for (const status of new Set(trips.map(b => b.status))) { %>
-          <option value="<%= status %>"><%= status === 'requested' ? 'Previous request' : status %></option>
+<section class="container my-trips">
+  <div class="trips-heading">
+    <h1>My trips</h1>
+    <nav aria-label="Trip actions">
+      <a href="/booking/wallet">Wallet</a>
+      <% if (trips.length) { %><a class="btn btn-secondary" href="/cruises">Find a cruise</a><% } %>
+    </nav>
+  </div>
+  <% if (!trips.length) { %>
+    <div class="trips-empty">
+      <h2>No trips booked yet</h2>
+      <p>Once you book, your tickets, cabin and seat numbers will appear here.</p>
+      <a class="btn btn-primary" href="/cruises">Explore cruises</a>
+    </div>
+  <% } else { %>
+    <div class="trip-filters" hidden>
+      <div role="group" aria-label="Filter trips">
+        <% for (const group of ['', ...groups]) {
+          const count = group ? trips.filter(t => t.group === group).length : trips.length;
+          if (!count) continue; %>
+          <button type="button" data-group="<%= group %>" aria-pressed="<%= !group %>"><%= group || 'All' %> <span><%= count %></span></button>
         <% } %>
-      </select></label>
-      <span role="status"></span>
+      </div>
+      <input id="trip-search" aria-label="Search trips by cruise, port, ship or booking reference" type="search" placeholder="Search trips or references">
+      <div><span role="status"></span> <button type="button" data-reset hidden>Clear filters</button></div>
     </div>
   <% } %>
-  <% for (const b of trips) { %>
-    <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived cruise' %>">
-      <p><%= b.status === 'requested' ? 'Previous request' : b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') : b.status %> &middot; <%= b.bookingRef %></p>
-      <h2><%= b.cruiseId?.title || 'Archived cruise' %></h2>
-      <% if (b.status === 'requested' && b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
-      <% if (b.status === 'confirmed' && b.cabinType.cabinNumber) { %>
-        <strong class="assigned">Cabin <%= b.cabinType.cabinNumber %></strong>
-      <% } %>
-      <% if (b.cancellationReason) { %><p class="reason"><%= b.cancellationReason %></p><% } %>
-      <p><%= formatDate(b.cruiseId?.departureDate) %> &middot; <%= b.passengers.length %> <%= b.passengers.length === 1 ? 'traveler' : 'travelers' %> &middot; <%= formatCurrency(b.pricingBreakdown.grandTotal) %></p>
-      <a href="/booking/confirmation/<%= b.bookingRef %>" class="<%= b.status === 'confirmed' ? 'btn btn-primary ticket-link' : '' %>"><%= b.status === 'confirmed' ? 'View ticket' : b.ownerCancelledAt ? 'View cancelled ticket' : 'View reservation details' %></a>
-      <% if (b.status === 'requested') { %>
-        <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
-          <input hidden name="company_website" autocomplete="off">
-          <button type="submit" class="btn btn-secondary">Withdraw request</button>
-        </form>
-      <% } %>
+  <% for (const trip of trips) {
+    const { booking:b, cruise:c, group, start, end } = trip;
+    const title = c?.title || b.cancellationTitle || 'Archived cruise';
+    const confirmed = b.status === 'confirmed';
+    const payment = { demo_paid:'Demo payment complete', demo_refunded:'Demo refund to ' + (b.paymentDetails?.method?.toUpperCase() || 'original method'), pending:'No payment taken', paid:'Paid', refunded:'Refunded', failed:'Payment failed' };
+    const state = b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') :
+      ({ requested:'Previous request', cancelled:'Withdrawn', expired:'Hold expired', rejected:'Declined' })[b.status] || group;
+  %>
+    <article class="trip-card" data-status="<%= group %>" data-trip="<%= [b.bookingRef,title,c?.ship,c?.departurePort,c?.arrivalPort,c?.destination,b.cabinType?.cabinNumber].join(' ') %>">
+      <div class="trip-photo">
+        <img src="<%= voyagePhoto(c || {}) %>" alt="" loading="lazy">
+        <% if (trip === nextTrip) { %><strong>Next departure</strong><% } %>
+      </div>
+      <div class="trip-body">
+        <div class="trip-line">
+          <strong class="trip-state"><%= state %></strong>
+          <span><%= b.bookingRef %></span>
+        </div>
+        <h2><%= title %></h2>
+        <% if (c) { %>
+          <p><%= c.ship %> &middot; <%= c.departurePort %><% if (c.arrivalPort !== c.departurePort) { %> &rarr; <%= c.arrivalPort %><% } %></p>
+        <% } %>
+        <dl>
+          <% if (start) { %>
+            <div><dt>Departure</dt><dd><%= formatDate(start) %></dd></div>
+            <div><dt>Return</dt><dd><%= formatDate(end) %></dd></div>
+          <% } %>
+          <% if (confirmed && b.cabinType?.cabinNumber) { %><div><dt>Cabin</dt><dd><%= b.cabinType.cabinNumber %></dd></div><% } %>
+          <% if (confirmed && b.seatNumbers?.length) { %>
+            <div><dt><%= b.seatNumbers.length === 1 ? 'Seat' : 'Seats' %></dt><dd><%= b.seatNumbers.join(', ') %></dd></div>
+          <% } %>
+        </dl>
+        <% if (b.cancellationReason) { %><p class="reason"><strong>Reason</strong> &middot; <%= b.cancellationReason %></p><% } %>
+        <% if (b.status === 'requested' && b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
+        <div class="trip-line trip-footer">
+          <div><strong><%= formatCurrency(b.pricingBreakdown.grandTotal) %></strong> &middot; <%= b.passengers.length %> <%= b.passengers.length === 1 ? 'traveler' : 'travelers' %>
+            <small><%= payment[b.paymentStatus] %></small>
+          </div>
+          <a class="btn" href="/booking/confirmation/<%= b.bookingRef %>"><%= confirmed ? 'View ticket' : b.ownerCancelledAt ? 'View cancelled ticket' : 'View reservation details' %> &rarr;</a>
+        </div>
+        <% if (b.status === 'requested') { %>
+          <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
+            <input hidden name="company_website" autocomplete="off">
+            <button type="submit" class="btn btn-secondary">Withdraw request</button>
+          </form>
+        <% } %>
+      </div>
     </article>
   <% } %>
   <a href="/account">Account settings</a>

@@ -4,7 +4,7 @@ Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJ
 
 A quote leaves availability unchanged. Checkout confirms the entire party in one cabin and assigns a seat to each traveler. If the group no longer fits, checkout returns HTTP 409. Submitting the same quote again returns the original booking.
 
-Customers can print their ticket at checkout or in My trips. All payments are simulated in USD. Operator cancellation releases the cabin and seats and leaves a cancelled ticket in My trips.
+My trips puts current sailings and the nearest upcoming departure first. Search by ship, port, cabin or booking reference, filter by trip status, and open a ticket to print it or save a PDF. All payments are simulated in USD. Operator cancellation releases the cabin and seats and leaves a cancelled ticket in My trips.
 
 Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
 

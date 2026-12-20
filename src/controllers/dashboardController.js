@@ -11,15 +11,27 @@ exports.renderCustomerDashboard = async (req, res) => {
       .populate('cruiseId')
       .sort({ createdAt: -1 });
 
-    const upcomingBookings = bookings.filter(b => ['confirmed','requested'].includes(b.status));
-    const pastBookings = bookings.filter(b => !['confirmed','requested'].includes(b.status));
-
+    const now = Date.now();
+    const trips = bookings.map(booking => {
+      const cruise = booking.cruiseId;
+      const start = cruise?.departureDate;
+      const end = cruise && (cruise.returnDate || new Date(+start + cruise.nights * 86400000));
+      let group = 'Past';
+      if (booking.status === 'cancelled') group = 'Cancelled';
+      else if (booking.status === 'requested') group = 'Requests';
+      else if (booking.status === 'confirmed' && start > now) group = 'Upcoming';
+      else if (booking.status === 'confirmed' && end > now) group = 'Underway';
+      return { booking, cruise, group, start, end };
+    });
+    const groups = ['Underway', 'Upcoming', 'Requests', 'Past', 'Cancelled'];
+    trips.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) ||
+      (a.group === 'Upcoming' ? a.start - b.start : b.start - a.start));
 
     res.render('dashboard/customer', {
-      title: 'Customer Dashboard | My Voyages',
+      title: 'My trips',
       user: req.user,
-      upcomingBookings,
-      pastBookings,
+      trips, groups,
+      nextTrip: trips.find(t => t.group === 'Upcoming'),
       success: req.query.success || null,
       error: req.query.error || null,
     });

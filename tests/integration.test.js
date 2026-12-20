@@ -42,3 +42,23 @@ test('only confirmed tickets offer printing and active seats', () => {
   expect(cancelled).not.toContain('Seat 1');
   expect(cancelled).not.toContain('window.print');
 });
+
+test('My trips orders departures by date and separates previous and cancelled trips', async () => {
+  const { Booking } = require('../src/models');
+  const { renderCustomerDashboard } = require('../src/controllers/dashboardController');
+  const trip = (days, status = 'confirmed') => ({
+    status, cruiseId: { departureDate: new Date(Date.now() + days * 86400000), nights: 3 }
+  });
+  const closest = trip(2);
+  const bookings = [trip(20), trip(-10), trip(1, 'cancelled'), closest, trip(-1)];
+  const find = jest.spyOn(Booking, 'find').mockReturnValue({
+    populate: () => ({ sort: async () => bookings })
+  });
+  const render = jest.fn();
+  await renderCustomerDashboard({ user: { _id:'traveler' }, query:{} }, { render });
+  expect(find).toHaveBeenCalledWith({ userId:'traveler' });
+  const { trips, nextTrip } = render.mock.calls[0][1];
+  expect(trips.map(t => t.group)).toEqual(['Underway','Upcoming','Upcoming','Past','Cancelled']);
+  expect(nextTrip.booking).toBe(closest);
+  expect(trips[1]).toBe(nextTrip);
+});
