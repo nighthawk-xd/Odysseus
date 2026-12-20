@@ -4,8 +4,7 @@
 %>
 <details class="cancel-action">
   <summary><%= label %></summary>
-  <form method="post" action="<%= booking ? '/dashboard/owner/decision' : '/cruises/delete/' + sailing.id %>"
-        onsubmit="return confirm('<%= label %>? This cannot be undone.')">
+  <form method="post" action="<%= booking ? '/dashboard/owner/decision' : '/cruises/delete/' + sailing.id %>">
     <input hidden name="company_website" autocomplete="off">
     <% if (booking) { %>
       <input type="hidden" name="bookingRef" value="<%= booking.bookingRef %>">
@@ -19,6 +18,6 @@
     <label><%= !booking && !upcoming ? 'Reason for archiving' : 'Reason for cancellation' %>
       <textarea placeholder="Give a brief reason without private details" class="form-control" name="reason" required maxlength="500" rows="3"></textarea>
     </label>
-    <button type="submit" class="btn btn-danger"><%= label %></button>
+    <%- include('../hold-confirm', {action:label}) %>
   </form>
 </details>

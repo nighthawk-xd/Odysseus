@@ -12,6 +12,6 @@
       <p>Refunds go only to your Odysseus wallet.</p>
       <%- include('refund-policy') %>
     <% } else { %><p>No payment was taken. There is no refund.</p><% } %>
-    <button type="submit">Confirm cancellation</button>
+    <%- include('hold-confirm', {action:'Confirm cancellation'}) %>
   </form>
 </details>

@@ -62,23 +62,95 @@ document.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => document.querySelectorAll('.working').forEach(b => {
   b.classList.remove('working'); b.removeAttribute('aria-busy');
 }));
-// A deliberate hold confirms on release. Short taps and keyboard activation use the native confirmation.
-for (const form of document.querySelectorAll('form[onsubmit*="confirm"]')) {
-  const b = form.querySelector('button[type=submit], button:not([type])');
-  if (!b || b.name || form.closest('.cancel-action')) continue;
-  let start = 0, held = false;
-  const reset = () => { start = 0; held = false; b.classList.remove('holding'); };
-  b.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    reset(); start = performance.now(); b.classList.add('holding');
+// Cancellation is committed once the same pointer or key has held for two seconds.
+for (const button of document.querySelectorAll('.hold-confirm')) {
+  const form = button.form;
+  const percent = button.querySelector('.hold-percent');
+  const duration = 2000;
+  let source = null, start, frame, submitted = false;
+
+  function draw(value) {
+    button.style.setProperty('--held', value / 100);
+    percent.textContent = value + '%';
+  }
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    source = null;
+    submitted = false;
+    button.removeAttribute('aria-busy');
+    draw(0);
+  }
+
+  function abort() {
+    if (source !== null) reset();
+  }
+
+  function tick() {
+    if (source === null) return;
+    const elapsed = performance.now() - start;
+    if (elapsed < duration) {
+      draw(Math.floor(elapsed * 100 / duration));
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    source = null;
+    draw(100);
+    button.setAttribute('aria-busy', 'true');
+    submitted = true;
+    form.requestSubmit();
+  }
+
+  function begin(input) {
+    if (submitted || source !== null || !form.reportValidity()) return;
+    source = input;
+    start = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function release(input) {
+    if (source !== input) return;
+    if (performance.now() - start >= duration) tick();
+    else reset();
+  }
+
+  form.addEventListener('submit', event => {
+    if (!submitted) event.preventDefault();
   });
-  b.addEventListener('pointerup', () => { held = start > 0 && performance.now() - start >= 900; b.classList.remove('holding'); });
-  b.addEventListener('pointerleave', reset);
-  b.addEventListener('pointercancel', reset);
-  b.addEventListener('click', e => {
-    if (e.detail && held) { e.preventDefault(); reset(); HTMLFormElement.prototype.submit.call(form); }
+  form.addEventListener('input', abort);
+  form.addEventListener('invalid', reset, true);
+  button.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    begin(event.pointerId);
   });
+  button.addEventListener('pointermove', event => {
+    if (source !== event.pointerId) return;
+    const rect = button.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) abort();
+  });
+  button.addEventListener('pointerup', event => release(event.pointerId));
+  button.addEventListener('pointercancel', abort);
+  button.addEventListener('lostpointercapture', abort);
+  button.addEventListener('contextmenu', event => event.preventDefault());
+  button.addEventListener('keydown', event => {
+    if (event.key === 'Escape') abort();
+    if (![' ', 'Enter'].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) begin(event.key);
+  });
+  button.addEventListener('keyup', event => release(event.key));
+  button.addEventListener('blur', abort);
+  button.closest('details')?.addEventListener('toggle', event => {
+    if (!event.target.open) abort();
+  });
+  window.addEventListener('blur', abort);
+  document.addEventListener('visibilitychange', abort);
+  window.addEventListener('pageshow', reset);
+  button.disabled = false;
 }
+
 const catalogSwitch = document.querySelector('.catalog-switch');
 if (catalogSwitch && document.querySelector('[data-save]:not([hidden])')) {
   catalogSwitch.hidden = false;

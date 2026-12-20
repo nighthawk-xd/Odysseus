@@ -67,9 +67,9 @@
         </div>
         <% if (trip.refund) { %><%- include('../customer-cancel', {booking:b, refund:trip.refund}) %><% } %>
         <% if (b.status === 'requested') { %>
-          <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
+          <form action="/booking/cancel/<%= b.bookingRef %>" method="post">
             <input hidden name="company_website" autocomplete="off">
-            <button type="submit" class="btn btn-secondary">Withdraw request</button>
+            <%- include('../hold-confirm', {action:'Withdraw request'}) %>
           </form>
         <% } %>
       </div>
