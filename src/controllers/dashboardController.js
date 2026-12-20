@@ -144,7 +144,7 @@ exports.updateUserRole = async (req, res) => {
 exports.deleteBooking = async (req, res, next) => {
   try {
     const { bookingRef } = req.body;
-    const status = await inventory.deleteBooking(bookingRef, req.user._id);
+    const status = await inventory.deleteBooking(bookingRef, req.user._id, req.body.reason);
     if (status === 303) return res.redirect(303, '/dashboard/owner#' + bookingRef);
     if (status !== 409) return res.sendStatus(status);
     return res.status(409).render('error', {

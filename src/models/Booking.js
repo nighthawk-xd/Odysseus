@@ -88,6 +88,11 @@ const BookingSchema = new mongoose.Schema({
   },
   holdUntil: Date,
   ownerCancelledAt: Date,
+  cancellationReason: { type: String, maxlength: 500 },
+  cancellationScope: { type: String, enum: ['booking','sailing'] },
+  cancellationSource: { type: String, enum: ['owner','admin'] },
+  cancellationTitle: String,
+  cancellationUnread: Boolean,
   specialRequests: {
     type: String,
     default: '',
@@ -107,5 +112,6 @@ BookingSchema.index({ cruiseId: 1, 'cabinType.cabinNumber': 1 }, {
 });
 BookingSchema.index({ cruiseId: 1, status: 1 });
 BookingSchema.index({ status: 1, holdUntil: 1 });
+BookingSchema.index({userId:1, cancellationUnread:1});
 
 module.exports = mongoose.model('Booking', BookingSchema);

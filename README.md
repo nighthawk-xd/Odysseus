@@ -8,6 +8,10 @@ Customers can print their ticket at checkout or in My trips. The app does not co
 
 Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
 
+## Cancellations
+
+In My fleet, choose Cancel booking for one party or Cancel sailing for an entire future departure. Enter a reason and confirm. Everyone affected sees the reason on their next signed-in page and can look it up later in My trips or on their ticket. Archiving a listing after departure leaves existing tickets unchanged.
+
 ## Sign-in sessions
 
 The browser receives two HttpOnly cookies. Access lasts 15 minutes. The next request after expiry renews access automatically and replaces the refresh token. Sessions end seven days after sign-in, even after rotation. Production cookies require HTTPS.
@@ -51,6 +55,7 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 | `npm run dev` | Start the server and reload it when files change |
 | `npm start` | Start the server using the current environment |
 | `npm test` | Run the Jest and Supertest suites |
+| `npm run test:cancellations` | Check reasons, notices and sailing cancellations in an isolated local database |
 | `npm run test:account` | Check profiles, sessions and account deletion in an isolated database on local MongoDB |
 | `npm run test:auth` | Check token expiry, rotation, replay and revocation in an isolated database on local MongoDB |
 | `npm run test:inventory` | Race six customer checkouts against two seats in an isolated temporary database on local MongoDB |

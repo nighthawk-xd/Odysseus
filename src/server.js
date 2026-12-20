@@ -89,6 +89,19 @@ app.set('layout', 'layout');
 // Global Auth Context Middleware
 app.use(attachUser);
 
+// Only full, signed-in page views display private cancellation notices.
+app.use(async (req, res, next) => {
+  res.locals.cancellations = [];
+  if (!req.user || req.method !== 'GET' || req.path.startsWith('/api/') || !req.accepts('html')) return next();
+  try {
+    res.locals.cancellations = await require('./models/Booking').find({
+      userId:req.user._id, status:'cancelled', cancellationUnread:true
+    }, 'bookingRef cancellationReason cancellationScope cancellationSource cancellationTitle',
+    { sort:{ownerCancelledAt:-1}, limit:20 }).lean();
+    next();
+  } catch (error) { next(error); }
+});
+
 // Global flash & helper middleware
 app.use((req, res, next) => {
   res.locals.currentUser = req.user || null;
@@ -157,9 +170,13 @@ async function startServer() {
     await connectDB();
     await require('./models/Booking').createIndexes();
     await require('./models/Session').createIndexes();
-    const { expireHolds } = require('./services/inventory');
-    await expireHolds();
-    setInterval(() => expireHolds().catch(err => console.error('Hold cleanup failed', err.name)), 60000).unref();
+    const { expireHolds, retryCancellations } = require('./services/inventory');
+    const cleanup = async () => {
+      await retryCancellations();
+      await expireHolds();
+    };
+    await cleanup();
+    setInterval(() => cleanup().catch(err => console.error('Inventory cleanup failed', err.name)), 60000).unref();
 
     app.listen(PORT, () => console.log('Odysseus listening on port', PORT));
   } catch {

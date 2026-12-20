@@ -1,7 +1,8 @@
 <%
   const confirmed = booking.status === 'confirmed';
   const released = Boolean(booking.ownerCancelledAt);
-  const status = released ? 'Cancelled by operator' : ({
+  const actor = booking.cancellationSource === 'admin' ? 'administrator' : 'operator';
+  const status = released ? 'Cancelled by ' + actor : ({
     expired:'Hold expired', requested:'Previous request', confirmed:'Confirmed', rejected:'Declined',
     completed:'Completed', cancelled:'Withdrawn'
   })[booking.status];
@@ -22,7 +23,8 @@
     </header>
     <div class="ticket-body">
       <% if (released) { %>
-        <p class="ticket-warning">The operator cancelled this booking on <%= formatDate(booking.ownerCancelledAt) %>. The cabin and seats have been released.</p>
+        <p class="ticket-warning">The <%= actor %> cancelled this booking on <%= formatDate(booking.ownerCancelledAt) %>. The cabin and seats have been released.</p>
+        <% if (booking.cancellationReason) { %><div><small>Reason for cancellation</small><p class="reason"><%= booking.cancellationReason %></p></div><% } %>
       <% } else if (booking.status === 'requested') { %>
         <p>This earlier request is unconfirmed. Withdraw it in My trips before booking again.</p>
       <% } else if (booking.status === 'expired') { %>

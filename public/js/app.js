@@ -35,3 +35,21 @@ if (filters) {
   window.addEventListener('pageshow', filterTrips);
   filterTrips();
 }
+
+const notices = document.querySelector('.cancel-flash');
+if (notices) {
+  const references = Array.from(notices.querySelectorAll('[data-cancellation]'), item => item.dataset.cancellation);
+  notices.querySelector('[data-dismiss-notices]').addEventListener('click', () => notices.remove());
+  // Do not consume a flash on a background tab or a prefetched page.
+  function acknowledge() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', acknowledge);
+    fetch('/account/notices/read', {
+      method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
+      body:JSON.stringify({references})
+    }).catch(() => {}); // Leave unread on network failure.
+  }
+  document.addEventListener('visibilitychange', acknowledge);
+  acknowledge();
+  window.addEventListener('pageshow', event => { if (event.persisted) notices.remove(); });
+}

@@ -44,7 +44,7 @@ test('concurrent checkout on a sailing with two places left', async t => {
   const submit = quote => request(app).post('/booking/checkout')
     .set('Authorization',auth(customers.find(u=>u._id.equals(quote.userId)))).type('form').send({quoteId:quote.id});
   const decide = (b,decision) => request(app).post('/dashboard/owner/decision')
-    .set('Authorization',auth(owner)).type('form').send({bookingRef:b.bookingRef,decision});
+    .set('Authorization',auth(owner)).type('form').send({bookingRef:b.bookingRef,decision,reason:'Maintenance'});
   const remaining = async n => {
     const {body} = await request(app).get('/api/cruises/'+sailing.id).expect(200);
     assert.equal(body.data.capacityLeft,n);
@@ -70,7 +70,7 @@ test('concurrent checkout on a sailing with two places left', async t => {
     .expect(200).expect(/Cruise ticket/).expect(/OCEANVIEW-001/).expect(/Seat 2/);
   await request(app).get(ticket).set('Authorization',auth(customers.find(u=>u!==customer))).expect(404);
   await request(app).get('/dashboard/owner').set('Authorization',auth(owner))
-    .expect(200).expect(/2 confirmed/).expect(/Delete booking/).expect(res=>assert.doesNotMatch(res.text,/Approve|Reject/));
+    .expect(200).expect(/2 confirmed/).expect(/Cancel booking/).expect(res=>assert.doesNotMatch(res.text,/Approve|Reject/));
   await request(app).post('/dashboard/owner/capacity').set('Authorization',auth(owner))
     .type('form').send({cruiseId:sailing.id,totalCapacity:1}).expect(409);
   await decide(booking,'approve').expect(400);

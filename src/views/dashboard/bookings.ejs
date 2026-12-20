@@ -9,18 +9,15 @@
         <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus %></p>
       </div>
       <% if (b.paymentStatus === 'pending') { %>
-        <form method="post" action="/dashboard/owner/decision" onsubmit="return confirm('Delete booking <%= b.bookingRef %>? This releases the cabin and all seats. The customer will see a cancelled ticket.')">
-          <input hidden name="company_website" autocomplete="off">
-          <input type="hidden" name="bookingRef" value="<%= b.bookingRef %>">
-          <button class="btn btn-danger" type="submit" name="decision" value="delete">Delete booking</button>
-        </form>
+        <%- include('cancel-form', { booking:b, sailing:b.cruiseId }) %>
       <% } %>
     </article>
   <% } %>
   <h2>Reservation history</h2>
   <% for (const b of bookings.filter(b => !['requested','confirmed'].includes(b.status))) { %>
     <article id="<%= b.bookingRef %>">
-      <div><strong><%= b.bookingRef %></strong> &middot; <%= b.ownerCancelledAt ? 'Cancelled by operator' : b.status %>
+      <div><strong><%= b.bookingRef %></strong> &middot; <%= b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') : b.status %>
+        <% if (b.cancellationReason) { %><p class="reason"><%= b.cancellationReason %></p><% } %>
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %> &middot; <%= b.customerDetails.email %></p>
       </div>
       <div><strong><%= b.ownerCancelledAt && b.cabinType.cabinNumber ? 'Released cabin ' + b.cabinType.cabinNumber : b.cabinType.name %></strong>

@@ -69,7 +69,7 @@ exports.remove = async (req, res, next) => {
       Session.deleteMany({ userId }), Quote.deleteMany({ userId }), Review.deleteMany({ userId }),
       Cruise.updateMany({ ownerId: userId, status: 'archived' }, { $unset: { ownerId: 1 } }),
       Booking.updateMany({ userId }, {
-        $unset: { userId: 1, specialRequests: 1, paymentDetails: 1 },
+        $unset: { userId: 1, specialRequests: 1, paymentDetails: 1, cancellationUnread: 1, cancellationReason: 1 },
         $set: {
           customerDetails: {firstName:'Deleted account',email:'Removed'},
           'passengers.$[].name': 'Guest', 'passengers.$[].passportNumber': '',
@@ -81,5 +81,15 @@ exports.remove = async (req, res, next) => {
     if (!deleted.deletedCount) return res.sendStatus(409);
     sessions.clear(res);
     return res.redirect(303, '/login?success=Account+deleted.');
+  } catch (error) { next(error); }
+};
+
+exports.readNotices = async (req, res, next) => {
+  try {
+    const references = [req.body.references].flat();
+    await Booking.updateMany({
+      userId:req.user._id, bookingRef:{ $in:references }, cancellationUnread:true
+    }, { $unset:{cancellationUnread:1} });
+    res.sendStatus(204);
   } catch (error) { next(error); }
 };

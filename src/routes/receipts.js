@@ -4,7 +4,7 @@ const messages = {
   checkout: ['Booking confirmed', 'Your ticket is available in My trips.'],
   cancel: ['Your request was withdrawn.', 'You can check the status in My trips.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
-  remove: ['Sailing archived', 'Travelers can no longer book cabins on this sailing.'],
+  remove: ['Sailing archived', 'The listing is closed. For future departures, affected travelers will see the cancellation reason when they visit.'],
   promo: ['Your promotion was saved.', 'Return to the dashboard to review your promotions.', '/dashboard/admin','Manage accounts and promotions'],
   role: ['Account access was updated.', 'Return to the dashboard to manage accounts.', '/dashboard/admin','Manage accounts and promotions']
 };

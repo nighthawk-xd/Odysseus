@@ -5,6 +5,7 @@ const authController = require('../controllers/authController');
 
 const account = require('../controllers/accountController');
 
+router.post('/account/notices/read', requireAuth, account.readNotices);
 router.get('/account', requireAuth, account.show('profile'));
 router.post('/account', requireAuth, account.profile);
 router.get('/account/password', requireAuth, account.show('password'));

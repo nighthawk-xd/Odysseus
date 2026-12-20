@@ -45,11 +45,11 @@ test('deleting a booking requires a confirmed unpaid reservation on the owner sa
     jest.spyOn(Booking,'find').mockReturnValue({lean:async()=>[]});
     const update = jest.spyOn(Booking,'updateOne').mockResolvedValue({modifiedCount:0});
     const unlock = jest.spyOn(Cruise,'updateOne').mockResolvedValue({});
-    expect(await deleteBooking('ODY-TEST01',ownerId)).toBe(409);
+    expect(await deleteBooking('ODY-TEST01',ownerId,'Maintenance')).toBe(409);
     expect(scope.mock.calls[0][0]).toMatchObject({_id:sailingId,ownerId});
     expect(update).toHaveBeenCalledWith({
       _id:'booking', cruiseId:sailingId, status:'confirmed', paymentStatus:'pending'
-    }, { $set:{status:'cancelled',ownerCancelledAt:expect.any(Date)} });
+    }, { $set:expect.objectContaining({status:'cancelled',ownerCancelledAt:expect.any(Date),cancellationReason:'Maintenance',cancellationUnread:true}) });
     expect(unlock).toHaveBeenCalledTimes(1);
     expect(unlock.mock.calls[0][1]).toEqual({$unset:{busyUntil:1}});
   } finally { jest.restoreAllMocks(); }

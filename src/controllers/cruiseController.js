@@ -215,25 +215,10 @@ exports.createCruise = async (req, res) => {
 /**
  * Delete / Archive Cruise
  */
-exports.deleteCruise = async (req, res) => {
+exports.deleteCruise = async (req, res, next) => {
   try {
-    const cruise = await Cruise.findById(req.params.id);
-    if (!cruise) {
-      return res.redirect('/dashboard/owner?error=Cruise+not+found');
-    }
-
-    if (req.user.role !== 'admin' && String(cruise.ownerId) !== String(req.user._id)) {
-      return res.redirect('/dashboard/owner?error=Unauthorized');
-    }
-
-    // Keep the sailing and cabin details for customers with existing bookings.
-    const result = await Cruise.updateOne({
-      _id: cruise._id, $or: [{ busyUntil: null }, { busyUntil: { $lte: new Date() } }]
-    }, { $set: { status: 'archived' } });
-    if (!result.matchedCount) return res.sendStatus(409);
-    submitted(res,'remove');
-  } catch (error) {
-    console.error('Delete cruise error:', error);
-    res.redirect(`/dashboard/owner?error=${encodeURIComponent(error.message)}`);
-  }
+    const status = await inventory.archiveSailing(req.params.id, req.user, req.body.reason);
+    if (status !== 303) return res.sendStatus(status);
+    submitted(res, 'remove');
+  } catch (error) { next(error); }
 };

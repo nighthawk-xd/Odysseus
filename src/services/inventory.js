@@ -128,13 +128,21 @@ async function reserve(data) {
   });
 }
 
-async function release(booking, cruise, prior, lock) {
+function cancellation(cruise, reason, scope, source = 'owner', date = new Date()) {
+  return {
+    status:'cancelled', ownerCancelledAt:date, cancellationReason:reason.trim(),
+    cancellationScope:scope, cancellationSource:source, cancellationTitle:cruise.title,
+    cancellationUnread:true
+  };
+}
+
+async function release(booking, cruise, prior, lock, reason) {
   const filter = { _id:booking._id, cruiseId:cruise._id, status:'requested' };
   const changes = { status:'cancelled' };
   if (booking.status === 'confirmed') {
     filter.status = 'confirmed';
     filter.paymentStatus = 'pending';
-    changes.ownerCancelledAt = new Date();
+    Object.assign(changes, cancellation(cruise, reason, 'booking'));
   }
   const result = await Booking.updateOne(filter, {$set:changes});
   if (!result.modifiedCount) return 409;
@@ -161,13 +169,44 @@ async function setCapacity(cruiseId, ownerId, total) {
   });
 }
 
-async function deleteBooking(bookingRef, ownerId) {
+async function deleteBooking(bookingRef, ownerId, reason) {
   const booking = await Booking.findOne({ bookingRef });
   if (!booking) return 404;
   return withInventory(booking.cruiseId, ownerId, async (cruise, prior, lock) => {
     if (booking.status !== 'confirmed') return 409;
-    return release(booking, cruise, prior, lock);
+    return release(booking, cruise, prior, lock, reason);
   });
 }
 
-module.exports = { loadAvailability, fits, allocate, deleteBooking, setCapacity, reserve, withdraw, expireHolds };
+// Archive first to stop sales. Retry unfinished cancellations after a restart.
+// The status filter preserves previous cancellations and acknowledged notices.
+async function finishCancellation(cruise) {
+  await Booking.updateMany({
+    cruiseId: cruise._id, status: { $in:['requested','confirmed'] }
+  }, { $set: cancellation(cruise, cruise.archiveReason, 'sailing', cruise.archivedByRole, cruise.archivedAt) });
+  await Cruise.updateOne({ _id:cruise._id, cancellationPending:true },
+    { $set:{capacityLeft:cruise.totalCapacity}, $unset:{cancellationPending:1} });
+}
+
+async function retryCancellations() {
+  const pending = await Cruise.find({status:'archived', cancellationPending:true}).select('+archiveReason');
+  for (const cruise of pending) await finishCancellation(cruise);
+}
+
+async function archiveSailing(id, actor, reason) {
+  const ownerId = actor.role === 'admin' ? null : actor._id;
+  return withInventory(id, ownerId, async (cruise, prior, lock) => {
+    if (cruise.status !== 'active') return 409;
+    const now = new Date();
+    const upcoming = cruise.departureDate > now;
+    const archived = await Cruise.findOneAndUpdate({ ...lock, status:'active' }, { $set:{
+      status:'archived', archivedAt:now, archiveReason:reason.trim(),
+      archivedByRole:actor.role, cancellationPending:upcoming
+    } }, { returnDocument:'after', runValidators:true }).select('+archiveReason');
+    if (!archived) return 409;
+    if (upcoming) await finishCancellation(archived);
+    return 303;
+  });
+}
+
+module.exports = { archiveSailing, retryCancellations, loadAvailability, fits, allocate, deleteBooking, setCapacity, reserve, withdraw, expireHolds };

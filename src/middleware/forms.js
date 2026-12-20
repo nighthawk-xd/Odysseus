@@ -21,7 +21,7 @@ function validPassenger(value) {
 const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises|account)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
 const schemas = {
   capacity: { cruiseId: id, totalCapacity: number(0,100000,true) },
-  decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('delete') },
+  decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('delete'), reason: text(500) },
   apiCatalog: {},
   apiQuote: { cruiseId:id, cabinTypeId:optional(code), passengers:v => Array.isArray(v) && many(validPassenger,6)(v),
     services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },
@@ -43,9 +43,11 @@ const schemas = {
   checkout: { quoteId: id, specialRequests: optional(text(1500)) },
   create: { title:text(180), cruiseLine:text(), ship:text(), destination:one('Caribbean','Mediterranean','Alaska','Northern Europe','Bahamas','Greek Isles'), departurePort:text(), arrivalPort:optional(text()), departureDate:day, nights:number(1,365,true), basePrice:number(100,1e7), totalCapacity:number(10,100000,true), overview:optional(text(6000)), imageUrl:optional(uri), imageDescription:optional(text(200)) },
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
-  role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{}
+  role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{ reason: text(500) },
+  readNotices: { references: many(matches(/^ODY-[A-Z0-9]{6}$/), 20) }
 };
 const post = {
+  '/account/notices/read':'readNotices',
   '/account':'profile', '/account/sessions':'sessionCleanup', '/account/delete':'accountDelete',
   '/account/password':'passwordChange','/auth/refresh':'refresh', '/dashboard/owner/capacity':'capacity', '/dashboard/owner/decision':'decision', '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
 const counts = new Map();

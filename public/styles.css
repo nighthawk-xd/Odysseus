@@ -797,3 +797,23 @@ summary { cursor:pointer; font-weight:600 }
 }
 .catalog-switch { scroll-margin-top:130px }
 @media(min-width:401px) { .account-popover .mobile-portal { display:none } }
+.cancel-action { max-width:100%; white-space:normal }
+.cancel-action summary { color:#ffb9b2; cursor:pointer; padding:8px 0; font-weight:600 }
+.cancel-action form { display:grid; gap:14px; width:min(340px,100%); padding:16px; border-radius:12px; background:#08192a; font-size:.925rem; color:#e6eef8 }
+.cancel-action textarea { display:block; min-width:0; width:100%; resize:vertical; margin-top:6px; font:inherit; background:#fff; color:#142c3f }
+.cancel-action .btn { white-space:normal }
+.data-table .cancel-action[open] { min-width:260px }
+.reason { white-space:pre-wrap; overflow-wrap:anywhere }
+.cancel-flash { position:fixed; top:94px; right:max(14px,3vw); width:min(410px,calc(100vw - 28px)); max-height:calc(100dvh - 125px); overflow:auto; z-index:1100; background:#fff6ed; color:#392623; border:1px solid #f3c2a8; border-left:5px solid #b54528; border-radius:14px; box-shadow:0 14px 40px #0005; padding:0 20px; overflow-wrap:anywhere }
+.cancel-flash article { padding:20px 0 }
+.cancel-flash article + article { border-top:1px solid #edc9b8 }
+.cancel-flash strong { display:block; padding-right:28px; font-size:1.05rem; line-height:1.35; color:#822e20 }
+.cancel-flash p { margin-top:6px; font-size:.93rem }
+.cancel-flash .reason { padding:8px 0; border-top:1px solid #edc9b8 }
+.cancel-flash a { color:#075d61; font-weight:700 }
+.cancel-flash button { position:absolute; right:8px; top:8px; width:38px; height:38px; font-size:1.5rem; color:#752d25; background:transparent; border:0; cursor:pointer }
+@media(prefers-reduced-motion:no-preference) {
+  .cancel-flash { animation:notice-in .2s ease-out }
+  @keyframes notice-in { from { transform:translateY(-10px) } }
+}
+.cancel-flash .reason span { display:block; font-weight:700; color:#6e433c }

@@ -23,10 +23,7 @@
           </form>
           <div class="fare">
             <a href="/cruises/<%= c.id %>">View sailing &rarr;</a>
-            <form action="/cruises/delete/<%= c.id %>" method="post" onsubmit="return confirm('Archive this listing?')">
-              <input hidden name="company_website" autocomplete="off">
-              <button type="submit" class="btn btn-secondary">Archive</button>
-            </form>
+            <%- include('cancel-form', { booking:null, sailing:c }) %>
           </div>
         </article>
       <% } %>

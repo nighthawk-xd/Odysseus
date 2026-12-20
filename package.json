@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seed/seed.js",
+    "test:cancellations": "node --test tests/cancellations.mongo.js",
     "test:account": "node --test tests/account.mongo.js",
     "test:auth": "node --test tests/sessions.mongo.js",
     "test:inventory": "node --test tests/booking-race.mongo.js",

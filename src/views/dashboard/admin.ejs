@@ -111,10 +111,7 @@
                 <div style="display: flex; gap: 8px;">
                   <% if (c.status === 'active') { %>
                   <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
-                  <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Archive cruise listing?');">
-        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
-                    <button type="submit" class="btn btn-sm btn-danger">Archive</button>
-                  </form>
+                  <%- include('cancel-form', { booking:null, sailing:c }) %>
                   <% } else { %><%= c.status %><% } %>
                 </div>
               </td>

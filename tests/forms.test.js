@@ -54,7 +54,7 @@ test('guests must sign in to open a sailing or submit a reservation', async () =
 
 test('only owners can submit valid capacity changes and reservation decisions', async () => {
   const owner = '/dashboard/owner/';
-  const decision = {bookingRef:'ODY-ABC123',decision:'delete'};
+  const decision = {bookingRef:'ODY-ABC123',decision:'delete',reason:'Maintenance'};
   await request(app).post(owner+'decision').send(decision).expect(401);
   await request(app).post(owner+'decision').send({...decision,decision:'paid'}).expect(400);
   await request(app).post(owner+'capacity').send({cruiseId:id,totalCapacity:-2}).expect(400);

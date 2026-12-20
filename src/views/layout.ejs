@@ -74,6 +74,19 @@
     </div>
   </header>
 
+  <% if (cancellations.length) { %>
+    <aside class="cancel-flash no-print" aria-label="Booking cancellations" role="alert">
+      <button type="button" aria-label="Dismiss cancellation notices" data-dismiss-notices>&times;</button>
+      <% for (const notice of cancellations) { %>
+        <article data-cancellation="<%= notice.bookingRef %>">
+          <strong>The <%= notice.cancellationSource === 'admin' ? 'administrator' : 'cruise operator' %> cancelled your <%= notice.cancellationScope === 'sailing' ? 'sailing' : 'booking' %></strong>
+          <p><%= notice.cancellationTitle %> &middot; <%= notice.bookingRef %></p>
+          <p class="reason"><span>Reason</span><%= notice.cancellationReason %></p>
+          <a href="/booking/confirmation/<%= notice.bookingRef %>">View cancelled ticket &rarr;</a>
+        </article>
+      <% } %>
+    </aside>
+  <% } %>
   <!-- Flash Alerts -->
   <% if (typeof success !== 'undefined' && success) { %>
     <div class="container" style="margin-top: 20px;">

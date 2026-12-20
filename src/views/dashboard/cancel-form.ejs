@@ -1,0 +1,24 @@
+<%
+  const upcoming = sailing.departureDate > new Date();
+  const label = booking ? 'Cancel booking' : upcoming ? 'Cancel sailing' : 'Archive listing';
+%>
+<details class="cancel-action">
+  <summary><%= label %></summary>
+  <form method="post" action="<%= booking ? '/dashboard/owner/decision' : '/cruises/delete/' + sailing.id %>"
+        onsubmit="return confirm('<%= label %>? This cannot be undone.')">
+    <input hidden name="company_website" autocomplete="off">
+    <% if (booking) { %>
+      <input type="hidden" name="bookingRef" value="<%= booking.bookingRef %>">
+      <input type="hidden" name="decision" value="delete">
+      <p>This releases the cabin and seats for <%= booking.bookingRef %>. The customer will see your reason.</p>
+    <% } else if (upcoming) { %>
+      <p>This removes the listing and cancels every active booking on this sailing. All affected customers will see your reason.</p>
+    <% } else { %>
+      <p>This removes the listing. Existing tickets stay unchanged.</p>
+    <% } %>
+    <label><%= !booking && !upcoming ? 'Reason for archiving' : 'Reason for cancellation' %>
+      <textarea placeholder="Give a brief reason without private details" class="form-control" name="reason" required maxlength="500" rows="3"></textarea>
+    </label>
+    <button type="submit" class="btn btn-danger"><%= label %></button>
+  </form>
+</details>

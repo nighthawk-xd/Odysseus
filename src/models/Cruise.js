@@ -69,6 +69,10 @@ const CruiseSchema = new mongoose.Schema({
     required: true,
     min: 0,
   },
+  archiveReason: { type: String, maxlength: 500, select: false },
+  archivedAt: Date,
+  archivedByRole: { type: String, enum:['owner','admin'] },
+  cancellationPending: Boolean,
   busyUntil: { type: Date, select: false },
   capacityLeft: {
     type: Number,
