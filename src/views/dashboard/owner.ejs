@@ -1,13 +1,13 @@
 <div class="container fleet">
   <header class="fare">
-    <div><p>Fleet portal</p><h1><%= user.companyName || user.name %></h1></div>
+    <div><p>My fleet</p><h1><%= user.companyName || user.name %></h1></div>
     <button onclick="document.getElementById('addCruiseModal').style.display='block'" class="btn btn-primary">Add sailing</button>
   </header>
   <nav class="decision"><a href="#requests">Booking requests</a><a href="#capacity">Manage capacity</a></nav>
   <%- include('requests') %>
   <section id="capacity">
     <h2>Manage capacity</h2>
-    <p>Set the passenger limit for each sailing. Only confirmed travelers count. Set the limit to zero to pause an empty sailing.</p>
+    <p>Only confirmed travelers count toward the limit. If no one has booked, set the limit to zero to pause requests.</p>
     <div class="request-list">
       <% for (const c of cruises) { %>
         <article class="trip-panel" id="capacity-<%= c.id %>">
@@ -38,27 +38,27 @@
   <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 700px; margin: 0 auto; padding: 36px; position: relative;">
     <button onclick="document.getElementById('addCruiseModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
 
-    <h2 style="font-size: 1.8rem; margin-bottom: 20px;">🚢 Add New Cruise Voyage Listing</h2>
+    <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Add sailing</h2>
 
     <form action="/cruises/create" method="POST">
         <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
       <div class="form-group">
-        <label class="form-label">Voyage Title *</label>
-        <input type="text" name="title" class="form-control" placeholder="e.g. 7-Night Southern Caribbean & Aruba Escape" required />
+        <label class="form-label">Cruise name *</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Southern Caribbean and Aruba" required />
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="field-pair">
         <div class="form-group">
-          <label class="form-label">Cruise Line *</label>
+          <label class="form-label">Cruise line *</label>
           <input type="text" name="cruiseLine" class="form-control" value="<%= user.companyName || 'Royal Caribbean' %>" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Vessel / Ship Name *</label>
+          <label class="form-label">Ship name *</label>
           <input type="text" name="ship" class="form-control" placeholder="e.g. Icon of the Seas" required />
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="field-pair">
         <div class="form-group">
           <label class="form-label">Destination *</label>
           <select name="destination" class="form-control" required>
@@ -71,14 +71,14 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Departure Port *</label>
+          <label class="form-label">Departure port *</label>
           <input type="text" name="departurePort" class="form-control" placeholder="e.g. Miami, Florida" required />
         </div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
         <div class="form-group">
-          <label class="form-label">Departure Date *</label>
+          <label class="form-label">Departure date *</label>
           <input type="date" name="departureDate" class="form-control" required />
         </div>
         <div class="form-group">
@@ -86,7 +86,7 @@
           <input type="number" name="nights" class="form-control" value="7" min="1" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Base Fare ($) *</label>
+          <label class="form-label">Base fare ($) *</label>
           <input type="number" name="basePrice" class="form-control" value="1200" min="100" step="10" required />
         </div>
       </div>
@@ -97,8 +97,8 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Overview & Description</label>
-        <textarea name="overview" class="form-control" rows="3" placeholder="Describe the onboard luxury highlights, dining, and route..."></textarea>
+        <label class="form-label">Description</label>
+        <textarea name="overview" class="form-control" rows="3" placeholder="Which ports does the ship visit? What’s included in the fare?"></textarea>
       </div>
 
       <div class="form-group">
@@ -110,7 +110,7 @@
 
       <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
         <button type="button" onclick="document.getElementById('addCruiseModal').style.display='none'" class="btn btn-secondary">Cancel</button>
-        <button type="submit" class="btn btn-primary">Publish Voyage Listing &rarr;</button>
+        <button type="submit" class="btn btn-primary">Publish sailing &rarr;</button>
       </div>
     </form>
   </div>

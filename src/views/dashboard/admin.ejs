@@ -1,54 +1,37 @@
 <div class="container" style="padding: 40px 24px 80px;">
-  <!-- Admin Header -->
-  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 20px;">
-    <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= imageSource(user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--coral-accent);" />
-      <div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <h1 style="font-size: 1.8rem;"><%= user.name %></h1>
-          <span class="role-badge admin">Super Administrator</span>
-        </div>
-        <div style="font-size: 0.88rem; color: var(--text-muted);">Global Platform Command &bull; <%= user.email %></div>
-      </div>
+  <header class="fare admin-heading">
+    <div>
+      <h1>Administration</h1>
+      <p><%= user.name %> &middot; <%= user.email %></p>
     </div>
+    <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-primary">Create promo code</button>
+  </header>
 
-    <div style="display: flex; gap: 12px;">
-      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-primary">
-        <span>🎟️ Create Promo Code</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Executive Platform KPIs -->
   <div class="stats-grid">
     <div class="stat-card">
-      <div class="stat-icon" style="color: var(--emerald-accent); background: rgba(16, 185, 129, 0.15);">💎</div>
       <div class="stat-info">
-        <div class="stat-label">Platform Gross GMV</div>
+        <div class="stat-label">Value of confirmed bookings</div>
         <div class="stat-value"><%= formatCurrency(stats.totalGMV) %></div>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon" style="color: var(--cyan-accent); background: rgba(56, 189, 248, 0.15);">🎫</div>
       <div class="stat-info">
-        <div class="stat-label">Confirmed Bookings</div>
+        <div class="stat-label">Confirmed bookings</div>
         <div class="stat-value"><%= stats.confirmedBookings %></div>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon" style="color: var(--gold-light); background: rgba(229, 184, 105, 0.15);">🚢</div>
       <div class="stat-info">
-        <div class="stat-label">Active Ships</div>
+        <div class="stat-label">Active sailings</div>
         <div class="stat-value"><%= stats.activeCruises %></div>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon" style="color: var(--coral-accent); background: rgba(244, 63, 94, 0.15);">👥</div>
       <div class="stat-info">
-        <div class="stat-label">Total Users</div>
+        <div class="stat-label">Users</div>
         <div class="stat-value"><%= stats.totalUsers %></div>
       </div>
     </div>
@@ -56,9 +39,9 @@
 
   <!-- Promo Codes Engine -->
   <div style="margin-bottom: 48px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-      <h2 style="font-size: 1.5rem;">🎟️ Dynamic Promo Codes & Discount Rules (<%= promos.length %>)</h2>
-      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-sm btn-outline-gold">+ New Promo</button>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="font-size: 1.5rem;">Promo codes (<%= promos.length %>)</h2>
+      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-sm btn-outline-gold">New code</button>
     </div>
 
     <div class="data-table-container">
@@ -66,7 +49,7 @@
         <thead>
           <tr>
             <th>Code</th>
-            <th>Discount Value</th>
+            <th>Discount amount</th>
             <th>Type</th>
             <th>Min Spend</th>
             <th>Redemptions</th>
@@ -97,7 +80,7 @@
 
   <!-- Global Cruises Registry -->
   <div style="margin-bottom: 48px;">
-    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">🚢 Global Fleet Vessels Across All Partners (<%= cruises.length %>)</h2>
+    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">Cruises (<%= cruises.length %>)</h2>
 
     <div class="data-table-container">
       <table class="data-table">
@@ -105,9 +88,9 @@
           <tr>
             <th>Ship & Cruise Line</th>
             <th>Destination</th>
-            <th>Owner / Partner</th>
+            <th>Owner</th>
             <th>Base Price</th>
-            <th>Capacity Left</th>
+            <th>Seats available</th>
             <th>Departure</th>
             <th>Actions</th>
           </tr>
@@ -144,7 +127,7 @@
 
   <!-- Users & Roles Management -->
   <div>
-    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">👥 User Registry & Access Permissions (<%= users.length %>)</h2>
+    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">Users and roles (<%= users.length %>)</h2>
 
     <div class="data-table-container">
       <table class="data-table">
@@ -153,9 +136,9 @@
             <th>User</th>
             <th>Email</th>
             <th>Role</th>
-            <th>Company / Fleet</th>
+            <th>Company</th>
             <th>Joined</th>
-            <th>Role Assignment</th>
+            <th>Change role</th>
           </tr>
         </thead>
         <tbody>
@@ -163,7 +146,6 @@
             <tr>
               <td>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <img src="<%= imageSource(u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;" />
                   <strong><%= u.name %></strong>
                 </div>
               </td>
@@ -196,44 +178,44 @@
   <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 550px; margin: 0 auto; padding: 36px; position: relative;">
     <button onclick="document.getElementById('addPromoModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
 
-    <h2 style="font-size: 1.8rem; margin-bottom: 20px;">🎟️ Issue New Promo Code</h2>
+    <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Create promo code</h2>
 
     <form action="/dashboard/admin/promo" method="POST">
         <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
       <div class="form-group">
-        <label class="form-label">Promotional Code *</label>
+        <label class="form-label">Promo code *</label>
         <input type="text" name="code" class="form-control" placeholder="e.g. AUTUMN20" required style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" />
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="field-pair">
         <div class="form-group">
-          <label class="form-label">Discount Type *</label>
+          <label class="form-label">Discount type *</label>
           <select name="discountType" class="form-control" required>
             <option value="percentage">Percentage (%)</option>
-            <option value="flat">Flat Dollar Amount ($)</option>
+            <option value="flat">Fixed amount ($)</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Discount Value *</label>
+          <label class="form-label">Discount amount *</label>
           <input type="number" name="discountValue" class="form-control" placeholder="e.g. 15 or 200" required min="1" step="1" />
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="field-pair">
         <div class="form-group">
-          <label class="form-label">Minimum Spend ($)</label>
+          <label class="form-label">Minimum spend ($)</label>
           <input type="number" name="minSpend" class="form-control" value="1000" min="0" step="50" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Max Uses Cap</label>
+          <label class="form-label">Maximum uses</label>
           <input type="number" name="maxUses" class="form-control" value="100" min="1" />
         </div>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Expiration Date *</label>
+        <label class="form-label">Expiration date *</label>
         <input type="date" name="expirationDate" class="form-control" required />
       </div>
 
@@ -244,7 +226,7 @@
 
       <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
         <button type="button" onclick="document.getElementById('addPromoModal').style.display='none'" class="btn btn-secondary">Cancel</button>
-        <button type="submit" class="btn btn-primary">Activate Promo Code &rarr;</button>
+        <button type="submit" class="btn btn-primary">Activate code &rarr;</button>
       </div>
     </form>
   </div>

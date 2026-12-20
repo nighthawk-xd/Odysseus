@@ -4,26 +4,26 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 
 | Page | Title | Description | Indexable |
 |---|---|---|---|
-| / | Cruise holidays \| Odysseus | Explore ocean voyages, compare cabin styles and find a cruise that suits your plans. | Yes |
-| /cruises | Cruise finder \| Odysseus | Filter voyages by destination, cruise line and duration to find your next sailing. | Yes |
-| /cruises/6a870008c803697a21b542bf | 10-Night Mediterranean Grandeur & Greek Isles Odyssey \| Odysseus | Explore the 10-night voyage to Mediterranean aboard Celebrity Beyond. See the itinerary, cabins and fares. | Yes |
-| /booking/quote/6a870008c803697a21b542bf | Quote for 10-Night Mediterranean Grandeur & Greek Isles Odyssey \| Odysseus | Choose a cabin and calculate passenger fares for 10-Night Mediterranean Grandeur & Greek Isles Odyssey. | No |
-| /cruises/6a870008c803697a21b542da | 12-Night Northern Europe & Norwegian Fjords Majestic Voyage \| Odysseus | Explore the 12-night voyage to Northern Europe aboard Sky Princess. See the itinerary, cabins and fares. | Yes |
-| /booking/quote/6a870008c803697a21b542da | Quote for 12-Night Northern Europe & Norwegian Fjords Majestic Voyage \| Odysseus | Choose a cabin and calculate passenger fares for 12-Night Northern Europe & Norwegian Fjords Majestic Voyage. | No |
-| /cruises/6a870008c803697a21b542e5 | 4-Night Bahamas Weekend Getaway & Ocean Cay Reserve \| Odysseus | Explore the 4-night voyage to Bahamas aboard MSC Seascape. See the itinerary, cabins and fares. | Yes |
-| /booking/quote/6a870008c803697a21b542e5 | Quote for 4-Night Bahamas Weekend Getaway & Ocean Cay Reserve \| Odysseus | Choose a cabin and calculate passenger fares for 4-Night Bahamas Weekend Getaway & Ocean Cay Reserve. | No |
-| /cruises/6a870008c803697a21b542ce | 7-Night Alaskan Glaciers & Inside Passage Expedition \| Odysseus | Explore the 7-night voyage to Alaska aboard Norwegian Prima. See the itinerary, cabins and fares. | Yes |
-| /booking/quote/6a870008c803697a21b542ce | Quote for 7-Night Alaskan Glaciers & Inside Passage Expedition \| Odysseus | Choose a cabin and calculate passenger fares for 7-Night Alaskan Glaciers & Inside Passage Expedition. | No |
-| /cruises/6a870008c803697a21b542b3 | 7-Night Western Caribbean & Perfect Day Odyssey \| Odysseus | Explore the 7-night voyage to Caribbean aboard Wonder of the Seas. See the itinerary, cabins and fares. | Yes |
-| /booking/quote/6a870008c803697a21b542b3 | Quote for 7-Night Western Caribbean & Perfect Day Odyssey \| Odysseus | Choose a cabin and calculate passenger fares for 7-Night Western Caribbean & Perfect Day Odyssey. | No |
+| / | Cruise holidays \| Odysseus | Search cruises by destination, port or ship. Compare cabin prices and check how many seats are left. | Yes |
+| /cruises | Cruise finder \| Odysseus | Filter cruises by destination, length and budget, then compare departure dates and fares. | Yes |
+| /cruises/6b27df0288efe87c34e2e6c5 | Italy, Greece and Malta \| Odysseus | See the itinerary, cabins and fares for 10 nights on Celebrity Beyond, departing from Civitavecchia (Rome), Italy. | Yes |
+| /booking/quote/6b27df0288efe87c34e2e6c5 | Quote for Italy, Greece and Malta \| Odysseus | Choose a cabin and calculate passenger fares for Italy, Greece and Malta. | No |
+| /cruises/6b27df0288efe87c34e2e6e0 | Norwegian fjords from Southampton \| Odysseus | See the itinerary, cabins and fares for 12 nights on Sky Princess, departing from Southampton (London), UK. | Yes |
+| /booking/quote/6b27df0288efe87c34e2e6e0 | Quote for Norwegian fjords from Southampton \| Odysseus | Choose a cabin and calculate passenger fares for Norwegian fjords from Southampton. | No |
+| /cruises/6b27df0288efe87c34e2e6eb | Nassau and Ocean Cay \| Odysseus | See the itinerary, cabins and fares for 4 nights on MSC Seascape, departing from Port Canaveral (Orlando), Florida. | Yes |
+| /booking/quote/6b27df0288efe87c34e2e6eb | Quote for Nassau and Ocean Cay \| Odysseus | Choose a cabin and calculate passenger fares for Nassau and Ocean Cay. | No |
+| /cruises/6b27df0288efe87c34e2e6d4 | Alaska’s glaciers and the Inside Passage \| Odysseus | See the itinerary, cabins and fares for 7 nights on Norwegian Prima, departing from Seattle, Washington. | Yes |
+| /booking/quote/6b27df0288efe87c34e2e6d4 | Quote for Alaska’s glaciers and the Inside Passage \| Odysseus | Choose a cabin and calculate passenger fares for Alaska’s glaciers and the Inside Passage. | No |
+| /cruises/6b27df0288efe87c34e2e6b9 | Western Caribbean and CocoCay \| Odysseus | See the itinerary, cabins and fares for 7 nights on Wonder of the Seas, departing from Miami, Florida. | Yes |
+| /booking/quote/6b27df0288efe87c34e2e6b9 | Quote for Western Caribbean and CocoCay \| Odysseus | Choose a cabin and calculate passenger fares for Western Caribbean and CocoCay. | No |
 | /login | Sign in \| Odysseus | Sign in to manage your trips and account. | No |
 | /register | Create an account \| Odysseus | Create an Odysseus account to organise your cruise bookings. | No |
 | /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |
 | /privacy | Privacy policy \| Odysseus | Learn how Odysseus handles account, quote and booking information and your analytics choice. | Yes |
 | /booking/checkout/:quoteId | Your cruise quote \| Odysseus | Review passenger fares, optional services and the estimated total. | No |
 | /booking/confirmation/:bookingRef | Reservation details \| Odysseus | Review the details of your reservation request. | No |
-| /dashboard/customer | My trips \| Odysseus | View your reservations and manage upcoming voyages. | No |
-| /dashboard/owner | Fleet dashboard \| Odysseus | Manage your cruise listings and review fleet reservations. | No |
+| /dashboard/customer | My trips \| Odysseus | Check your request status, find your cabin number or withdraw a pending request. | No |
+| /dashboard/owner | Fleet dashboard \| Odysseus | Review booking requests, assign cabins and set passenger limits for each sailing. | No |
 | /dashboard/admin | Administration \| Odysseus | Manage platform accounts, cruise listings and promotional offers. | No |
 | Missing page | Page not found \| Odysseus | Find your way back to the cruise catalog or the Odysseus homepage. | No |
-| Other request error | Request unavailable \| Odysseus | Return to Odysseus to browse voyages or try your request again. | No |
+| Other request error | Request unavailable \| Odysseus | Browse cruises or try your request again. | No |

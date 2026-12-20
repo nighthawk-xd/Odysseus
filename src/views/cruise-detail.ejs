@@ -2,7 +2,7 @@
   <div class="container collection">
     <a href="/cruises">&larr; All cruises</a>
     <h1><%= cruise.title %></h1>
-    <p><%= cruise.ship %> &middot; <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
+    <p><%= cruise.ship %> &middot; <%= cruise.nights %> nights &middot; <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
     <a class="btn btn-primary jump-cabins" href="#cabins">See cabins and prices &darr;</a>
     <img class="detail-photo" src="<%= voyagePhoto(cruise) %>" alt="<%= cruise.imageDescriptions?.[0] || '' %>">
     <div class="itinerary">

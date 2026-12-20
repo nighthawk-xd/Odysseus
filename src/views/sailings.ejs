@@ -1,11 +1,11 @@
 ﻿<% if (!cruises.length) { %>
-  <p>No departures found. <a href="/cruises">Clear your filters</a></p>
+  <p>No cruises match your filters. <a href="/cruises">Clear your filters</a></p>
 <% } else { %>
-  <div class="catalog-switch" hidden role="group" aria-label="Show voyages">
+  <div class="catalog-switch" hidden role="group" aria-label="Show cruises">
     <button type="button" aria-pressed="true">All cruises</button>
-    <button type="button" aria-pressed="false">Saved here</button>
+    <button type="button" aria-pressed="false">Saved cruises</button>
   </div>
-  <p id="saved-empty" hidden>Save a cruise with the heart to find it here.</p>
+  <p id="saved-empty" hidden>Select the heart on a cruise to save it on this device.</p>
   <div class="cruise-grid sailings">
     <% for (const cruise of cruises) { %>
       <article class="cruise-card sailing">
@@ -23,7 +23,7 @@
             <a href="/cruises/<%= cruise.id %>">Itinerary &rarr;</a>
           </div>
           <% if (cruise.seatsLeft > 0 && cruise.departureDate > new Date()) { %>
-            <a class="btn btn-primary" href="/booking/quote/<%= cruise.id %>"><%= currentUser ? 'Select cabin' : 'Sign in to book' %></a>
+            <a class="btn btn-primary" href="/booking/quote/<%= cruise.id %>"><%= currentUser ? 'Choose a cabin' : 'Sign in to choose a cabin' %></a>
           <% } else { %><p>Unavailable</p><% } %>
         </div>
       </article>

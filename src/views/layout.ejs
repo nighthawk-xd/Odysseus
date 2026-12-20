@@ -24,14 +24,14 @@
 </head>
 <body>
 
-  <!-- Luxury Navigation Header -->
+  <!-- Navigation -->
   <header class="navbar no-print">
     <div class="container nav-container">
       <a href="/" class="nav-brand">
-        <div class="brand-crest">⚓</div>
+        <div class="brand-crest" aria-hidden="true">⚓</div>
         <div class="brand-text">
           <span class="brand-name">ODYSSEUS</span>
-          <span class="brand-tagline">Luxury Marine & Expeditions</span>
+          <span class="brand-tagline">Cruise reservations</span>
         </div>
       </a>
 
@@ -46,15 +46,15 @@
       <div class="nav-actions">
         <% if (currentUser) { %>
           <% if (currentUser.role === 'admin') { %>
-            <a href="/dashboard/admin" class="btn btn-sm btn-primary">👑 Admin Portal</a>
+            <a href="/dashboard/admin" class="btn btn-sm btn-primary">Admin</a>
           <% } else if (currentUser.role === 'owner') { %>
-            <a href="/dashboard/owner" class="btn btn-sm btn-outline-gold">🚢 Fleet Portal</a>
+            <a href="/dashboard/owner" class="btn btn-sm btn-outline-gold">My fleet</a>
           <% } %>
 
           <form action="/logout" method="post">
         <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label><button class="btn btn-sm btn-secondary">Sign out</button></form>
         <% } else { %>
-          <a href="/login" class="btn btn-sm btn-secondary">Sign In</a>
+          <a href="/login" class="btn btn-sm btn-secondary">Sign in</a>
           <a href="/register" class="btn btn-sm btn-primary">Register</a>
         <% } %>
       </div>
@@ -86,7 +86,7 @@
   </main>
 
   <footer class="container site-foot">
-    <span>Odysseus</span><a href="/cruises">Explore cruises</a><a href="/dashboard/customer">My trips</a>
+    <span>Odysseus</span><a href="/cruises">Find cruises</a><a href="/dashboard/customer">My trips</a>
     <a href="/privacy">Privacy policy</a><button type="button" id="analytics-settings" class="btn btn-secondary" hidden>Analytics settings</button>
   </footer>
   <aside id="analytics-choice" class="consent-box" aria-label="Optional analytics" hidden data-measurement="<%= analyticsId %>" data-measure="<%= (meta.index || (typeof measureReceipt !== 'undefined' && measureReceipt)) ? 'yes' : 'no' %>">

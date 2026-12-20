@@ -1,10 +1,10 @@
 ﻿<section class="container journey"><h1>Reservation details</h1>
-  <div class="trip-panel"><h2><%= cruise?.title || 'Archived voyage' %></h2>
+  <div class="trip-panel"><h2><%= cruise?.title || 'Archived cruise' %></h2>
       <% if (booking.status === 'confirmed' && booking.cabinType.cabinNumber) { %>
         <strong class="assigned">Cabin <%= booking.cabinType.cabinNumber %></strong>
       <% } %>
     <p>Reference <strong><%= booking.bookingRef %></strong></p>
-    <p>Status &middot; <%= booking.status === 'requested' ? 'Awaiting operator confirmation' : booking.status %></p>
+    <p>Status &middot; <%= booking.status === 'requested' ? 'Awaiting operator approval' : booking.status %></p>
     <p><%= formatDate(cruise?.departureDate) %> &middot; <%= booking.cabinType.name %></p>
     <% for (const guest of booking.passengers) { %><p><%= guest.name %></p><% } %>
     <p>Total &middot; <%= formatCurrency(booking.pricingBreakdown.grandTotal) %></p>

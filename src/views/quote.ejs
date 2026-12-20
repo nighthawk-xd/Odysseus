@@ -1,24 +1,26 @@
 ﻿<section class="journey container">
   <a href="/cruises/<%= cruise.id %>">&larr; View itinerary</a>
-  <h1>Plan your trip</h1>
+  <h1>Cabin and travelers</h1>
   <p><%= cruise.title %> &middot; <%= formatDate(cruise.departureDate) %></p>
-  <p><%= cruise.seatsLeft %> of <%= cruise.totalCapacity %> seats available. One cabin per request.</p>
+  <p><%= cruise.seatsLeft %> of <%= cruise.totalCapacity %> seats available. Each request covers one cabin.</p>
   <form action="/booking/quote" method="post" id="quoteBuilderForm" class="trip-panel">
     <input hidden name="company_website" autocomplete="off">
     <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
-    <label>Cabin and fare per adult
-      <select class="form-control" name="cabinTypeId" required>
-        <% for (const cabin of cruise.cabinTypes) { %>
-          <option data-limit="<%= cabin.maxGuests %>" <%= cabin.roomsLeft ? '' : 'disabled' %> value="<%= cabin.id %>" <%= selectedCabin === cabin.id ? 'selected' : '' %>><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &middot; <%= cabin.name %> (<%= cabin.roomsLeft ? 'up to ' + cabin.maxGuests : 'sold out' %>)</option>
-        <% } %>
-      </select>
-    </label>
+    <fieldset class="cabin-choices">
+      <legend>Cabin and price per adult</legend>
+      <% for (const cabin of cruise.cabinTypes) { %>
+        <label>
+          <input type="radio" name="cabinTypeId" value="<%= cabin.id %>" data-limit="<%= cabin.maxGuests %>" <%= cabin.roomsLeft ? '' : 'disabled' %> <%= selectedCabin === cabin.id ? 'checked' : '' %> required>
+          <span><%= cabin.name %><small><%= cabin.roomsLeft ? formatCurrency(cruise.basePrice * cabin.priceMultiplier) + ' per adult, up to ' + cabin.maxGuests + ' guests' : 'Sold out' %></small></span>
+        </label>
+      <% } %>
+    </fieldset>
     <label>Travelers
       <select class="form-control" name="passengerCount" id="passengerCountSelect">
         <% for (let i=1; i<=Math.min(6,cruise.seatsLeft); i++) { %><option value="<%= i %>"><%= i %></option><% } %>
       </select>
     </label>
-    <p>Include at least one adult. Ages determine the fare.</p>
+    <p>Enter each traveler’s age for pricing. At least one traveler must be 18 or older.</p>
     <% for (let i=0; i<Math.min(6,cruise.seatsLeft); i++) { %>
       <fieldset class="guest-row" <%= i ? 'hidden disabled' : '' %>>
         <label>Guest <%= i+1 %> full name<input class="form-control" name="passengerNames" maxlength="120" value="<%= i ? '' : user.name %>" required></label>

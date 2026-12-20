@@ -1,12 +1,12 @@
 const messages = {
   register: ['Your account is ready.', 'You are signed in. Browse cruises or open your dashboard.', '/dashboard/customer', 'Open my dashboard'],
-  quote: ['Your quote is ready.', 'Review the fare breakdown below. Your quote is available for up to 24 hours.'],
-  checkout: ['Your request was received.', 'Check My trips for updates. No payment was taken and your cabin is awaiting confirmation.'],
-  cancel: ['Your request was withdrawn.', 'Open your trips to review the updated status.', '/dashboard/customer','View my trips'],
+  quote: ['Your quote is ready.', 'Check the price before you request a cabin. Quotes last up to 24 hours.'],
+  checkout: ['Request sent', 'Check My trips for the operator’s decision and your cabin number if approved. You haven’t been charged.'],
+  cancel: ['Your request was withdrawn.', 'You can check the status in My trips.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
-  remove: ['Your cruise listing was removed.', 'Return to your dashboard to manage the remaining listings.'],
-  promo: ['Your promotion was saved.', 'Return to the dashboard to review your promotions.', '/dashboard/admin','Open administration'],
-  role: ['Account access was updated.', 'Return to the dashboard to manage accounts.', '/dashboard/admin','Open administration']
+  remove: ['Sailing archived', 'Travelers can no longer request cabins on this sailing.'],
+  promo: ['Your promotion was saved.', 'Return to the dashboard to review your promotions.', '/dashboard/admin','Manage accounts and promotions'],
+  role: ['Account access was updated.', 'Return to the dashboard to manage accounts.', '/dashboard/admin','Manage accounts and promotions']
 };
 const cookie = 'submission_receipt';
 const options = () => ({ httpOnly:true, sameSite:'lax', secure:process.env.NODE_ENV === 'production', path:'/thank-you' });

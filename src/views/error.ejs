@@ -2,19 +2,15 @@
   <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 48px 32px; box-shadow: var(--shadow-lg);">
     <% if (meta.title.startsWith('Page not found')) { %>
       <div class="lost-course" aria-hidden="true"><span>404</span></div>
-    <% } else { %><div style="font-size: 3.5rem; margin-bottom: 16px;">🌊</div>
     <% } %>
-    <span style="font-size: 0.8rem; color: var(--coral-accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">
-      <%= (typeof error !== 'undefined' && error && error.status) ? `HTTP Status ${error.status}` : 'System Notice' %>
-    </span>
-    <h1 style="font-size: 2.2rem; margin: 8px 0 16px;"><%= meta.title.startsWith('Page not found') ? 'This page is off the chart' : title %></h1>
+    <h1 style="font-size: 2.2rem; margin: 8px 0 16px;"><%= meta.title.startsWith('Page not found') ? 'Page not found' : title %></h1>
     <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 32px;">
-      <%= typeof message !== 'undefined' ? message : 'The requested voyage or luxury destination could not be located.' %>
+      <%= typeof message !== 'undefined' ? message : 'We couldn’t find that cruise. Check the link or search for another sailing.' %>
     </p>
 
-    <div style="display: flex; justify-content: center; gap: 14px;">
-      <a href="/" class="btn btn-primary">Odysseus homepage</a>
-      <a href="/cruises" class="btn btn-secondary">Browse cruise voyages</a>
+    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;">
+      <a href="/" class="btn btn-primary">Home</a>
+      <a href="/cruises" class="btn btn-secondary">Find cruises</a>
     </div>
   </div>
 </div>

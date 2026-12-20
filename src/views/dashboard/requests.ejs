@@ -1,7 +1,7 @@
 <section id="requests">
   <% const pending = bookings.filter(b => b.status === 'requested'); %>
   <h2>Booking requests (<%= pending.length %>)</h2>
-  <p>Approving assigns a cabin and reserves places for the whole party. Payment stays separate.</p>
+  <p>When you approve a request, the whole group shares one cabin. Approval doesn’t charge the customer.</p>
   <% if (!pending.length) { %><p>No requests awaiting review.</p><% } %>
   <div class="request-list">
     <% for (const b of pending) {
@@ -15,7 +15,7 @@
         <p><%= b.customerDetails.firstName %> <%= b.customerDetails.lastName %><br><%= b.customerDetails.email %></p>
         <div class="fare"><span>Travelers (<%= b.passengers.length %>) &middot; <%= b.passengers.map(p => p.name).join(', ') %></span><strong><%= formatCurrency(b.pricingBreakdown.grandTotal) %></strong></div>
         <% if (b.specialRequests) { %><p><%= b.specialRequests %></p><% } %>
-        <% if (!available) { %><p>Approval unavailable. Check the departure, cabin and party size.</p><% } %>
+        <% if (!available) { %><p>Check the departure date and whether the group fits in the cabin and on the ship.</p><% } %>
         <form method="post" action="/dashboard/owner/decision" class="decision" onsubmit="return confirm(event.submitter.value === 'approve' ? 'Assign a cabin and confirm this reservation?' : 'Reject this request?')">
           <input hidden name="company_website" autocomplete="off">
           <input type="hidden" name="bookingRef" value="<%= b.bookingRef %>">

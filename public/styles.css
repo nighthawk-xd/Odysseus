@@ -708,3 +708,13 @@ summary { cursor:pointer; font-weight:600 }
 .decision .btn { white-space:normal }
 .decision .btn:disabled { opacity:.55; cursor:not-allowed }
 .decisions article { justify-content:space-between; padding:18px 0; border-bottom:1px solid #28465c }
+.admin-heading { margin-bottom:28px; overflow-wrap:anywhere }
+.admin-heading h1 { font-size:clamp(1.55rem,4vw,2.3rem) }
+.field-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); column-gap:16px }
+.cabin-choices { border:0; min-width:0 }
+.cabin-choices legend { font-size:.9rem; font-weight:700 }
+.cabin-choices label { grid-template-columns:auto 1fr; align-items:center; gap:12px; cursor:pointer; margin-top:8px; padding:12px; border:1px solid #42627a; border-radius:10px }
+.cabin-choices small { display:block; font-size:.84rem; font-weight:400; color:#c8dce7 }
+.cabin-choices input { accent-color:#64dacf; width:17px; height:17px }
+.cabin-choices label:has(:checked) { background:#0b4149; border-color:#64dacf }
+.cabin-choices label:has(:disabled) { opacity:.65; cursor:default }

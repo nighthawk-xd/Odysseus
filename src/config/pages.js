@@ -3,15 +3,15 @@ const { Cruise } = require('../models');
 const pages = {
   privacy: ['Privacy policy','Learn how Odysseus handles account, quote and booking information and your analytics choice.', '/privacy'],
   'thank-you': ['Thank you','Your submission was received. Review what happens next.'],
-  home: ['Cruise holidays', 'Explore ocean voyages, compare cabin styles and find a cruise that suits your plans.', '/'],
-  cruises: ['Cruise finder', 'Filter voyages by destination, cruise line and duration to find your next sailing.', '/cruises'],
+  home: ['Cruise holidays', 'Search cruises by destination, port or ship. Compare cabin prices and check how many seats are left.', '/'],
+  cruises: ['Cruise finder', 'Filter cruises by destination, length and budget, then compare departure dates and fares.', '/cruises'],
   login: ['Sign in', 'Sign in to manage your trips and account.'],
   register: ['Create an account', 'Create an Odysseus account to organise your cruise bookings.'],
   quote: ['Build a cruise quote', 'Choose a cabin, add passengers and estimate the cost of your voyage.'],
   'quote-display': ['Your cruise quote', 'Review passenger fares, optional services and the estimated total.'],
   confirmation: ['Reservation details', 'Review the details of your reservation request.'],
-  'dashboard/customer': ['My trips', 'View your reservations and manage upcoming voyages.'],
-  'dashboard/owner': ['Fleet dashboard', 'Manage your cruise listings and review fleet reservations.'],
+  'dashboard/customer': ['My trips', 'Check your request status, find your cabin number or withdraw a pending request.'],
+  'dashboard/owner': ['Fleet dashboard', 'Review booking requests, assign cabins and set passenger limits for each sailing.'],
   'dashboard/admin': ['Administration', 'Manage platform accounts, cruise listings and promotional offers.'],
 };
 
@@ -29,9 +29,9 @@ function metadata(view, data, status, path) {
   let entry = pages[view];
   if (view === 'cruise-detail') {
     const c = data.cruise;
-    entry = [c.title, `Explore the ${c.nights}-night voyage to ${c.destination} aboard ${c.ship}. See the itinerary, cabins and fares.`, '/cruises/' + c._id];
+    entry = [c.title, `See the itinerary, cabins and fares for ${c.nights} nights on ${c.ship}, departing from ${c.departurePort}.`, '/cruises/' + c._id];
   }
-  if (!entry) entry = status === 404 ? ['Page not found', 'Find your way back to the cruise catalog or the Odysseus homepage.'] : ['Request unavailable', 'Return to Odysseus to browse voyages or try your request again.'];
+  if (!entry) entry = status === 404 ? ['Page not found', 'Find your way back to the cruise catalog or the Odysseus homepage.'] : ['Request unavailable', 'Browse cruises or try your request again.'];
   if (view === 'quote' && data.cruise) entry = ['Quote for ' + data.cruise.title, 'Choose a cabin and calculate passenger fares for ' + data.cruise.title + '.'];
   const base = origin();
   const publicPath = entry[2];

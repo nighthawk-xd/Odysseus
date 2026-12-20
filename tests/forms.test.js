@@ -64,3 +64,23 @@ test('only owners can submit valid capacity changes and reservation decisions', 
   await request(app).post(owner+'decision').set('Authorization','Bearer '+token)
     .send(decision).expect(403);
 });
+
+test('the cabin picker shows guest limits and disables sold-out cabins', async () => {
+  const cruise = new Cruise({
+    _id:id, title:'Test cruise', basePrice:500, totalCapacity:6,
+    departureDate:new Date(Date.now()+86400000),
+    cabinTypes:[
+      {id:'interior',name:'Interior',capacity:0,maxGuests:2},
+      {id:'oceanview',name:'Ocean view',capacity:2,maxGuests:3}
+    ]
+  });
+  jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
+  jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean:async()=>[]});
+  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,name:'Guest',role:'customer'})});
+  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  const page = await request(app).get('/booking/quote/'+id+'?cabin=oceanview')
+    .set('Authorization','Bearer '+token).expect(200);
+  expect(page.text).toMatch(/value="interior"[^>]*disabled/);
+  expect(page.text).toMatch(/value="oceanview"[^>]*checked/);
+  expect(page.text).toContain('per adult, up to 3 guests');
+});

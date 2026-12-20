@@ -1,24 +1,24 @@
 ﻿<section class="container journey">
   <h1>My trips</h1>
   <a href="/cruises">Find another cruise &rarr;</a>
-  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>Your reservation requests will appear here.</p><% } %>
+  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>You haven’t requested a cabin yet.</p><% } %>
   <% const trips = [...upcomingBookings, ...pastBookings]; %>
   <% if (trips.length) { %>
     <div class="trip-panel trip-filters" hidden>
-      <label>Find a trip<input class="form-control" id="trip-search" type="search" placeholder="Voyage or reference"></label>
+      <label>Find a trip<input class="form-control" id="trip-search" type="search" placeholder="Cruise or booking reference"></label>
       <label>Status<select class="form-control" id="trip-status">
         <option value="">All trips</option>
         <% for (const status of new Set(trips.map(b => b.status))) { %>
-          <option value="<%= status %>"><%= status === 'requested' ? 'Awaiting confirmation' : status %></option>
+          <option value="<%= status %>"><%= status === 'requested' ? 'Awaiting approval' : status %></option>
         <% } %>
       </select></label>
       <span role="status"></span>
     </div>
   <% } %>
   <% for (const b of trips) { %>
-    <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived voyage' %>">
-      <p><%= b.status === 'requested' ? 'Awaiting confirmation' : b.status %> &middot; <%= b.bookingRef %></p>
-      <h2><%= b.cruiseId?.title || 'Archived voyage' %></h2>
+    <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived cruise' %>">
+      <p><%= b.status === 'requested' ? 'Awaiting approval' : b.status %> &middot; <%= b.bookingRef %></p>
+      <h2><%= b.cruiseId?.title || 'Archived cruise' %></h2>
       <% if (b.status === 'confirmed' && b.cabinType.cabinNumber) { %>
         <strong class="assigned">Cabin <%= b.cabinType.cabinNumber %></strong>
       <% } %>

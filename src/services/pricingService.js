@@ -24,10 +24,10 @@ const GROUP_TIERS = [
  * Optional Available Services
  */
 const AVAILABLE_SERVICES = {
-  insurance: { id: 'insurance', name: 'Comprehensive Maritime Insurance', price: 80.0, billingType: 'flat', description: '$80 per guest' },
-  excursion: { id: 'excursion', name: 'VIP Guided Shore Excursions', price: 120.0, billingType: 'flat', description: '$120 per guest' },
-  wifi: { id: 'wifi', name: 'High-Speed Starlink Wi-Fi', price: 15.0, billingType: 'per_night', description: '$15/night per guest' },
-  beverage: { id: 'beverage', name: 'Premium Beverage & Champagne Package', price: 45.0, billingType: 'per_night', description: '$45/night per guest' },
+  insurance: { id: 'insurance', name: 'Maritime insurance', price: 80.0, billingType: 'flat', description: '$80 per guest' },
+  excursion: { id: 'excursion', name: 'Guided shore excursions', price: 120.0, billingType: 'flat', description: '$120 per guest' },
+  wifi: { id: 'wifi', name: 'Starlink Wi-Fi', price: 15.0, billingType: 'per_night', description: '$15/night per guest' },
+  beverage: { id: 'beverage', name: 'Drinks package with champagne', price: 45.0, billingType: 'per_night', description: '$45/night per guest' },
 };
 
 function getAgeBand(age) {

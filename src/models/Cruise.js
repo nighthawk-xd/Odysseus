@@ -105,7 +105,7 @@ const CruiseSchema = new mongoose.Schema({
   }],
   overview: {
     type: String,
-    default: 'Experience the epitome of nautical luxury aboard our award-winning vessel. Sail through pristine waters with Michelin-inspired cuisine, world-class entertainment, and unparalleled hospitality.',
+    default: '',
   },
   highlights: [{
     type: String,
