@@ -18,7 +18,8 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 | /booking/quote/6a870008c803697a21b542b3 | Quote for 7-Night Western Caribbean & Perfect Day Odyssey \| Odysseus | Choose a cabin and calculate passenger fares for 7-Night Western Caribbean & Perfect Day Odyssey. | No |
 | /login | Sign in \| Odysseus | Sign in to manage your trips and account. | No |
 | /register | Create an account \| Odysseus | Create an Odysseus account to organise your cruise bookings. | No |
-| POST /booking/quote | Your cruise quote \| Odysseus | Review passenger fares, optional services and the estimated total. | No |
+| /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |
+| /privacy | Privacy policy \| Odysseus | Learn how Odysseus handles account, quote and booking information and your analytics choice. | Yes |
 | /booking/checkout/:quoteId (production) | Checkout unavailable \| Odysseus | Online reservations are currently closed. Browse voyages and compare quotes. | No |
 | /booking/checkout/:quoteId (development) | Booking checkout \| Odysseus | Check the availability of online reservations for your selected quote. | No |
 | /booking/confirmation/:bookingRef | Booking confirmation \| Odysseus | Review the details of your confirmed reservation. | No |
