@@ -1,10 +1,9 @@
 const { Booking, Cruise } = require('../models');
 
 const { setTimeout: wait } = require('node:timers/promises');
-const holdDuration = 24 * 60 * 60 * 1000;
 const projection = 'cruiseId status holdUntil seatNumbers cabinType passengers.age';
 
-// Availability comes from assigned seats, including unexpired holds.
+// Honor older holds until they expire. New bookings confirm immediately.
 function availability(cruise, bookings) {
   const taken = new Set();
   const rooms = new Set();
@@ -114,10 +113,9 @@ async function reserve(data) {
     if (existing) return existing;
     const allocation = allocate(cruise, prior, data.cabinType.id, data.passengers.length);
     if (!allocation) return 409;
-    const holdUntil = new Date(Math.min(Date.now() + holdDuration, cruise.departureDate.getTime()));
     try {
       const booking = await Booking.create({
-        ...data, status:'requested', holdUntil, seatNumbers:allocation.seatNumbers,
+        ...data, status:'confirmed', seatNumbers:allocation.seatNumbers,
         cabinType:{ ...data.cabinType.toObject(), cabinNumber:allocation['cabinType.cabinNumber'] }
       });
       availability(cruise, [...prior, booking]);
@@ -130,10 +128,10 @@ async function reserve(data) {
   });
 }
 
-async function release(booking, status, cruise, prior, lock) {
+async function release(booking, cruise, prior, lock) {
   const filter = { _id:booking._id, cruiseId:cruise._id, status:'requested' };
-  const changes = {status};
-  if (status === 'cancelled' && booking.status === 'confirmed') {
+  const changes = { status:'cancelled' };
+  if (booking.status === 'confirmed') {
     filter.status = 'confirmed';
     filter.paymentStatus = 'pending';
     changes.ownerCancelledAt = new Date();
@@ -149,7 +147,7 @@ async function withdraw(bookingRef, userId) {
   const booking = await Booking.findOne({bookingRef, userId, status:'requested'});
   if (!booking) return 409;
   return withInventory(booking.cruiseId, null, (cruise, prior, lock) =>
-    release(booking, 'cancelled', cruise, prior, lock));
+    release(booking, cruise, prior, lock));
 }
 
 async function setCapacity(cruiseId, ownerId, total) {
@@ -163,43 +161,13 @@ async function setCapacity(cruiseId, ownerId, total) {
   });
 }
 
-async function decide(bookingRef, ownerId, decision) {
+async function deleteBooking(bookingRef, ownerId) {
   const booking = await Booking.findOne({ bookingRef });
   if (!booking) return 404;
   return withInventory(booking.cruiseId, ownerId, async (cruise, prior, lock) => {
-    if (decision === 'delete') {
-      if (booking.status !== 'confirmed') return 409;
-      return release(booking, 'cancelled', cruise, prior, lock);
-    }
-    if (booking.status !== 'requested') return 409;
-    if (decision === 'reject') return release(booking, 'rejected', cruise, prior, lock);
-    if (decision !== 'approve') return 400;
-    const pending = { _id: booking._id, status:'requested' };
-    if (booking.holdUntil) {
-      const now = new Date();
-      if (cruise.status !== 'active' || cruise.departureDate <= now) return 409;
-      // A held party already occupies its seats. Approval must not take them twice.
-      const result = await Booking.updateOne({ ...pending, holdUntil:{$gt:now} },
-        { $set:{status:'confirmed'}, $unset:{holdUntil:1} });
-      return result.modifiedCount ? 303 : 409;
-    }
-    // Requests created before holds were introduced still need an allocation.
-    const allocation = allocate(cruise, prior, booking.cabinType.id, booking.passengers.length);
-    if (!allocation) return 409;
-    try {
-      // One conditional write claims the entire party and its room or none of them.
-      const confirmed = await Booking.findOneAndUpdate(pending, {
-        $set: { status: 'confirmed', ...allocation }
-      }, { returnDocument: 'after', runValidators: true });
-      if (!confirmed) return 409;
-      availability(cruise, [...prior, confirmed]);
-      await Cruise.updateOne(lock, { $set: { capacityLeft: cruise.seatsLeft } });
-      return 303;
-    } catch (error) {
-      if (error.code === 11000) return 409;
-      throw error;
-    }
+    if (booking.status !== 'confirmed') return 409;
+    return release(booking, cruise, prior, lock);
   });
 }
 
-module.exports = { loadAvailability, fits, allocate, decide, setCapacity, reserve, withdraw, expireHolds };
+module.exports = { loadAvailability, fits, allocate, deleteBooking, setCapacity, reserve, withdraw, expireHolds };

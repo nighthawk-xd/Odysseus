@@ -141,7 +141,7 @@ exports.renderCheckout = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.requestBooking = async (req, res, next) => {
+exports.confirmBooking = async (req, res, next) => {
   const { quoteId, specialRequests } = req.body;
   const userId = req.user._id;
   try {
@@ -162,16 +162,16 @@ exports.requestBooking = async (req, res, next) => {
         retryCruise:cruise._id
       });
     }
-    if (booking.status !== 'requested') return res.redirect(303, '/booking/confirmation/' + booking.bookingRef);
     return submitted(res, 'checkout', booking.bookingRef);
   } catch (error) { next(error); }
 };
 
-exports.renderConfirmation = async (req, res) => {
+exports.renderConfirmation = async (req, res) => renderTicket(req, res, req.params.bookingRef);
+
+async function renderTicket(req, res, bookingRef) {
   try {
-    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef, ...(req.user.role === 'admin' ? {} : { userId: req.user._id }) })
-      .populate('cruiseId')
-      .populate('userId', 'name email');
+    const booking = await Booking.findOne({ bookingRef, ...(req.user.role === 'admin' ? {} : { userId: req.user._id }) })
+      .populate('cruiseId');
 
     if (!booking) {
       return res.status(404).render('error', {
@@ -190,7 +190,9 @@ exports.renderConfirmation = async (req, res) => {
     console.error('Confirmation error:', error);
     res.status(500).render('error', { title: 'Error', message: 'Could not load booking confirmation.', error });
   }
-};
+}
+
+exports.renderTicket = renderTicket;
 
 /**
  * Cancel Booking

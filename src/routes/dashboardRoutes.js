@@ -10,7 +10,7 @@ router.get('/customer', requireAuth, requireRole('customer', 'admin', 'owner'), 
 router.get('/owner', requireAuth, requireRole('owner', 'admin'), dashboardController.renderOwnerDashboard);
 
 router.post('/owner/capacity', requireAuth, requireRole('owner'), dashboardController.setCapacity);
-router.post('/owner/decision', requireAuth, requireRole('owner'), dashboardController.decideBooking);
+router.post('/owner/decision', requireAuth, requireRole('owner'), dashboardController.deleteBooking);
 
 // Platform Admin Portal
 router.get('/admin', requireAuth, requireRole('admin'), dashboardController.renderAdminDashboard);

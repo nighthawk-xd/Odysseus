@@ -48,8 +48,6 @@ exports.renderOwnerDashboard = async (req, res) => {
       title: 'Fleet Command Center | Cruise Owner Portal',
       user: req.user,
       cruises: ownerCruises.filter(c => c.status === 'active'),
-      fleet: new Map(ownerCruises.map(c => [String(c._id), c])),
-      fits: inventory.fits,
       bookings,
       success: req.query.success || null,
       error: req.query.error || null,
@@ -143,18 +141,15 @@ exports.updateUserRole = async (req, res) => {
   }
 };
 
-exports.decideBooking = async (req, res, next) => {
+exports.deleteBooking = async (req, res, next) => {
   try {
-    const { bookingRef, decision } = req.body;
-    const status = await inventory.decide(bookingRef, req.user._id, decision);
+    const { bookingRef } = req.body;
+    const status = await inventory.deleteBooking(bookingRef, req.user._id);
     if (status === 303) return res.redirect(303, '/dashboard/owner#' + bookingRef);
     if (status !== 409) return res.sendStatus(status);
-    return res.status(409).render('error', decision === 'delete' ? {
+    return res.status(409).render('error', {
         title: 'Could not delete booking',
         message: 'Refresh My fleet and check the booking status. Only confirmed, unpaid bookings can be deleted.'
-      } : {
-        title: 'Request could not be updated',
-        message: 'The request has changed or the sailing no longer has space for this party. Refresh My fleet.'
       });
   } catch (error) { next(error); }
 };
@@ -167,7 +162,7 @@ exports.setCapacity = async (req, res, next) => {
     if (status !== 409) return res.sendStatus(status);
     return res.status(409).render('error', {
       title: 'Capacity could not be saved',
-      message: 'Refresh the fleet dashboard. Capacity must cover confirmed guests and active holds and fit the remaining cabins on an active sailing.'
+      message: 'Refresh the fleet dashboard. Capacity must cover confirmed guests and fit the remaining cabins on an active sailing.'
     });
   } catch (error) { next(error); }
 };

@@ -21,9 +21,9 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 | /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |
 | /privacy | Privacy policy \| Odysseus | Learn how Odysseus handles account, quote and booking information and your analytics choice. | Yes |
 | /booking/checkout/:quoteId | Your cruise quote \| Odysseus | Review passenger fares, optional services and the estimated total. | No |
-| /booking/confirmation/:bookingRef | Reservation details \| Odysseus | Review the details of your reservation request. | No |
-| /dashboard/customer | My trips \| Odysseus | Check your request status, find your cabin number or withdraw a pending request. | No |
-| /dashboard/owner | Fleet dashboard \| Odysseus | Review booking requests, assign cabins and set passenger limits for each sailing. | No |
+| /booking/confirmation/:bookingRef | Reservation details \| Odysseus | View your cruise ticket, cabin number and seat assignments. | No |
+| /dashboard/customer | My trips \| Odysseus | View your cruise bookings, find your cabin number and print your tickets. | No |
+| /dashboard/owner | Fleet dashboard \| Odysseus | View confirmed bookings and set passenger limits for each sailing. | No |
 | /dashboard/admin | Administration \| Odysseus | Manage platform accounts, cruise listings and promotional offers. | No |
 | Missing page | Page not found \| Odysseus | Find your way back to the cruise catalog or the Odysseus homepage. | No |
 | Other request error | Request unavailable \| Odysseus | Browse cruises or try your request again. | No |

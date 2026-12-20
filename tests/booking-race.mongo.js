@@ -8,7 +8,6 @@ const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const app = require('../src/server');
 const { Booking, Cruise, Quote, User } = require('../src/models');
-const inventory = require('../src/services/inventory');
 
 test('concurrent checkout on a sailing with two places left', async t => {
   const db = 'odysseus_race_' + randomUUID().replaceAll('-', '');
@@ -48,45 +47,54 @@ test('concurrent checkout on a sailing with two places left', async t => {
   const race = async (list,winners) => {
     const results = await Promise.all(list.map(submit));
     assert.deepEqual(results.map(r=>r.status).sort(),list.map((_,i)=> i < winners ? 303 : 409));
-    return Booking.find({status:'requested'});
+    return Booking.find({status:'confirmed'});
   };
 
   const pairs = await quotes(2);
-  const [hold] = await race(pairs,1);
-  assert.equal(hold.holdUntil > new Date(),true);
+  const [booking] = await race(pairs,1);
+  assert.equal(booking.holdUntil,undefined);
+  assert.equal(booking.paymentStatus,'pending');
   assert.equal(await Booking.countDocuments(),1);
-  assert.deepEqual([...hold.seatNumbers],[1,2]);
+  assert.deepEqual([...booking.seatNumbers],[1,2]);
+  assert.equal(booking.cabinType.cabinNumber,'OCEANVIEW-001');
   await remaining(0);
-  await request(app).get('/dashboard/owner').set('Authorization',auth(owner)).expect(200).expect(/2 on hold/);
+  const customer = customers.find(u=>u._id.equals(booking.userId));
+  const ticket = '/booking/confirmation/'+booking.bookingRef;
+  await request(app).get(ticket).set('Authorization',auth(customer))
+    .expect(200).expect(/Cruise ticket/).expect(/OCEANVIEW-001/).expect(/Seat 2/);
+  await request(app).get(ticket).set('Authorization',auth(customers.find(u=>u!==customer))).expect(404);
+  await request(app).get('/dashboard/owner').set('Authorization',auth(owner))
+    .expect(200).expect(/2 confirmed/).expect(/Delete booking/).expect(res=>assert.doesNotMatch(res.text,/Approve|Reject/));
   await request(app).post('/dashboard/owner/capacity').set('Authorization',auth(owner))
     .type('form').send({cruiseId:sailing.id,totalCapacity:1}).expect(409);
-  await decide(hold,'approve').expect(303);
-  await remaining(0);
-  await decide(hold,'delete').expect(303);
+  await decide(booking,'approve').expect(400);
+  await decide(booking,'reject').expect(400);
+  await decide(booking,'delete').expect(303);
   await remaining(2);
 
   const singles = await quotes(1);
-  const held = await race(singles,2);
-  await submit(pairs.find(q=>!q._id.equals(hold.quoteId))).expect(409).expect(/Check availability/);
-  assert.equal(held.length,2);
-  assert.equal(new Set(held.flatMap(b=>b.seatNumbers)).size,2);
-  assert.equal(new Set(held.map(b=>b.cabinType.cabinNumber)).size,2);
+  const confirmed = await race(singles,2);
+  await submit(pairs.find(q=>!q._id.equals(booking.quoteId))).expect(409).expect(/Check availability/);
+  assert.equal(confirmed.length,2);
+  assert.equal(new Set(confirmed.flatMap(b=>b.seatNumbers)).size,2);
+  assert.equal(new Set(confirmed.map(b=>b.cabinType.cabinNumber)).size,2);
   await remaining(0);
-  await decide(held[0],'reject').expect(303);
+  await decide(confirmed[0],'delete').expect(303);
   await remaining(1);
-  await request(app).post('/booking/cancel/'+held[1].bookingRef)
-    .set('Authorization',auth(customers.find(u=>u._id.equals(held[1].userId)))).type('form').send({company_website:''}).expect(303);
+  await decide(confirmed[1],'delete').expect(303);
   await remaining(2);
 
   const [quote] = await quotes(2);
   await race([quote,quote],2);
   assert.equal(await Booking.countDocuments({quoteId:quote.id}),1);
-  await Booking.updateOne({quoteId:quote.id},{$set:{holdUntil:new Date(0)}});
-  await inventory.expireHolds();
-  const expired = await Booking.findOne({quoteId:quote.id});
-  assert.equal(expired.status,'expired');
-  await decide(expired,'approve').expect(409);
-  await remaining(2);
-  await submit((await quotes(2))[0]).expect(303);
+  assert.equal(await Booking.countDocuments({status:'requested'}),0);
   await remaining(0);
+  const client = request.agent(app);
+  const token = auth(customers[0]);
+  await client.post('/booking/checkout').set('Authorization',token)
+    .type('form').send({quoteId:quote.id}).expect(303).expect('Location','/thank-you');
+  await client.get('/thank-you').set('Authorization',token).expect(200)
+    .expect(/Cruise ticket/).expect(/Seat 1/).expect(/No payment taken/);
+  await client.get('/dashboard/customer').set('Authorization',token)
+    .expect(200).expect(/View ticket/);
 });

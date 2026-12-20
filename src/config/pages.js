@@ -9,9 +9,9 @@ const pages = {
   register: ['Create an account', 'Create an Odysseus account to organise your cruise bookings.'],
   quote: ['Build a cruise quote', 'Choose a cabin, add passengers and estimate the cost of your voyage.'],
   'quote-display': ['Your cruise quote', 'Review passenger fares, optional services and the estimated total.'],
-  confirmation: ['Reservation details', 'Review the details of your reservation request.'],
-  'dashboard/customer': ['My trips', 'Check your request status, find your cabin number or withdraw a pending request.'],
-  'dashboard/owner': ['Fleet dashboard', 'Review booking requests, assign cabins and set passenger limits for each sailing.'],
+  confirmation: ['Reservation details', 'View your cruise ticket, cabin number and seat assignments.'],
+  'dashboard/customer': ['My trips', 'View your cruise bookings, find your cabin number and print your tickets.'],
+  'dashboard/owner': ['Fleet dashboard', 'View confirmed bookings and set passenger limits for each sailing.'],
   'dashboard/admin': ['Administration', 'Manage platform accounts, cruise listings and promotional offers.'],
 };
 

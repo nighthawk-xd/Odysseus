@@ -1,7 +1,7 @@
 ﻿<section class="container journey">
   <h1>My trips</h1>
   <a href="/cruises">Find another cruise &rarr;</a>
-  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>You haven’t requested a cabin yet.</p><% } %>
+  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>You haven’t booked a cruise yet.</p><% } %>
   <% const trips = [...upcomingBookings, ...pastBookings]; %>
   <% if (trips.length) { %>
     <div class="trip-panel trip-filters" hidden>
@@ -9,7 +9,7 @@
       <label>Status<select class="form-control" id="trip-status">
         <option value="">All trips</option>
         <% for (const status of new Set(trips.map(b => b.status))) { %>
-          <option value="<%= status %>"><%= status === 'requested' ? 'Awaiting approval' : status %></option>
+          <option value="<%= status %>"><%= status === 'requested' ? 'Previous request' : status %></option>
         <% } %>
       </select></label>
       <span role="status"></span>
@@ -17,7 +17,7 @@
   <% } %>
   <% for (const b of trips) { %>
     <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived cruise' %>">
-      <p><%= b.status === 'requested' ? 'Awaiting approval' : b.ownerCancelledAt ? 'Cancelled by operator' : b.status %> &middot; <%= b.bookingRef %></p>
+      <p><%= b.status === 'requested' ? 'Previous request' : b.ownerCancelledAt ? 'Cancelled by operator' : b.status %> &middot; <%= b.bookingRef %></p>
       <h2><%= b.cruiseId?.title || 'Archived cruise' %></h2>
       <% if (b.status === 'requested' && b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
       <% if (b.status === 'confirmed' && b.cabinType.cabinNumber) { %>

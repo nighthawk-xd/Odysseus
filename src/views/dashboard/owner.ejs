@@ -3,17 +3,17 @@
     <div><p>My fleet</p><h1><%= user.companyName || user.name %></h1></div>
     <button onclick="document.getElementById('addCruiseModal').style.display='block'" class="btn btn-primary">Add sailing</button>
   </header>
-  <nav class="decision"><a href="#requests">Booking requests</a><a href="#capacity">Manage capacity</a></nav>
-  <%- include('requests') %>
+  <nav class="decision"><a href="#bookings">Bookings</a><a href="#capacity">Manage capacity</a></nav>
+  <%- include('bookings') %>
   <section id="capacity">
     <h2>Manage capacity</h2>
-    <p>Seats on hold count toward the limit. Set the limit to zero to pause requests when all seats are free.</p>
+    <p>Set the limit to zero to pause bookings when all seats are free.</p>
     <div class="request-list">
       <% for (const c of cruises) { %>
         <article class="trip-panel" id="capacity-<%= c.id %>">
           <h3><%= c.title %></h3>
           <p><%= c.ship %> &middot; <%= formatDate(c.departureDate) %></p>
-          <strong><%= c.seatsLeft %> of <%= c.totalCapacity %> seats available &middot; <%= c.seatsBooked - c.seatsHeld %> confirmed &middot; <%= c.seatsHeld %> on hold</strong>
+          <strong><%= c.seatsLeft %> of <%= c.totalCapacity %> seats available &middot; <%= c.seatsBooked - c.seatsHeld %> confirmed<% if (c.seatsHeld) { %> &middot; <%= c.seatsHeld %> on hold<% } %></strong>
           <meter aria-label="Seats booked" min="0" max="<%= c.totalCapacity || 1 %>" value="<%= c.seatsBooked %>"></meter>
           <form class="decision" method="post" action="/dashboard/owner/capacity">
             <input hidden name="company_website" autocomplete="off">

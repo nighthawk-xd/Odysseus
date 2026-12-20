@@ -2,7 +2,7 @@
   const confirmed = booking.status === 'confirmed';
   const released = Boolean(booking.ownerCancelledAt);
   const status = released ? 'Cancelled by operator' : ({
-    expired:'Hold expired', requested:'Awaiting approval', confirmed:'Confirmed', rejected:'Declined',
+    expired:'Hold expired', requested:'Previous request', confirmed:'Confirmed', rejected:'Declined',
     completed:'Completed', cancelled:'Withdrawn'
   })[booking.status];
 %>
@@ -24,10 +24,9 @@
       <% if (released) { %>
         <p class="ticket-warning">The operator cancelled this booking on <%= formatDate(booking.ownerCancelledAt) %>. The cabin and seats have been released.</p>
       <% } else if (booking.status === 'requested') { %>
-        <% if (booking.holdUntil) { %><p>We are holding your cabin and seats until <%= booking.holdUntil.toUTCString() %>. The operator must approve your request by then.</p>
-        <% } else { %><p>The operator will assign a cabin if they approve your request.</p><% } %>
+        <p>This earlier request is unconfirmed. Withdraw it in My trips before booking again.</p>
       <% } else if (booking.status === 'expired') { %>
-        <p>The hold ended before approval. Check availability to request a cabin again.</p>
+        <p>This request expired. Check availability to book a cabin.</p>
       <% } %>
       <div class="ticket-route">
         <div><small>Departure</small><strong><%= cruise?.departurePort || 'Unavailable' %></strong><%= formatDate(cruise?.departureDate) %></div>
@@ -38,7 +37,7 @@
       </div>
       <div class="ticket-fields">
         <div><small>Ship</small><strong><%= cruise?.ship || 'Unavailable' %></strong><%= cruise?.cruiseLine %></div>
-        <div><small><%= released ? 'Former cabin' : 'Cabin number' %></small><strong><%= booking.status === 'requested' && booking.holdUntil ? 'Held for approval' : (confirmed || released || booking.status === 'completed') && booking.cabinType.cabinNumber || 'Unassigned' %></strong><%= booking.cabinType.name %></div>
+        <div><small><%= released ? 'Former cabin' : 'Cabin number' %></small><strong><%= booking.status === 'requested' && booking.holdUntil ? 'Not confirmed' : (confirmed || released || booking.status === 'completed') && booking.cabinType.cabinNumber || 'Unassigned' %></strong><%= booking.cabinType.name %></div>
       </div>
       <div>
         <small>Travelers (<%= booking.passengers.length %>)</small>

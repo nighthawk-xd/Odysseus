@@ -84,7 +84,7 @@ const BookingSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ['requested', 'expired', 'rejected', 'confirmed', 'cancelled', 'completed'],
-    default: 'requested',
+    required: true,
   },
   holdUntil: Date,
   ownerCancelledAt: Date,

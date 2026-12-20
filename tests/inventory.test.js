@@ -35,7 +35,7 @@ test('a released cabin and its seat numbers can be used again', () => {
 });
 
 test('deleting a booking requires a confirmed unpaid reservation on the owner sailing', async () => {
-  const { decide } = require('../src/services/inventory');
+  const { deleteBooking } = require('../src/services/inventory');
   const { Booking, Cruise } = require('../src/models');
   const sailingId = 'a'.repeat(24);
   const ownerId = 'b'.repeat(24);
@@ -45,7 +45,7 @@ test('deleting a booking requires a confirmed unpaid reservation on the owner sa
     jest.spyOn(Booking,'find').mockReturnValue({lean:async()=>[]});
     const update = jest.spyOn(Booking,'updateOne').mockResolvedValue({modifiedCount:0});
     const unlock = jest.spyOn(Cruise,'updateOne').mockResolvedValue({});
-    expect(await decide('ODY-TEST01',ownerId,'delete')).toBe(409);
+    expect(await deleteBooking('ODY-TEST01',ownerId)).toBe(409);
     expect(scope.mock.calls[0][0]).toMatchObject({_id:sailingId,ownerId});
     expect(update).toHaveBeenCalledWith({
       _id:'booking', cruiseId:sailingId, status:'confirmed', paymentStatus:'pending'

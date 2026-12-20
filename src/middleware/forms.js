@@ -21,7 +21,7 @@ function validPassenger(value) {
 const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
 const schemas = {
   capacity: { cruiseId: id, totalCapacity: number(0,100000,true) },
-  decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('approve','reject','delete') },
+  decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('delete') },
   apiCatalog: {},
   apiQuote: { cruiseId:id, cabinTypeId:optional(code), passengers:v => Array.isArray(v) && many(validPassenger,6)(v),
     services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },

@@ -1,10 +1,10 @@
 const messages = {
   register: ['Your account is ready.', 'You are signed in. Browse cruises or open your dashboard.', '/dashboard/customer', 'Open my dashboard'],
-  quote: ['Your quote is ready.', 'Check the price before you request a cabin. Quotes last up to 24 hours.'],
-  checkout: ['Request sent', 'Your cabin and seats are on hold for up to 24 hours. Check My trips for the deadline and the operator’s decision.'],
+  quote: ['Your quote is ready.', 'Check the price before you book. Quotes last up to 24 hours.'],
+  checkout: ['Booking confirmed', 'Your ticket is available in My trips.'],
   cancel: ['Your request was withdrawn.', 'You can check the status in My trips.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
-  remove: ['Sailing archived', 'Travelers can no longer request cabins on this sailing.'],
+  remove: ['Sailing archived', 'Travelers can no longer book cabins on this sailing.'],
   promo: ['Your promotion was saved.', 'Return to the dashboard to review your promotions.', '/dashboard/admin','Manage accounts and promotions'],
   role: ['Account access was updated.', 'Return to the dashboard to manage accounts.', '/dashboard/admin','Manage accounts and promotions']
 };
@@ -27,7 +27,11 @@ async function thankYou(req,res,next) {
       if (!quote?.cruiseId) return res.redirect('/cruises');
     }
     if (receipt.kind === 'remove') { nextUrl = req.user?.role === 'admin' ? '/dashboard/admin' : '/dashboard/owner'; nextLabel = 'Open dashboard'; }
-    if (receipt.kind === 'checkout') { nextUrl = '/booking/confirmation/' + receipt.reference; nextLabel = 'View request'; }
+    if (receipt.kind === 'checkout') {
+      if (!req.user) return res.redirect('/login');
+      res.clearCookie(cookie,options());
+      return require('../controllers/bookingController').renderTicket(req, res, receipt.reference);
+    }
     if (receipt.kind === 'register' && req.user?.role === 'owner') nextUrl = '/dashboard/owner';
     res.clearCookie(cookie,options());
     return res.render('thank-you',{heading,summary,nextUrl,nextLabel,quote,cruise:quote?.cruiseId,measureReceipt:['register','quote'].includes(receipt.kind)});

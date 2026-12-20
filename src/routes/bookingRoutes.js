@@ -6,7 +6,7 @@ router.use(requireAuth);
 router.get('/quote/:cruiseId?', booking.renderQuoteForm);
 router.post('/quote', booking.processQuote);
 router.get('/checkout/:quoteId', booking.renderCheckout);
-router.post('/checkout', booking.requestBooking);
+router.post('/checkout', booking.confirmBooking);
 router.get('/confirmation/:bookingRef', booking.renderConfirmation);
 router.post('/cancel/:bookingRef', booking.cancelBooking);
 
