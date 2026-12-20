@@ -40,7 +40,7 @@ test('deleting a booking requires a confirmed unpaid reservation on the owner sa
   const sailingId = 'a'.repeat(24);
   const ownerId = 'b'.repeat(24);
   try {
-    jest.spyOn(Booking,'findOne').mockResolvedValue({ _id:'booking', cruiseId:sailingId });
+    jest.spyOn(Booking,'findOne').mockResolvedValue({ _id:'booking', cruiseId:sailingId, status:'confirmed' });
     const scope = jest.spyOn(Cruise,'findOneAndUpdate').mockResolvedValue({ ...sailing(), _id:sailingId });
     jest.spyOn(Booking,'find').mockReturnValue({lean:async()=>[]});
     const update = jest.spyOn(Booking,'updateOne').mockResolvedValue({modifiedCount:0});

@@ -167,7 +167,7 @@ exports.setCapacity = async (req, res, next) => {
     if (status !== 409) return res.sendStatus(status);
     return res.status(409).render('error', {
       title: 'Capacity could not be saved',
-      message: 'Refresh the fleet dashboard. Capacity must cover confirmed guests and fit the remaining cabins on an active sailing.'
+      message: 'Refresh the fleet dashboard. Capacity must cover confirmed guests and active holds and fit the remaining cabins on an active sailing.'
     });
   } catch (error) { next(error); }
 };

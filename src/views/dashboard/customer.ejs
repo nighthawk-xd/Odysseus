@@ -19,6 +19,7 @@
     <article class="trip-panel" data-status="<%= b.status %>" data-trip="<%= b.bookingRef %> <%= b.cruiseId?.title || 'Archived cruise' %>">
       <p><%= b.status === 'requested' ? 'Awaiting approval' : b.ownerCancelledAt ? 'Cancelled by operator' : b.status %> &middot; <%= b.bookingRef %></p>
       <h2><%= b.cruiseId?.title || 'Archived cruise' %></h2>
+      <% if (b.status === 'requested' && b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
       <% if (b.status === 'confirmed' && b.cabinType.cabinNumber) { %>
         <strong class="assigned">Cabin <%= b.cabinType.cabinNumber %></strong>
       <% } %>

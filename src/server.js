@@ -156,6 +156,9 @@ async function startServer() {
     console.log('[Odysseus Engine] Initializing database connection...');
     await connectDB();
     await require('./models/Booking').createIndexes();
+    const { expireHolds } = require('./services/inventory');
+    await expireHolds();
+    setInterval(() => expireHolds().catch(err => console.error('Hold cleanup failed', err.name)), 60000).unref();
 
     app.listen(PORT, () => console.log('Odysseus listening on port', PORT));
   } catch {

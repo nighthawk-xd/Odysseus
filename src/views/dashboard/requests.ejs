@@ -6,10 +6,12 @@
   <div class="request-list">
     <% for (const b of pending) {
       const sailing = fleet.get(String(b.cruiseId._id));
-      const available = fits(sailing, b.cabinType.id, b.passengers.length);
+      const available = b.holdUntil ? b.holdUntil > new Date() && sailing.status === 'active' && sailing.departureDate > new Date()
+        : fits(sailing, b.cabinType.id, b.passengers.length);
     %>
       <article class="trip-panel" id="<%= b.bookingRef %>">
         <div class="fare"><strong><%= b.bookingRef %></strong><span><%= sailing.seatsLeft %> seats available</span></div>
+        <% if (b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
         <h3><%= sailing.title %></h3>
         <p><%= sailing.ship %> &middot; <%= formatDate(sailing.departureDate) %><br><%= b.cabinType.name %></p>
         <p><%= b.customerDetails.firstName %> <%= b.customerDetails.lastName %><br><%= b.customerDetails.email %></p>
@@ -51,7 +53,7 @@
       <div><strong><%= b.bookingRef %></strong> &middot; <%= b.ownerCancelledAt ? 'Cancelled by operator' : b.status %>
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %> &middot; <%= b.customerDetails.email %></p>
       </div>
-      <div><strong><%= b.cabinType.cabinNumber ? 'Released cabin ' + b.cabinType.cabinNumber : b.cabinType.name %></strong>
+      <div><strong><%= b.ownerCancelledAt && b.cabinType.cabinNumber ? 'Released cabin ' + b.cabinType.cabinNumber : b.cabinType.name %></strong>
         <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus %></p>
       </div>
     </article>

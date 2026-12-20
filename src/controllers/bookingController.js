@@ -148,21 +148,21 @@ exports.requestBooking = async (req, res, next) => {
     const quote = await ownedQuote(req, quoteId);
     if (!quote?.cruiseId) return res.sendStatus(404);
     const cruise = quote.cruiseId;
-    await inventory.loadAvailability([cruise]);
-    if (!inventory.fits(cruise, quote.cabinType.id, quote.passengers.length)) {
-      return res.status(409).render('error', { title: 'Sailing unavailable', message: 'Please select another departure.' });
-    }
     const [firstName, ...rest] = req.user.name.trim().split(/\s+/);
-    // A unique quote index keeps double submissions from creating a second request.
-    const booking = await Booking.findOneAndUpdate({ quoteId, userId }, {
-      $setOnInsert: {
-        bookingRef: generateBookingRef(), cruiseId: cruise._id, cabinType: quote.cabinType,
-        customerDetails: { firstName, lastName: rest.join(' '), email: req.user.email, phone: req.user.phone },
-        passengers: quote.passengers, optionalServices: quote.optionalServices,
-        promoCode: quote.promoCode, pricingBreakdown: quote.pricing,
-        status: 'requested', paymentStatus: 'pending', specialRequests
-      }
-    }, { upsert: true, returnDocument: 'after', runValidators: true });
+    const booking = await inventory.reserve({
+      quoteId, userId, bookingRef:generateBookingRef(), cruiseId:cruise._id, cabinType:quote.cabinType,
+      customerDetails:{ firstName, lastName:rest.join(' '), email:req.user.email, phone:req.user.phone },
+      passengers:quote.passengers, optionalServices:quote.optionalServices,
+      promoCode:quote.promoCode, pricingBreakdown:quote.pricing, specialRequests
+    });
+    if (typeof booking === 'number') {
+      return res.status(booking).render('error', {
+        title:'Could not reserve this cabin',
+        message:'Availability may have changed. Refresh the sailing to check the remaining seats or choose another cruise.',
+        retryCruise:cruise._id
+      });
+    }
+    if (booking.status !== 'requested') return res.redirect(303, '/booking/confirmation/' + booking.bookingRef);
     return submitted(res, 'checkout', booking.bookingRef);
   } catch (error) { next(error); }
 };
@@ -197,12 +197,8 @@ exports.renderConfirmation = async (req, res) => {
  */
 exports.cancelBooking = async (req, res, next) => {
   try {
-    const owner = req.user.role === 'admin' ? {} : { userId: req.user._id };
-    const booking = await Booking.findOneAndUpdate(
-      { bookingRef: req.params.bookingRef, status: 'requested', ...owner },
-      { $set: { status: 'cancelled' } }
-    );
-    if (!booking) return res.status(409).render('error', {
+    const result = await inventory.withdraw(req.params.bookingRef, req.user._id);
+    if (result !== 303) return res.status(409).render('error', {
       title: 'Cannot withdraw request', message: 'Only pending requests can be withdrawn here.'
     });
     return submitted(res, 'cancel');

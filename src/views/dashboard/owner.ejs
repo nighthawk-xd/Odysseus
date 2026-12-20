@@ -7,13 +7,13 @@
   <%- include('requests') %>
   <section id="capacity">
     <h2>Manage capacity</h2>
-    <p>Only confirmed travelers count toward the limit. If no one has booked, set the limit to zero to pause requests.</p>
+    <p>Seats on hold count toward the limit. Set the limit to zero to pause requests when all seats are free.</p>
     <div class="request-list">
       <% for (const c of cruises) { %>
         <article class="trip-panel" id="capacity-<%= c.id %>">
           <h3><%= c.title %></h3>
           <p><%= c.ship %> &middot; <%= formatDate(c.departureDate) %></p>
-          <strong><%= c.seatsLeft %> of <%= c.totalCapacity %> seats available &middot; <%= c.seatsBooked %> booked</strong>
+          <strong><%= c.seatsLeft %> of <%= c.totalCapacity %> seats available &middot; <%= c.seatsBooked - c.seatsHeld %> confirmed &middot; <%= c.seatsHeld %> on hold</strong>
           <meter aria-label="Seats booked" min="0" max="<%= c.totalCapacity || 1 %>" value="<%= c.seatsBooked %>"></meter>
           <form class="decision" method="post" action="/dashboard/owner/capacity">
             <input hidden name="company_website" autocomplete="off">

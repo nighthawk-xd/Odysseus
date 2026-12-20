@@ -1,7 +1,7 @@
 const messages = {
   register: ['Your account is ready.', 'You are signed in. Browse cruises or open your dashboard.', '/dashboard/customer', 'Open my dashboard'],
   quote: ['Your quote is ready.', 'Check the price before you request a cabin. Quotes last up to 24 hours.'],
-  checkout: ['Request sent', 'Check My trips for the operator’s decision and your cabin number if approved. You haven’t been charged.'],
+  checkout: ['Request sent', 'Your cabin and seats are on hold for up to 24 hours. Check My trips for the deadline and the operator’s decision.'],
   cancel: ['Your request was withdrawn.', 'You can check the status in My trips.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
   remove: ['Sailing archived', 'Travelers can no longer request cabins on this sailing.'],

@@ -2,13 +2,15 @@
 
 Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJS, and MongoDB through Mongoose. Travelers can compare itineraries and calculate a quote by cabin, passenger age, optional services, and promo code. Fleet owners manage listings, and administrators manage accounts and promotions.
 
-**Reservations:** Sign in, review the fare and submit a request to the cruise operator. Requests appear under My trips. Pending requests leave capacity unchanged. In the Fleet Portal, the sailing owner can approve or reject each request. Approval assigns one cabin to the party and reserves one place per traveler. Customers see the cabin number under My trips. Customers can print their ticket or save it as a PDF. No payment is collected. Deleting a confirmed unpaid booking in My fleet releases its seats and cabin. The cancelled ticket remains in My trips.
+A quote leaves availability unchanged. Submitting a request holds one cabin and a seat for every traveler until the operator responds, 24 hours pass, or the ship departs, whichever comes first. If the whole group no longer fits, checkout returns HTTP 409. Retrying the same quote returns the original reservation.
 
-Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
+Approval converts the hold into a confirmed booking. Customers can print the ticket from My trips. Rejection, withdrawal, expiry and operator cancellation release the cabin and seats. Cancelled tickets remain in My trips. The app does not collect payments.
+
+Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and active holds and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
 
 ## Quick start
 
-Use Node.js 22 or 24, npm, and a local MongoDB instance or Atlas database.
+Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 
 1. Clone the repository and install the locked dependencies.
 
@@ -35,6 +37,7 @@ Use Node.js 22 or 24, npm, and a local MongoDB instance or Atlas database.
 | `npm run dev` | Start the server and reload it when files change |
 | `npm start` | Start the server using the current environment |
 | `npm test` | Run the Jest and Supertest suites |
+| `npm run test:inventory` | Race six customer checkouts against two seats in an isolated temporary database on local MongoDB |
 | `npm run seed` | Populate an empty development database with demo data |
 
 ## Project layout

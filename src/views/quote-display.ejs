@@ -12,7 +12,7 @@
   <% } %>
   <div class="fare">Taxes and fees <span><%= formatCurrency(quote.pricing.taxAmount) %></span></div>
   <div class="fare"><strong>Estimated total</strong><strong><%= formatCurrency(quote.pricing.grandTotal) %></strong></div>
-  <p>The operator assigns your cabin if they approve your request. You won’t be charged when you submit it.</p>
+  <p>A quote does not hold seats. Submit your request to hold one cabin and all seats for up to 24 hours while the operator reviews it. No payment is taken.</p>
   <form method="post" action="/booking/checkout">
     <input hidden name="company_website" autocomplete="off">
     <input type="hidden" name="quoteId" value="<%= quote._id %>">
