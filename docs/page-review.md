@@ -24,6 +24,9 @@ Voyage rows reflect the local catalog used for verification. Production titles a
 | /register | Create an account \| Odysseus | Create an Odysseus account to organise your cruise bookings. | No |
 | /thank-you | Thank you \| Odysseus | Your submission was received. Review what happens next. | No |
 | /privacy | Privacy policy \| Odysseus | Learn how Odysseus handles account, quote and booking information and your analytics choice. | Yes |
+| /booking/pay/:quoteId | Choose payment method \| Odysseus | Review your fare and select a demo payment method. | No |
+| /booking/wallet | My wallet \| Odysseus | Add demo funds and view your wallet activity. | No |
+| /booking/verify/:id | Verify payment \| Odysseus | Confirm your simulated payment with a one-time code. | No |
 | /booking/checkout/:quoteId | Your cruise quote \| Odysseus | Review passenger fares, optional services and the estimated total. | No |
 | /booking/confirmation/:bookingRef | Reservation details \| Odysseus | View your cruise ticket, cabin number and seat assignments. | No |
 | /dashboard/customer | My trips \| Odysseus | View your cruise bookings, find your cabin number and print your tickets. | No |

@@ -141,19 +141,21 @@ exports.renderCheckout = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-exports.confirmBooking = async (req, res, next) => {
-  const { quoteId, specialRequests } = req.body;
+exports.confirmBooking = async (req, res, next, quote, payment) => {
+  const quoteId = quote.id;
   const userId = req.user._id;
   try {
-    const quote = await ownedQuote(req, quoteId);
-    if (!quote?.cruiseId) return res.sendStatus(404);
     const cruise = quote.cruiseId;
     const [firstName, ...rest] = req.user.name.trim().split(/\s+/);
     const booking = await inventory.reserve({
       quoteId, userId, bookingRef:generateBookingRef(), cruiseId:cruise._id, cabinType:quote.cabinType,
       customerDetails:{ firstName, lastName:rest.join(' '), email:req.user.email, phone:req.user.phone },
       passengers:quote.passengers, optionalServices:quote.optionalServices,
-      promoCode:quote.promoCode, pricingBreakdown:quote.pricing, specialRequests
+      promoCode:quote.promoCode, pricingBreakdown:quote.pricing,
+      paymentStatus:'demo_paid', paymentDetails:{
+        method:payment.method, paidAt:new Date(), amountCents:payment.amountCents,
+        transactionId:'DEMO-' + payment.id
+      }
     });
     if (typeof booking === 'number') {
       return res.status(booking).render('error', {

@@ -1,4 +1,5 @@
 const { User, Booking, Cruise, Review, Quote } = require('../models');
+const DemoPayment = require('../models/DemoPayment');
 const Session = require('../models/Session');
 const sessions = require('../services/sessions');
 
@@ -66,6 +67,7 @@ exports.remove = async (req, res, next) => {
 
     const userId = user._id;
     await Promise.all([
+      DemoPayment.deleteMany({ userId }),
       Session.deleteMany({ userId }), Quote.deleteMany({ userId }), Review.deleteMany({ userId }),
       Cruise.updateMany({ ownerId: userId, status: 'archived' }, { $unset: { ownerId: 1 } }),
       Booking.updateMany({ userId }, {

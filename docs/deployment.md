@@ -18,7 +18,7 @@ Set secrets in the host's environment settings. Grant the app's Atlas user read/
 
 - Check that HTTP redirects to the HTTPS origin and that `/health` responds. A TLS-terminating proxy must overwrite forwarded headers; trusting the wrong proxy can cause redirect loops or incorrect client IPs.
 - Open `/robots.txt` and `/sitemap.xml`. Check that URLs use the deployed domain and that a made-up URL returns 404.
-- Sign in, review a quote and select Confirm booking. Verify that the ticket appears immediately with a cabin and one seat per traveler. Open the same ticket from My trips. No payment is collected.
+- Sign in, review a quote and select Continue to payment. Choose a simulated method and enter the on-screen OTP. This demo can reserve inventory and must only be used for test sailings. Verify that the ticket appears immediately with a cabin and one seat per traveler. Open the same ticket from My trips. No payment is collected.
 - Rate limits run per Node process. If deploying multiple instances, enforce a shared limit at the ingress or use a shared store.
 
 ## Privacy, analytics, and content

@@ -41,8 +41,14 @@ test('concurrent checkout on a sailing with two places left', async t => {
     passengers:Array.from({length:size}, () => ({name:'Guest',age:30})),
     pricing:{baseGrossTotal:100*size,grandTotal:112*size}
   })));
-  const submit = quote => request(app).post('/booking/checkout')
-    .set('Authorization',auth(customers.find(u=>u._id.equals(quote.userId)))).type('form').send({quoteId:quote.id});
+  const submit = async (quote, client = request(app)) => {
+    const token = auth(customers.find(u=>u._id.equals(quote.userId)));
+    const result = await client.post('/booking/pay').set('Authorization',token)
+      .type('form').send({quoteId:quote.id,method:'card'}).expect(303);
+    const challengeId = result.headers.location.split('/').pop();
+    const { code } = await require('../src/models/DemoPayment').findById(challengeId);
+    return client.post('/booking/checkout').set('Authorization',token).type('form').send({challengeId,code});
+  };
   const decide = (b,decision) => request(app).post('/dashboard/owner/decision')
     .set('Authorization',auth(owner)).type('form').send({bookingRef:b.bookingRef,decision,reason:'Maintenance'});
   const remaining = async n => {
@@ -51,7 +57,7 @@ test('concurrent checkout on a sailing with two places left', async t => {
     assert.equal((await Cruise.findById(sailing.id)).capacityLeft,n);
   };
   const race = async (list,winners) => {
-    const results = await Promise.all(list.map(submit));
+    const results = await Promise.all(list.map(q=>submit(q)));
     assert.deepEqual(results.map(r=>r.status).sort(),list.map((_,i)=> i < winners ? 303 : 409));
     return Booking.find({status:'confirmed'});
   };
@@ -59,7 +65,7 @@ test('concurrent checkout on a sailing with two places left', async t => {
   const pairs = await quotes(2);
   const [booking] = await race(pairs,1);
   assert.equal(booking.holdUntil,undefined);
-  assert.equal(booking.paymentStatus,'pending');
+  assert.equal(booking.paymentStatus,'demo_paid');
   assert.equal(await Booking.countDocuments(),1);
   assert.deepEqual([...booking.seatNumbers],[1,2]);
   assert.equal(booking.cabinType.cabinNumber,'OCEANVIEW-001');
@@ -80,7 +86,7 @@ test('concurrent checkout on a sailing with two places left', async t => {
 
   const singles = await quotes(1);
   const confirmed = await race(singles,2);
-  await submit(pairs.find(q=>!q._id.equals(booking.quoteId))).expect(409).expect(/Check availability/);
+  assert.equal((await submit(pairs.find(q=>!q._id.equals(booking.quoteId)))).status,409);
   assert.equal(confirmed.length,2);
   assert.equal(new Set(confirmed.flatMap(b=>b.seatNumbers)).size,2);
   assert.equal(new Set(confirmed.map(b=>b.cabinType.cabinNumber)).size,2);
@@ -97,10 +103,9 @@ test('concurrent checkout on a sailing with two places left', async t => {
   await remaining(0);
   const client = request.agent(app);
   const token = auth(customers[0]);
-  await client.post('/booking/checkout').set('Authorization',token)
-    .type('form').send({quoteId:quote.id}).expect(303).expect('Location','/thank-you');
+  assert.equal((await submit(quote,client)).headers.location,'/thank-you');
   await client.get('/thank-you').set('Authorization',token).expect(200)
-    .expect(/Cruise ticket/).expect(/Seat 1/).expect(/No payment taken/);
+    .expect(/Cruise ticket/).expect(/Seat 1/).expect(/Demo payment complete/);
   await client.get('/dashboard/customer').set('Authorization',token)
     .expect(200).expect(/View ticket/);
 });

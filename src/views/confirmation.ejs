@@ -55,7 +55,12 @@
         <div><small>Booking reference</small><strong><%= booking.bookingRef %></strong></div>
         <div><small><%= released ? 'Original fare' : 'Total fare' %></small><strong><%= formatCurrency(booking.pricingBreakdown.grandTotal) %></strong></div>
       </div>
-      <p><%= booking.paymentStatus === 'pending' ? 'No payment taken' : 'Payment ' + booking.paymentStatus %></p>
+      <% if (booking.paymentStatus.startsWith('demo_')) { %>
+        <p>Demo payment <%= booking.paymentStatus === 'demo_paid' ? 'complete' : 'refunded' %> &middot; <%= booking.paymentDetails.method.toUpperCase() %></p>
+        <small style="overflow-wrap:anywhere"><%= booking.paymentDetails.transactionId %></small>
+      <% } else { %>
+        <p><%= booking.paymentStatus === 'pending' ? 'No payment taken' : 'Payment ' + booking.paymentStatus %></p>
+      <% } %>
       <% if (confirmed) { %><p>This ticket records your Odysseus reservation. Contact the cruise line for boarding documents.</p><% } %>
     </div>
   </article>

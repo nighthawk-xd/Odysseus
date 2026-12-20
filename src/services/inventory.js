@@ -141,7 +141,8 @@ async function release(booking, cruise, prior, lock, reason) {
   const changes = { status:'cancelled' };
   if (booking.status === 'confirmed') {
     filter.status = 'confirmed';
-    filter.paymentStatus = 'pending';
+    filter.paymentStatus = booking.paymentStatus === 'demo_paid' ? 'demo_paid' : 'pending';
+    if (filter.paymentStatus === 'demo_paid') changes.paymentStatus = 'demo_refunded';
     Object.assign(changes, cancellation(cruise, reason, 'booking'));
   }
   const result = await Booking.updateOne(filter, {$set:changes});
@@ -181,9 +182,11 @@ async function deleteBooking(bookingRef, ownerId, reason) {
 // Archive first to stop sales. Retry unfinished cancellations after a restart.
 // The status filter preserves previous cancellations and acknowledged notices.
 async function finishCancellation(cruise) {
-  await Booking.updateMany({
-    cruiseId: cruise._id, status: { $in:['requested','confirmed'] }
-  }, { $set: cancellation(cruise, cruise.archiveReason, 'sailing', cruise.archivedByRole, cruise.archivedAt) });
+  const filter = { cruiseId: cruise._id, status: { $in:['requested','confirmed'] } };
+  const changes = cancellation(cruise, cruise.archiveReason, 'sailing', cruise.archivedByRole, cruise.archivedAt);
+  await Booking.updateMany({ ...filter, paymentStatus:'demo_paid' },
+    { $set: { ...changes, paymentStatus:'demo_refunded' } });
+  await Booking.updateMany(filter, { $set: changes });
   await Cruise.updateOne({ _id:cruise._id, cancellationPending:true },
     { $set:{capacityLeft:cruise.totalCapacity}, $unset:{cancellationPending:1} });
 }

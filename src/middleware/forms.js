@@ -40,13 +40,17 @@ const schemas = {
     confirmPassword: text(128)
   },
   quote: { cruiseId: id, cabinTypeId: code, passengerCount: number(1,6,true), passengerNames: many(text(),6), passengerAges: many(number(0,120,true),6), services: optional(many(service,4)), promoCode: optional(code) },
-  checkout: { quoteId: id, specialRequests: optional(text(1500)) },
+  pay: { quoteId:id, method:one('upi','card','wallet') },
+  topup: { quoteId:optional(id), method:one('upi','card'), amount:v => number(1,100000)(v) && /^\d{1,6}(?:\.\d{1,2})?$/.test(v) },
+  resend: { challengeId:id },
+  checkout: { challengeId:id, code:matches(/^\d{6}$/) },
   create: { title:text(180), cruiseLine:text(), ship:text(), destination:one('Caribbean','Mediterranean','Alaska','Northern Europe','Bahamas','Greek Isles'), departurePort:text(), arrivalPort:optional(text()), departureDate:day, nights:number(1,365,true), basePrice:number(100,1e7), totalCapacity:number(10,100000,true), overview:optional(text(6000)), imageUrl:optional(uri), imageDescription:optional(text(200)) },
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
   role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{ reason: text(500) },
   readNotices: { references: many(matches(/^ODY-[A-Z0-9]{6}$/), 20) }
 };
 const post = {
+  '/booking/pay':'pay', '/booking/wallet':'topup', '/booking/resend':'resend',
   '/account/notices/read':'readNotices',
   '/account':'profile', '/account/sessions':'sessionCleanup', '/account/delete':'accountDelete',
   '/account/password':'passwordChange','/auth/refresh':'refresh', '/dashboard/owner/capacity':'capacity', '/dashboard/owner/decision':'decision', '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
@@ -67,11 +71,11 @@ module.exports = function guardForm(req, res, next) {
   if (!kind) return next();
   const api = kind.startsWith('api');
   const reject = (status,message) => api ? res.status(status).json({success:false,message}) : res.status(status).type('text').send(message);
-  const bucket = (kind === 'search' || kind === 'apiCatalog') ? 'search' : ['login','register','passwordChange','accountDelete'].includes(kind) ? 'auth' : kind === 'refresh' ? 'refresh' : 'submit';
+  const bucket = ['pay','topup','checkout','resend'].includes(kind) ? 'payments' : (kind === 'search' || kind === 'apiCatalog') ? 'search' : ['login','register','passwordChange','accountDelete'].includes(kind) ? 'auth' : kind === 'refresh' ? 'refresh' : 'submit';
   const key = bucket + ':' + req.ip;
   const count = (counts.get(key) || 0) + 1;
   counts.set(key,count);
-  if (count > {search:90,auth:15,refresh:30,submit:30}[bucket]) {
+  if (count > {payments:60,search:90,auth:15,refresh:30,submit:30}[bucket]) {
     res.set('Retry-After','60');
     return reject(429,'Too many requests. Please try again in a minute.');
   }

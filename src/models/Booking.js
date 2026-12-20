@@ -71,13 +71,14 @@ const BookingSchema = new mongoose.Schema({
   seatNumbers: { type: [Number], default: undefined },
   paymentStatus: {
     type: String,
-    enum: ['pending', 'paid', 'failed', 'refunded'],
+    enum: ['pending', 'paid', 'failed', 'refunded', 'demo_paid', 'demo_refunded'],
     default: 'pending',
   },
   paymentDetails: {
     method: { type: String, default: '' },
     transactionId: { type: String, default: '' },
     paidAt: Date,
+    amountCents: Number,
     cardLast4: { type: String, default: '' },
     cardBrand: { type: String, default: '' },
   },

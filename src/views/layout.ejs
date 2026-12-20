@@ -58,6 +58,7 @@
               <% if (currentUser.role === 'admin') { %><a class="mobile-portal" href="/dashboard/admin">Admin</a><% } %>
               <% if (currentUser.role === 'owner') { %><a class="mobile-portal" href="/dashboard/owner">My fleet</a><% } %>
               <a href="/dashboard/customer">My trips</a>
+              <a href="/booking/wallet">Wallet</a>
               <a href="/cruises#saved">Saved cruises</a>
               <%- include('account-links') %>
               <form action="/logout" method="post">

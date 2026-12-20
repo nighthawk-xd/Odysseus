@@ -1,0 +1,28 @@
+<% const topup = payment.kind === 'topup';
+const back = topup ? '/booking/wallet' + (payment.quoteId ? '?quote=' + payment.quoteId : '') : '/booking/pay/' + payment.quoteId; %>
+<section class="pay-grid pay-verify">
+  <div class="pay-overview">
+    <small>Demo &middot; <%= payment.method.toUpperCase() %></small>
+    <h1><%= topup ? 'Wallet top-up' : 'Cruise payment' %></h1>
+    <strong><%= formatCurrency(payment.amountCents/100) %></strong>
+    <p>Use the code shown here. No SMS is sent and no real money moves.</p>
+    <a href="<%= back %>">Change payment method</a>
+  </div>
+  <div class="pay-box">
+    <div class="pay-code">Demo OTP <strong><%= payment.code %></strong></div>
+    <form class="pay-fields" method="post" action="/booking/checkout">
+      <input hidden name="company_website" autocomplete="off">
+      <input type="hidden" name="challengeId" value="<%= payment.id %>">
+      <label for="demo-code">Enter the six digits above</label>
+      <input id="demo-code" name="code" type="text" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+      <% if (payment.attempts) { %><p role="alert">Incorrect code. Attempts left &middot; <%= 5-payment.attempts %></p><% } %>
+      <button class="btn btn-primary"><%= topup ? 'Add to wallet' : 'Pay and book' %> &middot; <%= formatCurrency(payment.amountCents/100) %></button>
+    </form>
+    <form method="post" action="/booking/resend">
+      <input hidden name="company_website" autocomplete="off">
+      <input type="hidden" name="challengeId" value="<%= payment.id %>">
+      <small>Codes expire after 5 minutes.</small>
+      <button class="pay-resend">Generate a new OTP</button>
+    </form>
+  </div>
+</section>

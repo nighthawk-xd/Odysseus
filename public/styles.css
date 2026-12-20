@@ -817,3 +817,28 @@ summary { cursor:pointer; font-weight:600 }
   @keyframes notice-in { from { transform:translateY(-10px) } }
 }
 .cancel-flash .reason span { display:block; font-weight:700; color:#6e433c }
+
+/* Demo checkout */
+.pay-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:20px; width:min(94%,940px); margin:clamp(42px,8vw,100px) auto; color:#f1f6fb }
+.pay-overview,.pay-box,.pay-fields { display:grid; gap:18px; align-content:center; min-width:0 }
+.pay-overview,.pay-box { padding:clamp(20px,3vw,36px); background:#10253a; border:1px solid #345268; border-radius:20px; overflow-wrap:anywhere }
+.pay-overview { background:radial-gradient(ellipse at 110% 5%,#146963,transparent 65%),#092136 }
+.pay-grid h1,.pay-grid h2,.pay-methods legend { font:700 1.38rem/1.35 var(--font-body); letter-spacing:normal; color:white }
+.pay-overview strong { display:block; font-size:clamp(1.7rem,4vw,2.5rem); line-height:1.25; font-variant-numeric:tabular-nums }
+.pay-grid small { display:block; font-size:.86rem; font-weight:500; color:#bbcfdd }
+.pay-overview > small { text-transform:uppercase; letter-spacing:.14em; color:#99ebd9 }
+.pay-grid a:not(.btn),.pay-resend { color:#9be8de; font:600 .94rem var(--font-body); cursor:pointer; text-decoration:underline; text-underline-offset:4px }
+.pay-resend { background:none; border:0; margin-top:10px }
+.pay-methods { min-width:0; padding:0; border:0 }
+.pay-methods label,.pay-code { display:flex; align-items:center; gap:14px; border:1px solid #406078; padding:16px; border-radius:12px; margin-top:12px; font-weight:700; cursor:pointer }
+.pay-methods label:has(:checked),.pay-code { background:#103c45; border-color:#72dfcc }
+.pay-methods label:has(:disabled) { opacity:.72; cursor:default }
+.pay-methods input { margin-left:auto; width:20px; height:20px; accent-color:#6cdec6; flex:none }
+.pay-methods svg { flex:none; color:#9be8de }
+.pay-code { justify-content:space-between; cursor:text; flex-wrap:wrap; margin:0 }
+.pay-code strong,#demo-code { letter-spacing:.18em; font-size:1.4rem; font-variant-numeric:tabular-nums }
+#demo-code,#load-amount { width:100%; min-width:0; padding:12px; color:#10253a; background:white; border-radius:10px; border:1px solid #899bac; font-weight:700 }
+#load-amount { font-size:1.2rem }
+.pay-grid .btn { white-space:normal; text-align:center }
+.pay-history { grid-column:1/-1 }
+@media(max-width:720px) { .pay-grid { grid-template-columns:100%; margin:32px auto } }

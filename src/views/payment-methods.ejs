@@ -1,0 +1,23 @@
+<input hidden name="company_website" autocomplete="off">
+<% if (quote) { %><input type="hidden" name="quoteId" value="<%= quote.id %>"><% } %>
+<fieldset class="pay-methods">
+  <legend>Payment method</legend>
+  <% const methods = [
+    ['upi', 'UPI', 'traveller@demo', 'M6 4l7 8-7 8M13 4l7 8-7 8'],
+    ['card', 'Debit or credit card', 'Demo card ending in 4242', 'M2 5h20v14H2zM2 10h20M6 15h3']
+  ];
+  if (!topup) methods.push(['wallet','Odysseus wallet',formatCurrency(balance/100) + ' available','M20 8H3V5l15-2v5M3 8v13h17V8M21 12h-6v5h6z']);
+  for (const [value,title,hint,path] of methods) { %>
+    <label>
+      <svg width="26" height="26" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="<%= path %>"/></svg>
+      <span><%= title %><small><%= hint %></small></span>
+      <input type="radio" name="method" value="<%= value %>" required
+        <%= value === 'wallet' && balance < due ? 'disabled' : '' %>
+        <%= value === (!topup && balance >= due ? 'wallet' : 'upi') ? 'checked' : '' %>>
+    </label>
+  <% } %>
+</fieldset>
+<% if (!topup && balance < due) { %>
+  <a href="/booking/wallet?quote=<%= quote.id %>">Add <%= formatCurrency((due-balance)/100) %> to pay by wallet</a>
+<% } %>
+<button class="btn btn-primary">Get demo OTP</button>

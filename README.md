@@ -4,9 +4,15 @@ Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJ
 
 A quote leaves availability unchanged. Checkout confirms the entire party in one cabin and assigns a seat to each traveler. If the group no longer fits, checkout returns HTTP 409. Submitting the same quote again returns the original booking.
 
-Customers can print their ticket at checkout or in My trips. The app does not collect payments. Operator cancellation releases the cabin and seats and leaves a cancelled ticket in My trips.
+Customers can print their ticket at checkout or in My trips. All payments are simulated in USD. Operator cancellation releases the cabin and seats and leaves a cancelled ticket in My trips.
 
 Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
+
+## Demo payments
+
+Open Account > Wallet to add demo funds using a fictional card or UPI account. At checkout, choose either method or spend your wallet balance. Enter the six-digit code shown on the page within five minutes. Five incorrect attempts invalidate the code. No SMS, banking service or real payment is involved.
+
+Only a confirmed booking debits the wallet. Cancelling a booking or a future sailing reverses the demo payment to the original method. Demo bookings use inventory, so keep this checkout on test sailings.
 
 ## Cancellations
 
@@ -58,6 +64,7 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 | `npm run test:cancellations` | Check reasons, notices and sailing cancellations in an isolated local database |
 | `npm run test:account` | Check profiles, sessions and account deletion in an isolated database on local MongoDB |
 | `npm run test:auth` | Check token expiry, rotation, replay and revocation in an isolated database on local MongoDB |
+| `npm run test:payments` | Check OTP expiry, wallet spending and refunds in an isolated local database |
 | `npm run test:inventory` | Race six customer checkouts against two seats in an isolated temporary database on local MongoDB |
 | `npm run seed` | Populate an empty development database with demo data |
 

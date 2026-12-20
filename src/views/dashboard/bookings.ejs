@@ -6,9 +6,9 @@
       <div><strong><%= b.bookingRef %> &middot; Cabin <%= b.cabinType.cabinNumber %></strong>
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %></p>
         <p><%= b.passengers.map(p => p.name).join(', ') %> &middot; <%= b.customerDetails.email %></p>
-        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus %></p>
+        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus.replace('_',' ') %></p>
       </div>
-      <% if (b.paymentStatus === 'pending') { %>
+      <% if (['pending','demo_paid'].includes(b.paymentStatus)) { %>
         <%- include('cancel-form', { booking:b, sailing:b.cruiseId }) %>
       <% } %>
     </article>
@@ -21,7 +21,7 @@
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %> &middot; <%= b.customerDetails.email %></p>
       </div>
       <div><strong><%= b.ownerCancelledAt && b.cabinType.cabinNumber ? 'Released cabin ' + b.cabinType.cabinNumber : b.cabinType.name %></strong>
-        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus %></p>
+        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus.replace('_',' ') %></p>
       </div>
     </article>
   <% } %>

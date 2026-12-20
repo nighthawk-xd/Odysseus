@@ -1,0 +1,23 @@
+<section class="pay-grid">
+  <div class="pay-overview">
+    <small>Odysseus &middot; Demo wallet</small>
+    <h1>Available balance</h1>
+    <strong><%= formatCurrency(balance/100) %></strong>
+    <% if (credit) { %><p role="status"><%= formatCurrency(credit.amountCents/100) %> added via <%= credit.method.toUpperCase() %>.</p><% } %>
+    <p>Use these demo dollars for cruise bookings. They have no cash value.</p>
+    <% if (quote) { %><a class="btn btn-secondary" href="/booking/pay/<%= quote.id %>">Return to checkout</a><% } %>
+  </div>
+  <form class="pay-box" method="post" action="/booking/wallet">
+    <label for="load-amount">Add money (USD)</label>
+    <input id="load-amount" type="number" inputmode="decimal" step="0.01" min="1" max="100000" required name="amount" value="<%= due > balance ? Math.min(100000, Math.max(1,(due-balance)/100)).toFixed(2) : '100.00' %>">
+    <%- include('payment-methods', {topup:true}) %>
+  </form>
+  <section class="pay-box pay-history">
+    <h2>Recent activity</h2>
+    <% if (!entries.length) { %><p>Your top-ups, payments and refunds will appear here.</p><% } %>
+    <% for (const item of entries) { %>
+      <div class="fare"><span><%= item.label %><small><%= formatDate(item.date) %></small></span>
+      <strong><%= item.amount > 0 ? '+' : '' %><%= formatCurrency(item.amount/100) %></strong></div>
+    <% } %>
+  </section>
+</section>

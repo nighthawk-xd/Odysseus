@@ -1,0 +1,13 @@
+<section class="pay-grid">
+  <div class="pay-overview">
+    <small>Demo checkout &middot; USD</small>
+    <h1><%= quote.cruiseId.title %></h1>
+    <p><%= formatDate(quote.cruiseId.departureDate) %><br><%= quote.cabinType.name %> &middot; <%= quote.passengers.length %> aboard</p>
+    <div>Total fare<strong><%= formatCurrency(due/100) %></strong></div>
+    <p>We check cabin availability when you verify payment. No real money moves.</p>
+    <a href="/booking/checkout/<%= quote.id %>">Review fare breakdown</a>
+  </div>
+  <form class="pay-box" method="post" action="/booking/pay">
+    <%- include('payment-methods', {topup:false}) %>
+  </form>
+</section>

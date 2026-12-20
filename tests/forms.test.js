@@ -48,7 +48,7 @@ test('guests must sign in to open a sailing or submit a reservation', async () =
   await request(app).get('/booking/quote/'+id+'?cabin=interior').expect(302)
     .expect('Location','/login?redirect='+encodeURIComponent('/booking/quote/'+id+'?cabin=interior'));
   await request(app).post('/booking/quote').type('form').send(input).expect(401);
-  await request(app).post('/booking/checkout').type('form').send({quoteId:id}).expect(401);
+  await request(app).post('/booking/checkout').type('form').send({challengeId:id,code:'123456'}).expect(401);
   await request(app).get('/booking/checkout/'+id).set('Accept','application/json').expect(401);
 });
 

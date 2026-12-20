@@ -149,7 +149,7 @@ exports.deleteBooking = async (req, res, next) => {
     if (status !== 409) return res.sendStatus(status);
     return res.status(409).render('error', {
         title: 'Could not delete booking',
-        message: 'Refresh My fleet and check the booking status. Only confirmed, unpaid bookings can be deleted.'
+        message: 'Refresh My fleet and check the booking status. Only confirmed bookings with a demo payment or no payment can be deleted.'
       });
   } catch (error) { next(error); }
 };
