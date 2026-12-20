@@ -1,7 +1,7 @@
 {
-  "name": "cruise-booking-system",
+  "name": "odysseus-cruise-booking",
   "version": "1.0.0",
-  "description": "A comprehensive cruise booking and dynamic pricing engine system.",
+  "description": "Cruise catalog and fare calculator built with Express, EJS and Mongoose.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -11,12 +11,11 @@
   },
   "keywords": [
     "cruise",
-    "booking",
-    "pricing",
-    "promo",
-    "sequelize"
+    "express",
+    "ejs",
+    "mongodb",
+    "mongoose"
   ],
-  "author": "",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -35,5 +34,10 @@
   },
   "jest": {
     "testEnvironment": "node"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nighthawk-xd/Odysseus.git"
   }
 }

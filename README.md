@@ -1,28 +1,50 @@
-# Odysseus cruise booking
+# Odysseus
 
-Odysseus uses Node.js, Express, EJS and MongoDB through Mongoose.
+Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJS, and MongoDB through Mongoose. Travelers can compare itineraries and calculate a quote by cabin, passenger age, optional services, and promo code. Fleet owners manage listings, and administrators manage accounts and promotions.
 
-## Run locally
+**Checkout status:** the development checkout simulates a booking. Production supports browsing and quotes. It does not accept payments.
 
-Use Node.js 22. Run `npm ci` and copy `.env.example` to `.env`. Set `MONGODB_URI` to your MongoDB connection string with the application database name in its path. Set `JWT_SECRET` to a random secret. Run `npm start` and open http://localhost:3000.
+## Quick start
 
-## Deploy
+Use Node.js 22 or 24, npm, and a local MongoDB instance or Atlas database.
 
-Configure your Node web service to run `npm ci` for installation and `npm start` for startup. Set `SITE_URL` to the public HTTPS origin and set `NODE_ENV=production`, `MONGODB_URI` and `JWT_SECRET` in its environment settings. Atlas must allow the service's outbound IP and the database user needs read and write access to the application database. The app listens on the host-provided PORT and serves /health.
+1. Clone the repository and install the locked dependencies.
 
-## Development data
+   ```sh
+   git clone https://github.com/nighthawk-xd/Odysseus.git
+   cd Odysseus
+   npm ci
+   ```
 
-Run `npm run seed` only with an empty development database. It creates demo accounts and sample cruises. Production startup never seeds data.
+2. Copy `.env.example` to `.env` in the project root. Use `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS and Linux.
+3. Set `MONGODB_URI` to the database you want to use. The example points to a local database named `odysseus`. Generate a signing secret with the following command and put its output in `JWT_SECRET` in your local environment.
 
-Production serves the catalog and quote builder. Paid checkout stays closed until a payment provider verifies transactions. Use /robots.txt and /sitemap.xml to check the configured origin. The default social card is public/images/odysseus-share.png (1200 ? 630).
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
 
-## Launch settings and verification
+4. Optionally, run `npm run seed` against an **empty development database** before starting the app. It creates sample voyages and demo accounts.
+5. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
-- Set `SITE_URL` to the final HTTPS origin and enable TLS on the hosting service. If TLS terminates at a reverse proxy, set `TRUST_PROXY` to the hosting service's trusted proxy IP addresses or CIDRs. The proxy must overwrite incoming forwarded headers. Without this configuration, the app can redirect a proxied HTTPS request repeatedly.
-- With `NODE_ENV=production`, HTTP requests return a 308 redirect to the configured origin. Verify the deployed certificate, redirect and browser console against the actual domain.
-- The server applies field allowlists, a honeypot and per-IP limits on form routes. Counters are per Node process. For multiple instances, configure shared rate limits at the ingress or use a shared store. Introduce CAPTCHA only if abuse persists.
-- Set `GA4_MEASUREMENT_ID` to the real web-stream ID. The example ID disables collection. The consent banner applies worldwide. Disable **Enhanced measurement** in the GA4 web stream if you only want the explicit page views described in the privacy template. Review the property's retention and sharing settings.
-- In GA4, open **Admin ? Data display ? Events ? Create event**. Create an event named `submission_complete` without code, use `page_view` as the source and match **page_location equals** the exact HTTPS URL ending in `/thank-you`. Turn on **Mark as key event**. Accept analytics and complete a new registration or quote, then open **Reports ? Realtime**. Direct visits without a submission receipt redirect to the homepage. Staff receipts do not load analytics.
-- Review the template at `/privacy` and supply the operator and privacy contact details before launch. The homepage FAQ reads reviewed question-and-answer pairs from `src/config/faq.js`. The homepage and voyage detail pages share the clearly labeled placeholder in `src/views/review-placeholder.ejs`. Replace it with permissioned customer material when available.
+## Commands
 
-[Google Analytics key event setup](https://support.google.com/analytics/answer/12966437)
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the server and reload it when files change |
+| `npm start` | Start the server using the current environment |
+| `npm test` | Run the Jest and Supertest suites |
+| `npm run seed` | Populate an empty development database with demo data |
+
+## Project layout
+
+| Location | Contents |
+| --- | --- |
+| [src/server.js](src/server.js) | Express app, middleware, and startup |
+| [src/routes](src/routes) and [src/controllers](src/controllers) | Page requests, JSON endpoints, and dashboard actions |
+| [src/models](src/models) and [src/services](src/services) | Mongoose models and fare calculations |
+| [src/views](src/views) and [public](public) | EJS pages, styles, browser scripts, and share artwork |
+| [tests](tests) | Pricing, validation, form submission, routing, and discovery tests |
+
+## Deployment and site content
+
+See the [deployment guide](docs/deployment.md) for HTTPS, Atlas access, analytics consent, and launch checks. The [page review](docs/page-review.md) lists titles, descriptions, and indexing settings. Use the [environment template](.env.example) when configuring a new installation. Git ignores the real `.env`.
