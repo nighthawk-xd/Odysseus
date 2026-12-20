@@ -62,16 +62,15 @@ document.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => document.querySelectorAll('.working').forEach(b => {
   b.classList.remove('working'); b.removeAttribute('aria-busy');
 }));
-// Cancellation is committed once the same pointer or key has held for two seconds.
+// Cancellation is committed once the same pointer or key has held for 1.5 seconds.
 for (const button of document.querySelectorAll('.hold-confirm')) {
   const form = button.form;
-  const percent = button.querySelector('.hold-percent');
-  const duration = 2000;
+  const duration = 1500;
   let source = null, start, frame, submitted = false;
 
   function draw(value) {
-    button.style.setProperty('--held', value / 100);
-    percent.textContent = value + '%';
+    const progress = motion.matches ? value : Math.floor(value / 25) * 25;
+    button.style.setProperty('--held', progress + '%');
   }
 
   function reset() {
@@ -90,7 +89,7 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
     if (source === null) return;
     const elapsed = performance.now() - start;
     if (elapsed < duration) {
-      draw(Math.floor(elapsed * 100 / duration));
+      draw(elapsed * 100 / duration);
       frame = requestAnimationFrame(tick);
       return;
     }

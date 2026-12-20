@@ -1,5 +1,6 @@
-<button class="hold-confirm" type="button" disabled aria-label="<%= action %>. Hold for 2 seconds">
-  <span>Hold 2s to <%= action.toLowerCase() %></span>
-  <span class="hold-percent" aria-hidden="true">0%</span>
+<% const prompt = 'Hold 1.5s to ' + action.toLowerCase(); %>
+<button class="hold-confirm" type="button" disabled aria-label="<%= action %>. Hold for 1.5 seconds">
+  <span><%= prompt %></span>
+  <span class="hold-fill" aria-hidden="true"><%= prompt %></span>
 </button>
 <noscript>Enable JavaScript to hold and confirm this action.</noscript>
