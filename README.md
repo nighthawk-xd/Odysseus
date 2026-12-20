@@ -12,7 +12,7 @@ Owners can adjust the passenger limit under Manage capacity. The limit must cove
 
 Open Account > Wallet to add demo funds using a fictional card or UPI account. At checkout, choose either method or spend your wallet balance. Enter the six-digit code shown on the page within five minutes. Five incorrect attempts invalidate the code. No SMS, banking service or real payment is involved.
 
-Only a confirmed booking debits the wallet. Cancelling a booking or a future sailing reverses the demo payment to the original method. Demo bookings use inventory, so keep this checkout on test sailings.
+Only a confirmed booking debits the wallet. An operator cancellation reverses the full demo payment to the original method. Travelers can cancel from My trips or their ticket before departure. Their refund goes only to the app wallet, including for card and UPI payments. More than five days earns 90%, over 24 hours through five days earns 50%, and 24 hours or less earns 10%. Demo bookings use inventory, so keep this checkout on test sailings.
 
 ## Cancellations
 

@@ -12,18 +12,20 @@ const retry = (res, message) => res.status(409).render('error', { title: 'Paymen
 async function wallet(userId) {
   const [credits, fares] = await Promise.all([
     Payment.find({ userId, kind: 'topup', creditedAt: { $exists: true } }).lean(),
-    Booking.find({ userId, 'paymentDetails.method': 'wallet',
+    Booking.find({ userId, $or: [{ 'paymentDetails.method': 'wallet' }, { customerCancelledAt: { $exists: true } }],
       paymentStatus: { $in: ['demo_paid', 'demo_refunded'] }
-    }).select('bookingRef paymentDetails paymentStatus ownerCancelledAt').lean()
+    }).select('bookingRef paymentDetails paymentStatus ownerCancelledAt customerCancelledAt walletRefundCents').lean()
   ]);
   const entries = credits.map(p => ({
     label: 'Added via ' + p.method.toUpperCase(), date: p.creditedAt, amount: p.amountCents
   }));
   for (const b of fares) {
     const { amountCents, paidAt } = b.paymentDetails;
-    entries.push({ label: b.bookingRef, date: paidAt, amount: -amountCents });
+    if (b.paymentDetails.method === 'wallet') {
+      entries.push({ label: b.bookingRef, date: paidAt, amount: -amountCents });
+    }
     if (b.paymentStatus === 'demo_refunded') {
-      entries.push({ label: 'Refund ' + b.bookingRef, date: b.ownerCancelledAt, amount: amountCents });
+      entries.push({ label: 'Refund ' + b.bookingRef, date: b.customerCancelledAt || b.ownerCancelledAt, amount: b.walletRefundCents ?? amountCents });
     }
   }
   return {

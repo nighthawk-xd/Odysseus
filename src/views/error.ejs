@@ -9,7 +9,9 @@
     </p>
 
     <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;">
-      <% if (typeof paymentRetry !== 'undefined') { %>
+      <% if (typeof tripRetry !== 'undefined') { %>
+        <a href="/dashboard/customer" class="btn btn-primary">My trips</a>
+      <% } else if (typeof paymentRetry !== 'undefined') { %>
         <a href="/booking/wallet" class="btn btn-primary">Open wallet</a>
         <a href="/dashboard/customer" class="btn btn-secondary">My trips</a>
       <% } else if (typeof retryCruise !== 'undefined') { %>

@@ -136,14 +136,40 @@ function cancellation(cruise, reason, scope, source = 'owner', date = new Date()
   };
 }
 
-async function release(booking, cruise, prior, lock, reason) {
+function customerRefund(booking, cruise, now = new Date()) {
+  const remaining = cruise?.departureDate - now;
+  if (booking.status !== 'confirmed' || cruise?.status !== 'active' || !(remaining > 0)) return null;
+  const paid = booking.paymentStatus === 'demo_paid' ? booking.paymentDetails?.amountCents :
+    booking.paymentStatus === 'pending' ? 0 : null;
+  if (!Number.isSafeInteger(paid) || paid < 0) return null;
+  const day = 86400000;
+  const percent = remaining > 5 * day ? 90 : remaining > day ? 50 : 10;
+  return { percent, cents: Math.round(paid * percent / 100), paid };
+}
+
+async function cancelByCustomer(bookingRef, userId, expectedCents) {
+  const booking = await Booking.findOne({ bookingRef, userId, status:'confirmed' });
+  if (!booking) return 409;
+  return withInventory(booking.cruiseId, null, async (cruise, prior, lock) => {
+    const now = new Date();
+    const refund = customerRefund(booking, cruise, now);
+    // Never accept a stale preview when a deadline has just passed.
+    if (!refund || refund.cents !== expectedCents) return 409;
+    return release(booking, cruise, prior, lock, null, {
+      customerCancelledAt:now, walletRefundCents:refund.cents, refundPercent:refund.percent
+    });
+  });
+}
+
+async function release(booking, cruise, prior, lock, reason, customerChanges) {
   const filter = { _id:booking._id, cruiseId:cruise._id, status:'requested' };
   const changes = { status:'cancelled' };
   if (booking.status === 'confirmed') {
     filter.status = 'confirmed';
     filter.paymentStatus = booking.paymentStatus === 'demo_paid' ? 'demo_paid' : 'pending';
     if (filter.paymentStatus === 'demo_paid') changes.paymentStatus = 'demo_refunded';
-    Object.assign(changes, cancellation(cruise, reason, 'booking'));
+    if (customerChanges) filter.userId = booking.userId;
+    Object.assign(changes, customerChanges || cancellation(cruise, reason, 'booking'));
   }
   const result = await Booking.updateOne(filter, {$set:changes});
   if (!result.modifiedCount) return 409;
@@ -212,4 +238,4 @@ async function archiveSailing(id, actor, reason) {
   });
 }
 
-module.exports = { archiveSailing, retryCancellations, loadAvailability, fits, allocate, deleteBooking, setCapacity, reserve, withdraw, expireHolds };
+module.exports = { customerRefund, cancelByCustomer, archiveSailing, retryCancellations, loadAvailability, fits, allocate, deleteBooking, setCapacity, reserve, withdraw, expireHolds };

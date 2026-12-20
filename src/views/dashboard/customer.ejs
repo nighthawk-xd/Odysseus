@@ -30,7 +30,7 @@
     const title = c?.title || b.cancellationTitle || 'Archived cruise';
     const confirmed = b.status === 'confirmed';
     const payment = { demo_paid:'Demo payment complete', demo_refunded:'Demo refund to ' + (b.paymentDetails?.method?.toUpperCase() || 'original method'), pending:'No payment taken', paid:'Paid', refunded:'Refunded', failed:'Payment failed' };
-    const state = b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') :
+    const state = b.customerCancelledAt ? 'Cancelled by you' : b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') :
       ({ requested:'Previous request', cancelled:'Withdrawn', expired:'Hold expired', rejected:'Declined' })[b.status] || group;
   %>
     <article class="trip-card" data-status="<%= group %>" data-trip="<%= [b.bookingRef,title,c?.ship,c?.departurePort,c?.arrivalPort,c?.destination,b.cabinType?.cabinNumber].join(' ') %>">
@@ -61,10 +61,11 @@
         <% if (b.status === 'requested' && b.holdUntil) { %><p>Seats held until <%= b.holdUntil.toUTCString() %></p><% } %>
         <div class="trip-line trip-footer">
           <div><strong><%= formatCurrency(b.pricingBreakdown.grandTotal) %></strong> &middot; <%= b.passengers.length %> <%= b.passengers.length === 1 ? 'traveler' : 'travelers' %>
-            <small><%= payment[b.paymentStatus] %></small>
+            <small><%= b.customerCancelledAt && b.paymentStatus === 'demo_refunded' ? formatCurrency(b.walletRefundCents/100) + ' refunded to wallet' : payment[b.paymentStatus] %></small>
           </div>
-          <a class="btn" href="/booking/confirmation/<%= b.bookingRef %>"><%= confirmed ? 'View ticket' : b.ownerCancelledAt ? 'View cancelled ticket' : 'View reservation details' %> &rarr;</a>
+          <a class="btn" href="/booking/confirmation/<%= b.bookingRef %>"><%= confirmed ? 'View ticket' : (b.ownerCancelledAt || b.customerCancelledAt) ? 'View cancelled ticket' : 'View reservation details' %> &rarr;</a>
         </div>
+        <% if (trip.refund) { %><%- include('../customer-cancel', {booking:b, refund:trip.refund}) %><% } %>
         <% if (b.status === 'requested') { %>
           <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
             <input hidden name="company_website" autocomplete="off">

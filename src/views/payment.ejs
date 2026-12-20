@@ -5,6 +5,7 @@
     <p><%= formatDate(quote.cruiseId.departureDate) %><br><%= quote.cabinType.name %> &middot; <%= quote.passengers.length %> aboard</p>
     <div>Total fare<strong><%= formatCurrency(due/100) %></strong></div>
     <p>We check cabin availability when you verify payment. No real money moves.</p>
+    <%- include('refund-policy') %>
     <a href="/booking/checkout/<%= quote.id %>">Review fare breakdown</a>
   </div>
   <form class="pay-box" method="post" action="/booking/pay">

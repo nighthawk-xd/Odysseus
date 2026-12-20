@@ -46,7 +46,7 @@ const schemas = {
   checkout: { challengeId:id, code:matches(/^\d{6}$/) },
   create: { title:text(180), cruiseLine:text(), ship:text(), destination:one('Caribbean','Mediterranean','Alaska','Northern Europe','Bahamas','Greek Isles'), departurePort:text(), arrivalPort:optional(text()), departureDate:day, nights:number(1,365,true), basePrice:number(100,1e7), totalCapacity:number(10,100000,true), overview:optional(text(6000)), imageUrl:optional(uri), imageDescription:optional(text(200)) },
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
-  role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{ reason: text(500) },
+  role: { userId:id, role:one('admin','owner','customer') }, cancel:{ expectedCents: optional(matches(/^\d{1,15}$/)) }, remove:{ reason: text(500) },
   readNotices: { references: many(matches(/^ODY-[A-Z0-9]{6}$/), 20) }
 };
 const post = {

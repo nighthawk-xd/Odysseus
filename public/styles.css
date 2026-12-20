@@ -882,3 +882,13 @@ summary { cursor:pointer; font-weight:600 }
 }
 
 .more-sailings { display:flex; justify-content:center; margin-top:32px }
+
+.customer-cancel { margin-top:16px; border-top:1px solid #cddadb; padding-top:12px }
+.ticket .customer-cancel { margin:0; padding:16px var(--inset) }
+.customer-cancel > summary { color:#92352a; width:fit-content; font-weight:700 }
+.customer-cancel form { display:grid; gap:12px; padding:18px; background:#f9eee7; color:#48271f; border-radius:14px; margin-top:12px }
+.customer-cancel form > div,.refund-policy li { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.customer-cancel form button { font:700 .95rem var(--font-body); background:#902d22; border:none; color:white; padding:14px; border-radius:10px; cursor:pointer }
+.refund-policy { font-size:.9rem }
+.refund-policy p { margin:10px 0 }
+.refund-policy li { padding:6px 0; border-top:1px solid #8299a755 }

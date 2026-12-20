@@ -54,3 +54,17 @@ test('deleting a booking requires a confirmed unpaid reservation on the owner sa
     expect(unlock.mock.calls[0][1]).toEqual({$unset:{busyUntil:1}});
   } finally { jest.restoreAllMocks(); }
 });
+
+test('customer refunds use exact departure deadlines and round to cents', () => {
+  const { customerRefund } = require('../src/services/inventory');
+  const booking = { status:'confirmed', paymentStatus:'demo_paid', paymentDetails:{amountCents:10005} };
+  const day = 86400000;
+  const preview = ms => customerRefund(booking, { status:'active', departureDate:new Date(ms) }, new Date(0));
+  expect(preview(5*day+1).cents).toBe(9005);
+  expect(preview(5*day).cents).toBe(5003);
+  expect(preview(day+1).percent).toBe(50);
+  expect(preview(day).cents).toBe(1001);
+  expect(preview(1).percent).toBe(10);
+  expect(preview(0)).toBeNull();
+  expect(preview(-day)).toBeNull();
+});

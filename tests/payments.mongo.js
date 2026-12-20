@@ -100,11 +100,29 @@ test('demo OTP, wallet spending and refunds', async t => {
   assert.equal(await inventory.deleteBooking(booking.bookingRef, owner.id, 'Repairs'),303);
   await get('/booking/wallet').expect(/<strong>\$112\.25<\/strong>/).expect(/Refund ODY/);
 
+  for (const method of ['card', 'upi', 'wallet']) {
+    const [quote] = await quotes(1);
+    await post('checkout',await challenge('pay',{ quoteId:quote.id, method })).expect(303);
+    const { bookingRef } = await Booking.findOne({ quoteId:quote.id });
+    const action = 'cancel/' + bookingRef;
+    const preview = { expectedCents:'5600' };
+    await get('/dashboard/customer').expect(/Wallet refund \(50%\)/);
+    await get('/booking/confirmation/' + bookingRef).expect(/Confirm cancellation/);
+    await post(action, preview, stranger).expect(409);
+    await post(action, { expectedCents:'10080' }).expect(409);
+    const responses = await Promise.all([post(action,preview),post(action,preview)]);
+    assert.deepEqual(responses.map(r=>r.status).sort(), [303,409]);
+    await get('/booking/confirmation/' + bookingRef).expect(/Cancelled by you/).expect(/\$56.00.*refunded to your wallet/);
+    assert.equal((await Cruise.findById(sailing.id)).capacityLeft,2);
+    assert.equal((await Booking.findOne({ bookingRef })).walletRefundCents,5600);
+  }
+  await get('/booking/wallet').expect(/<strong>\$168\.25<\/strong>/);
+
   const [c] = await quotes(1);
   await post('checkout',await spend(c)).expect(303);
   const [d] = await quotes(1);
   await post('checkout',await challenge('pay',{ quoteId:d.id, method:'upi' })).expect(303);
   assert.equal(await inventory.archiveSailing(sailing.id, owner, 'Weather'),303);
-  assert.equal(await Booking.countDocuments({paymentStatus:'demo_refunded'}),3);
-  await get('/booking/wallet').expect(/<strong>\$112\.25<\/strong>/);
+  assert.equal(await Booking.countDocuments({paymentStatus:'demo_refunded'}),6);
+  await get('/booking/wallet').expect(/<strong>\$168\.25<\/strong>/);
 });

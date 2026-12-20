@@ -16,6 +16,6 @@ router.post('/quote', accountWrite(booking.processQuote));
 router.get('/checkout/:quoteId', booking.renderCheckout);
 router.post('/checkout', accountWrite(payments.verify));
 router.get('/confirmation/:bookingRef', booking.renderConfirmation);
-router.post('/cancel/:bookingRef', booking.cancelBooking);
+router.post('/cancel/:bookingRef', accountWrite(booking.cancelBooking));
 
 module.exports = router;

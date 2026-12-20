@@ -2,6 +2,7 @@ const messages = {
   register: ['Your account is ready.', 'You are signed in. Browse cruises or open your dashboard.', '/dashboard/customer', 'Open my dashboard'],
   quote: ['Your quote is ready.', 'Check the price before you book. Quotes last up to 24 hours.'],
   checkout: ['Booking confirmed', 'Your ticket is available in My trips.'],
+  customerCancel: ['Booking cancelled', 'Your cabin and seats have been released.'],
   cancel: ['Your request was withdrawn.', 'You can check the status in My trips.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
   remove: ['Sailing archived', 'The listing is closed. For future departures, affected travelers will see the cancellation reason when they visit.'],
@@ -27,7 +28,7 @@ async function thankYou(req,res,next) {
       if (!quote?.cruiseId) return res.redirect('/cruises');
     }
     if (receipt.kind === 'remove') { nextUrl = req.user?.role === 'admin' ? '/dashboard/admin' : '/dashboard/owner'; nextLabel = 'Open dashboard'; }
-    if (receipt.kind === 'checkout') {
+    if (['checkout','customerCancel'].includes(receipt.kind)) {
       if (!req.user) return res.redirect('/login');
       res.clearCookie(cookie,options());
       return require('../controllers/bookingController').renderTicket(req, res, receipt.reference);

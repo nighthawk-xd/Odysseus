@@ -21,7 +21,7 @@ exports.renderCustomerDashboard = async (req, res) => {
       else if (booking.status === 'requested') group = 'Requests';
       else if (booking.status === 'confirmed' && start > now) group = 'Upcoming';
       else if (booking.status === 'confirmed' && end > now) group = 'Underway';
-      return { booking, cruise, group, start, end };
+      return { booking, cruise, group, start, end, refund:inventory.customerRefund(booking, cruise) };
     });
     const groups = ['Underway', 'Upcoming', 'Requests', 'Past', 'Cancelled'];
     trips.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) ||

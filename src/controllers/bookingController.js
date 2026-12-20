@@ -186,6 +186,7 @@ async function renderTicket(req, res, bookingRef) {
     res.render('confirmation', {
       booking,
       cruise: booking.cruiseId,
+      refund: String(booking.userId) === String(req.user._id) ? inventory.customerRefund(booking, booking.cruiseId) : null,
       user: req.user,
     });
   } catch (error) {
@@ -201,6 +202,14 @@ exports.renderTicket = renderTicket;
  */
 exports.cancelBooking = async (req, res, next) => {
   try {
+    if (req.body.expectedCents !== undefined) {
+      const result = await inventory.cancelByCustomer(req.params.bookingRef, req.user._id, Number(req.body.expectedCents));
+      if (result !== 303) return res.status(409).render('error', {
+        title: 'Check your booking', message: 'The booking or refund amount may have changed. Open My trips to review the latest details.',
+        tripRetry: true
+      });
+      return submitted(res, 'customerCancel', req.params.bookingRef);
+    }
     const result = await inventory.withdraw(req.params.bookingRef, req.user._id);
     if (result !== 303) return res.status(409).render('error', {
       title: 'Cannot withdraw request', message: 'Only pending requests can be withdrawn here.'

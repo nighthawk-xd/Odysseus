@@ -6,7 +6,7 @@
       <div><strong><%= b.bookingRef %> &middot; Cabin <%= b.cabinType.cabinNumber %></strong>
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %></p>
         <p><%= b.passengers.map(p => p.name).join(', ') %> &middot; <%= b.customerDetails.email %></p>
-        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus.replace('_',' ') %></p>
+        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.customerCancelledAt ? formatCurrency(b.walletRefundCents/100) + ' refunded to wallet' : b.paymentStatus.replace('_',' ') %></p>
       </div>
       <% if (['pending','demo_paid'].includes(b.paymentStatus)) { %>
         <%- include('cancel-form', { booking:b, sailing:b.cruiseId }) %>
@@ -16,12 +16,12 @@
   <h2>Reservation history</h2>
   <% for (const b of bookings.filter(b => !['requested','confirmed'].includes(b.status))) { %>
     <article id="<%= b.bookingRef %>">
-      <div><strong><%= b.bookingRef %></strong> &middot; <%= b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') : b.status %>
+      <div><strong><%= b.bookingRef %></strong> &middot; <%= b.customerCancelledAt ? 'Cancelled by traveler' : b.ownerCancelledAt ? (b.cancellationSource === 'admin' ? 'Cancelled by administrator' : 'Cancelled by operator') : b.status %>
         <% if (b.cancellationReason) { %><p class="reason"><%= b.cancellationReason %></p><% } %>
         <p><%= b.cruiseId.ship %> &middot; <%= formatDate(b.cruiseId.departureDate) %> &middot; <%= b.customerDetails.email %></p>
       </div>
       <div><strong><%= b.ownerCancelledAt && b.cabinType.cabinNumber ? 'Released cabin ' + b.cabinType.cabinNumber : b.cabinType.name %></strong>
-        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.paymentStatus.replace('_',' ') %></p>
+        <p><%= formatCurrency(b.pricingBreakdown.grandTotal) %> &middot; <%= b.paymentStatus === 'pending' ? 'No payment taken' : b.customerCancelledAt ? formatCurrency(b.walletRefundCents/100) + ' refunded to wallet' : b.paymentStatus.replace('_',' ') %></p>
       </div>
     </article>
   <% } %>
