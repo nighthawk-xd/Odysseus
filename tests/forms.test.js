@@ -1,7 +1,7 @@
 process.env.JWT_SECRET = 'form-test-only';
 const request = require('supertest');
 const app = require('../src/server');
-const { Cruise, Quote, User } = require('../src/models');
+const { Cruise, Quote } = require('../src/models');
 const id = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const input = {cruiseId:id,cabinTypeId:'balcony',passengerCount:'1',passengerNames:'Example Guest',passengerAges:'30',company_website:''};
 afterEach(() => jest.restoreAllMocks());
@@ -18,8 +18,8 @@ test('valid quote redirects to a one-use noindex receipt', async () => {
   jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
   let saved;
   jest.spyOn(Quote,'create').mockImplementation(async row => (saved={...row,_id:id,cruiseId:cruise}));
-  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,name:'Example Guest',role:'customer'})});
-  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  jest.spyOn(require('../src/services/sessions'),'authenticate').mockResolvedValue({_id:id,name:'Example Guest',role:'customer'});
+  const token = 'test-access';
   const lookup = jest.spyOn(Quote,'findOne').mockImplementation(()=>({populate:async()=>saved}));
   const client=request.agent(app);
   await client.post('/booking/quote').set('Authorization','Bearer '+token).type('form').send(input).expect(303).expect('Location','/thank-you');
@@ -57,8 +57,8 @@ test('only owners can submit valid capacity changes and reservation decisions', 
   await request(app).post(owner+'decision').send(decision).expect(401);
   await request(app).post(owner+'decision').send({...decision,decision:'paid'}).expect(400);
   await request(app).post(owner+'capacity').send({cruiseId:id,totalCapacity:-2}).expect(400);
-  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,role:'customer'})});
-  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  jest.spyOn(require('../src/services/sessions'),'authenticate').mockResolvedValue({_id:id,name:'Example Guest',role:'customer'});
+  const token = 'test-access';
   await request(app).post(owner+'capacity').set('Authorization','Bearer '+token)
     .send({cruiseId:id,totalCapacity:0}).expect(403);
   await request(app).post(owner+'decision').set('Authorization','Bearer '+token)
@@ -76,8 +76,8 @@ test('the cabin picker shows guest limits and disables sold-out cabins', async (
   });
   jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
   jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean:async()=>[]});
-  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,name:'Guest',role:'customer'})});
-  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  jest.spyOn(require('../src/services/sessions'),'authenticate').mockResolvedValue({_id:id,name:'Example Guest',role:'customer'});
+  const token = 'test-access';
   const page = await request(app).get('/booking/quote/'+id+'?cabin=oceanview')
     .set('Authorization','Bearer '+token).expect(200);
   expect(page.text).toMatch(/value="interior"[^>]*disabled/);

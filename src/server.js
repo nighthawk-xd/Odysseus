@@ -156,6 +156,7 @@ async function startServer() {
     console.log('[Odysseus Engine] Initializing database connection...');
     await connectDB();
     await require('./models/Booking').createIndexes();
+    await require('./models/Session').createIndexes();
     const { expireHolds } = require('./services/inventory');
     await expireHolds();
     setInterval(() => expireHolds().catch(err => console.error('Hold cleanup failed', err.name)), 60000).unref();

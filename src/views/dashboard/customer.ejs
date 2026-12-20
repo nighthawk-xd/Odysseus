@@ -33,4 +33,15 @@
       <% } %>
     </article>
   <% } %>
+  <details class="trip-panel">
+    <summary>Change password</summary>
+    <form action="/account/password" method="post" class="password-change">
+      <input hidden name="company_website" autocomplete="off">
+      <label>Current password<input class="form-control" type="password" name="currentPassword" autocomplete="current-password" required></label>
+      <label>New password (at least 8 characters)<input class="form-control" type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <label>Repeat new password<input class="form-control" type="password" name="confirmPassword" autocomplete="new-password" required></label>
+      <p>Changing your password signs you out on every device.</p>
+      <button class="btn btn-primary" type="submit">Change password</button>
+    </form>
+  </details>
 </section>

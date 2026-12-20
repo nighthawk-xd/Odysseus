@@ -754,3 +754,5 @@ summary { cursor:pointer; font-weight:600 }
   .ticket-body { gap:10px }
   .ticket-stub:before,.ticket-stub:after { display:none }
 }
+.password-change { display:grid; gap:16px; margin-top:18px }
+.password-change button { justify-self:start }

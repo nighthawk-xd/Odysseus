@@ -1,25 +1,6 @@
 const { submitted } = require('../routes/receipts');
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const { JWT_SECRET } = require('../middleware/auth');
-
-function createSendToken(user, res) {
-  const token = jwt.sign(
-    { id: user._id, email: user.email, role: user.role, name: user.name },
-    JWT_SECRET,
-    { expiresIn: '7d' }
-  );
-
-  const cookieOptions = {
-    expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-  };
-
-  res.cookie('jwt_token', token, cookieOptions);
-  return token;
-}
+const sessions = require('../services/sessions');
 
 /**
  * Render Login Page
@@ -87,7 +68,7 @@ exports.login = async (req, res) => {
       });
     }
 
-    createSendToken(user, res);
+    await sessions.start(user, req, res);
 
     if (redirectUrl) {
       return res.redirect(redirectUrl);
@@ -97,7 +78,7 @@ exports.login = async (req, res) => {
     if (user.role === 'owner') return res.redirect('/dashboard/owner');
     return res.redirect('/dashboard/customer');
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('Login error:', error.name);
     res.render('login', {
       title: 'Sign In | Odysseus Luxury Marine',
       redirectUrl: req.body.redirectUrl,
@@ -158,12 +139,12 @@ exports.register = async (req, res) => {
       phone: phone || '',
     });
 
-    createSendToken(newUser, res);
+    await sessions.start(newUser, req, res);
     if (req.body.redirectUrl) return res.redirect(303,req.body.redirectUrl);
 
     return submitted(res,'register');
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error('Registration error:', error.name);
     res.render('register', {
       title: 'Create an Account | Odysseus Luxury Marine',
       error: 'Registration failed. Please try again.',
@@ -172,10 +153,39 @@ exports.register = async (req, res) => {
   }
 };
 
-/**
- * Handle Logout
- */
-exports.logout = (req, res) => {
-  res.clearCookie('jwt_token');
-  res.redirect('/login?success=You have been successfully signed out.');
+exports.logout = async (req, res, next) => {
+  try {
+    await sessions.revoke(req, res);
+    res.redirect(303, '/login?success=Signed+out.');
+  } catch (error) { next(error); }
+};
+
+exports.refresh = async (req, res, next) => {
+  try {
+    const user = await sessions.rotate(req.cookies.refresh_token, res);
+    if (user) return res.sendStatus(204);
+    sessions.clear(res);
+    return res.sendStatus(401);
+  } catch (error) { next(error); }
+};
+
+exports.changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    const user = await User.findById(req.user._id);
+    if (!user || user.authVersion !== req.user.authVersion || !await user.comparePassword(currentPassword)) {
+      return res.status(403).render('error', {
+        title: 'Password unchanged', message: 'Check your current password and try again.'
+      });
+    }
+    if (await user.comparePassword(newPassword)) {
+      return res.status(400).render('error', {
+        title: 'Password unchanged', message: 'Choose a different password.'
+      });
+    }
+    user.password = newPassword;
+    await user.save();
+    sessions.clear(res);
+    return res.redirect(303, '/login?success=Password+changed.+Sign+in+again.');
+  } catch (error) { next(error); }
 };

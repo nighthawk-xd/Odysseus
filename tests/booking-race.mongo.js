@@ -4,7 +4,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const app = require('../src/server');
 const { Booking, Cruise, Quote, User } = require('../src/models');
@@ -24,7 +23,14 @@ test('concurrent checkout on a sailing with two places left', async t => {
     name:'Test traveler', email:'test'+i+'@example.com', password:'TestOnly!', role:i ? 'customer' : 'owner'
   })));
   const [owner, ...customers] = users;
-  const auth = user => 'Bearer ' + jwt.sign({id:user.id}, process.env.JWT_SECRET);
+  const tokens = new Map();
+  for (const user of users) {
+    const login = await request(app).post('/login').type('form')
+      .send({email:user.email,password:'TestOnly!'}).expect(302);
+    const access = login.headers['set-cookie'].find(line=>line.startsWith('access_token='));
+    tokens.set(user.id, access.split(';')[0].slice('access_token='.length));
+  }
+  const auth = user => 'Bearer ' + tokens.get(user.id);
   const sailing = await Cruise.create({
     title:'Test sailing', cruiseLine:'Test', ship:'Test ship', destination:'Test port',
     departureDate:new Date(Date.now()+172800000), nights:2, basePrice:100,

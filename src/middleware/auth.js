@@ -1,45 +1,22 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const sessions = require('../services/sessions');
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) throw new Error('Set JWT_SECRET before starting the application.');
-
-/**
- * Middleware to extract token from Cookie or Authorization header and attach user to req and res.locals
- */
-const attachUser = async (req, res, next) => {
+async function attachUser(req, res, next) {
+  req.user = res.locals.currentUser = null;
+  // These handlers consume their cookies directly, including expired access sessions.
+  if (req.method === 'POST' && /^\/(auth\/refresh|logout)\/?$/i.test(req.path)) return next();
   try {
-    let token = null;
-
-    if (req.cookies && req.cookies.jwt_token) {
-      token = req.cookies.jwt_token;
-    } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1];
+    const auth = req.get('Authorization');
+    const access = auth ? auth.match(/^Bearer (.+)$/i)?.[1] : req.cookies.access_token;
+    let user = await sessions.authenticate(access);
+    if (!user && !auth && req.cookies.refresh_token) {
+      user = await sessions.rotate(req.cookies.refresh_token, res);
+      if (!user) sessions.clear(res);
     }
-
-    if (!token) {
-      req.user = null;
-      res.locals.currentUser = null;
-      return next();
-    }
-
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-password');
-
-    if (!user) {
-      req.user = null;
-      res.locals.currentUser = null;
-    } else {
-      req.user = user;
-      res.locals.currentUser = user;
-    }
+    if (req.cookies.jwt_token) res.clearCookie('jwt_token');
+    req.user = res.locals.currentUser = user;
     next();
-  } catch (error) {
-    req.user = null;
-    res.locals.currentUser = null;
-    next();
-  }
-};
+  } catch (error) { next(error); }
+}
 
 /**
  * Guard to require logged-in user
@@ -88,5 +65,4 @@ module.exports = {
   attachUser,
   requireAuth,
   requireRole,
-  JWT_SECRET,
 };
