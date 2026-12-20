@@ -638,7 +638,45 @@ summary { cursor:pointer; font-weight:600 }
 .sailing-price strong { font-size:1.25rem; color:#132f43 }
 .discover .btn-primary,.journey .btn-primary { background:#076565; color:white; border:none; box-shadow:none; border-radius:10px; text-transform:none; letter-spacing:0 }
 .discover .btn-primary:hover,.journey .btn-primary:hover { background:#07464c }
-.detail-photo { margin:28px 0; width:100%; height:clamp(210px,32vw,420px); border-radius:20px; object-fit:cover }
+/* Route photography */
+.voyage-gallery { margin:26px 0 38px; min-width:0 }
+.photo-view { margin:0 }
+.photo-stage { position:relative; background:#091f31; border-radius:20px; overflow:hidden }
+.photo-open,.photo-open img { display:block; width:100% }
+.photo-open { cursor:zoom-in; touch-action:pan-y pinch-zoom }
+.photo-open img { height:clamp(230px,39vw,520px); object-fit:cover }
+.photo-stage button,.photo-close,.photo-open span,.photo-count { position:absolute; display:grid; place-items:center; background:#061c30db; color:white; border:1px solid #ffffff70; border-radius:50%; width:44px; height:44px; font:normal 2rem/1 Arial,sans-serif; cursor:pointer }
+.photo-stage button { top:50%; transform:translateY(-50%) }
+.photo-stage [data-step="-1"] { left:12px }
+.photo-stage [data-step="1"] { right:12px }
+.photo-open span,.photo-close { right:12px; top:12px; font-size:1.4rem }
+.photo-count { bottom:12px; left:14px; border-radius:20px; width:auto; height:auto; padding:7px 14px; font:600 .85rem var(--font-body); pointer-events:none }
+.photo-view figcaption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 16px; padding:12px 0; font-size:.9rem }
+.photo-view strong { font:normal 1.45rem Georgia,serif }
+.photo-credit,.voyage-gallery > p { font-size:.8rem }
+.voyage-gallery > p { margin-top:10px }
+.photo-strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px }
+.photo-strip a { padding:3px; border:2px solid transparent; border-radius:14px }
+.photo-strip a[aria-current=true] { border-color:#05716b }
+.photo-strip img { display:block; width:100%; height:clamp(56px,7vw,104px); object-fit:cover; border-radius:9px }
+.voyage-gallery dialog { margin:auto; padding:0; border:0; width:min(96vw,1380px); max-width:none; max-height:96dvh; background:#081a28; color:white; border-radius:16px }
+.voyage-gallery dialog::backdrop { background:#04121eef }
+body:has(.voyage-gallery dialog[open]) { overflow:hidden }
+.photo-close { z-index:1; font-size:1.8rem }
+dialog .photo-open { cursor:zoom-out }
+dialog .photo-open img { height:75dvh; object-fit:contain }
+dialog .photo-open span { display:none }
+dialog .photo-view figcaption { padding:14px 20px }
+.discover dialog .photo-credit:not(.btn) { color:#a8e6da }
+.voyage-gallery :focus-visible { outline:3px solid #ffbb36; outline-offset:-4px }
+@media(max-width:650px) {
+  .photo-strip { gap:2px }
+  .photo-strip a { padding:1px; border-radius:9px }
+  .photo-strip img { border-radius:6px }
+  .photo-stage button,.photo-open span { width:38px; height:38px }
+  .photo-view figcaption { display:grid }
+  dialog .photo-open img { height:65dvh }
+}
 .itinerary { display:grid; grid-template-columns:1.2fr 1fr; gap:48px; align-items:start }
 .itinerary aside { background:white; border-radius:16px; padding:24px }
 .stop { display:grid; grid-template-columns:70px 1fr; gap:14px }

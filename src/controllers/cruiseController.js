@@ -1,3 +1,4 @@
+const gallery = require('../services/gallery');
 const inventory = require('../services/inventory');
 const { submitted } = require('../routes/receipts');
 const { Cruise } = require('../models');
@@ -103,6 +104,7 @@ exports.getCruiseDetail = async (req, res) => {
 
     await inventory.loadAvailability([cruise]);
     res.render('cruise-detail', {
+      photos: gallery(cruise),
       title: `${cruise.title} | Odysseus Luxury Marine`,
       cruise,
     });

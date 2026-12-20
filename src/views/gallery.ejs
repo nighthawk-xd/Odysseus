@@ -1,0 +1,31 @@
+<section class="voyage-gallery" aria-label="Journey photos">
+  <figure class="photo-view">
+    <div class="photo-stage">
+      <a class="photo-open" href="<%= photos[0].src %>" aria-label="Enlarge photo">
+        <img src="<%= photos[0].src %>" alt="<%= photos[0].alt %>" fetchpriority="high">
+        <span aria-hidden="true">⛶</span>
+      </a>
+      <button type="button" hidden data-step="-1" aria-label="Previous photo">‹</button>
+      <button type="button" hidden data-step="1" aria-label="Next photo">›</button>
+      <span class="photo-count">1 / <%= photos.length %></span>
+    </div>
+    <figcaption>
+      <span aria-live="polite" aria-atomic="true"><strong><%= photos[0].place %></strong> · <span class="photo-type"><%= photos[0].type %></span></span>
+      <a class="photo-credit" href="<%= photos[0].link || '' %>" target="_blank" rel="noopener noreferrer" <%= photos[0].by ? '' : 'hidden' %>>Photo by <%= photos[0].by %> on Unsplash</a>
+    </figcaption>
+  </figure>
+  <div class="photo-strip">
+    <% photos.forEach((photo,i) => { %>
+      <a href="<%= photo.src %>" aria-label="Photo <%= i+1 %> of <%= photos.length %>, <%= photo.place %>"
+        aria-current="<%= i === 0 %>" data-place="<%= photo.place %>" data-type="<%= photo.type %>"
+        data-alt="<%= photo.alt %>" data-by="<%= photo.by || '' %>" data-link="<%= photo.link || '' %>">
+        <img src="<%= photo.thumb %>" alt="">
+      </a>
+    <% }) %>
+  </div>
+  <p>Regional views show the surrounding area. Onboard photos illustrate the experience and may show a different ship.</p>
+  <dialog aria-label="Enlarged journey photos">
+    <button type="button" class="photo-close" aria-label="Close gallery" autofocus>×</button>
+  </dialog>
+</section>
+<script type="module" src="/js/gallery.js"></script>

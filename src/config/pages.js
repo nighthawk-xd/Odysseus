@@ -44,9 +44,9 @@ function metadata(view, data, status, path) {
   const publicPath = entry[2];
   let image = base + '/images/odysseus-share.png';
   let imageAlt = 'Odysseus cruise ship at sea';
-  if (view === 'cruise-detail' && data.cruise.imageDescriptions?.[0] && /^https:\/\//i.test(data.cruise.images?.[0] || '')) {
-    image = data.cruise.images[0];
-    imageAlt = data.cruise.imageDescriptions[0];
+  if (view === 'cruise-detail' && data.photos?.length) {
+    image = new URL(data.photos[0].src, base).href;
+    imageAlt = data.photos[0].alt;
   }
   return { title: entry[0] + ' | Odysseus', description: entry[1], index: Boolean(publicPath),
     url: base + (publicPath || path),

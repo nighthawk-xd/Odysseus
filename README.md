@@ -8,6 +8,12 @@ My trips puts current sailings and the nearest upcoming departure first. Search 
 
 Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
 
+## Journey photos
+
+Each demo listing has six photographs. The catalog, booking form, trip cards and share previews use the first photo. The gallery credits each photographer and links to the original on [Unsplash](https://unsplash.com/license). Regional views may show nearby scenery. Ship photos illustrate the experience and may show other vessels.
+
+To curate a new itinerary, add the exact listing title and six photo keys to `src/config/voyage-routes.json`. The photo descriptions and credits are in `src/config/voyage-photos.json`. Each key has a full-size JPEG and a smaller `-sm.jpg` under `public/images/voyages`. New listings without a match use the operator’s captioned photo and general cruise examples.
+
 ## Demo payments
 
 Open Account > Wallet to add demo funds using a fictional card or UPI account. At checkout, choose either method or spend your wallet balance. Enter the six-digit code shown on the page within five minutes. Five incorrect attempts invalidate the code. No SMS, banking service or real payment is involved.

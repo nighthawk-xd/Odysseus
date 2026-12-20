@@ -1,0 +1,499 @@
+{
+  "at-sea": {
+    "place": "At sea",
+    "alt": "Cruise ship sailing beneath an orange sunset",
+    "by": "Alonso Reyes",
+    "link": "https://unsplash.com/photos/white-ship-on-sea-during-sunset-haZNHEV2WXQ",
+    "type": "Cruise example"
+  },
+  "caribbean": {
+    "place": "Caribbean",
+    "alt": "White cruise ship moored beside a tree-covered island",
+    "by": "Jono Hirst",
+    "link": "https://unsplash.com/photos/a-cruise-ship-is-docked-at-a-small-island-B_BcXW5UFjA",
+    "type": "Regional view"
+  },
+  "pool-deck": {
+    "place": "Pool deck",
+    "alt": "Sun loungers around a small pool overlooking the wake",
+    "by": "Steve Davison",
+    "link": "https://unsplash.com/photos/a-pool-on-the-deck-of-a-cruise-ship-K2xawTtMjtE",
+    "type": "Cruise example"
+  },
+  "wake": {
+    "place": "At sea",
+    "alt": "Twin trails of white foam stretching to the horizon",
+    "by": "Pierre Goiffon",
+    "link": "https://unsplash.com/photos/wake-from-a-ship-on-the-deep-blue-sea-t-VFc0hQnYM",
+    "type": "Cruise example"
+  },
+  "sunset-at-sea": {
+    "place": "Sunset at sea",
+    "alt": "Sunlight reflecting on the ocean below broken clouds",
+    "by": "Sebastien Gabriel",
+    "link": "https://unsplash.com/photos/sea-under-white-clouds-at-golden-hour--IMlv9Jlb24",
+    "type": "Cruise example"
+  },
+  "on-board": {
+    "place": "On board",
+    "alt": "Rows of glass-fronted balconies along a ship",
+    "by": "Julia Taubitz",
+    "link": "https://unsplash.com/photos/cruise-ship-balconies-in-kiel-bvhwxuJ6YF0",
+    "type": "Cruise example"
+  },
+  "dining-at-sea": {
+    "place": "Dining at sea",
+    "alt": "Chandelier above dining tables facing tall windows",
+    "by": "Elyne Anthonissen",
+    "link": "https://unsplash.com/photos/cyrstal-chandelier-in-restaurant-antPBvwsFpE",
+    "type": "Cruise example"
+  },
+  "miami-beach": {
+    "place": "Miami Beach",
+    "alt": "High-rise hotels along a broad sandy shoreline",
+    "by": "Antonio Cuellar",
+    "link": "https://unsplash.com/photos/aerial-view-of-miami-beach-coastline-KDS5lCrj_ew",
+    "type": "Destination"
+  },
+  "nassau": {
+    "place": "Nassau",
+    "alt": "Cruise ships at parallel piers in turquoise water",
+    "by": "Fernando Jorge",
+    "link": "https://unsplash.com/photos/aerial-photography-of-white-and-blue-cruise-ships-during-daytime-rMaWin9-9Gk",
+    "type": "Destination"
+  },
+  "bimini": {
+    "place": "Bimini",
+    "alt": "Marina and low waterfront buildings beside a shallow bay",
+    "by": "Antonio Scant",
+    "link": "https://unsplash.com/photos/white-and-brown-concrete-building-near-body-of-water-during-daytime-DgdEIojxSak",
+    "type": "Destination"
+  },
+  "freeport": {
+    "place": "Freeport",
+    "alt": "Black-and-white view beneath a bridge over a channel",
+    "by": "Arawak Lens",
+    "link": "https://unsplash.com/photos/a-bridge-spans-a-river-under-a-cloudy-sky-vABqnqObogg",
+    "type": "Destination"
+  },
+  "key-west": {
+    "place": "Key West",
+    "alt": "Colorful kayaks on a palm-shaded beach",
+    "by": "Thomas Besseling",
+    "link": "https://unsplash.com/photos/a-couple-of-surfboards-sitting-on-top-of-a-sandy-beach-msLbwl2vm4k",
+    "type": "Destination"
+  },
+  "cococay": {
+    "place": "CocoCay",
+    "alt": "Golden Perfect Day sign on the rocky shoreline",
+    "by": "Yash Mannepalli",
+    "link": "https://unsplash.com/photos/a-sign-that-says-perfect-day-on-a-beach-xQQBkAcgMgA",
+    "type": "Destination"
+  },
+  "cozumel": {
+    "place": "Cozumel",
+    "alt": "Thatched parasol above clear water and limestone rocks",
+    "by": "Jakob Owens",
+    "link": "https://unsplash.com/photos/thatch-parasol-near-ruins-on-island-and-sea-at-the-distance-during-day-DGcomaLrtfM",
+    "type": "Destination"
+  },
+  "old-san-juan": {
+    "place": "Old San Juan",
+    "alt": "Fortifications on a green headland beside the harbor",
+    "by": "Erick Morales Oyola",
+    "link": "https://unsplash.com/photos/historic-fortress-on-a-coastal-peninsula-under-clear-blue-sky-lF8w1vT0SRU",
+    "type": "Destination"
+  },
+  "antigua": {
+    "place": "Antigua",
+    "alt": "Long sandy beach between green hills and a sheltered bay",
+    "by": "Royce Fonseca",
+    "link": "https://unsplash.com/photos/aerial-view-of-a-beautiful-tropical-beach-KqNY-MD-wRs",
+    "type": "Destination"
+  },
+  "st-thomas": {
+    "place": "St. Thomas",
+    "alt": "Sailboat anchored off a curved white beach",
+    "by": "Island Guides",
+    "link": "https://unsplash.com/photos/a-view-of-a-beach-with-a-boat-in-the-water-3GChTfD4Pgs",
+    "type": "Destination"
+  },
+  "barbados": {
+    "place": "Barbados",
+    "alt": "Boats moored near a clock tower and waterfront buildings",
+    "by": "Kathryn Maingot",
+    "link": "https://unsplash.com/photos/white-and-red-boat-on-water-near-brown-concrete-building-during-daytime--76qup1BmIs",
+    "type": "Destination"
+  },
+  "st-lucia": {
+    "place": "St. Lucia",
+    "alt": "The two Pitons rising above a coastal town",
+    "by": "Corinne Kutz",
+    "link": "https://unsplash.com/photos/green-mountain-near-body-of-water-during-daytime-xVCEvpBpe_g",
+    "type": "Destination"
+  },
+  "aruba": {
+    "place": "Aruba",
+    "alt": "Palm Beach hotels beyond bright turquoise shallows",
+    "by": "Kiril Georgiev",
+    "link": "https://unsplash.com/photos/a-view-of-a-beach-with-a-hotel-in-the-background-Ui99Hiv3Ezg",
+    "type": "Destination"
+  },
+  "willemstad-curacao": {
+    "place": "Willemstad, Curaçao",
+    "alt": "Colorful gabled buildings lining the waterfront",
+    "by": "Ulf Meyer",
+    "link": "https://unsplash.com/photos/colorful-buildings-line-a-waterfront-under-a-blue-sky-CNvfGmcebgw",
+    "type": "Destination"
+  },
+  "grenada": {
+    "place": "Grenada",
+    "alt": "Red-roofed buildings on a peninsula beside a marina",
+    "by": "Hugh Whyte",
+    "link": "https://unsplash.com/photos/coastal-town-with-colorful-buildings-on-a-peninsula-e4ZB90dskjs",
+    "type": "Destination"
+  },
+  "vancouver": {
+    "place": "Vancouver",
+    "alt": "Downtown towers reflected in False Creek at dusk",
+    "by": "Adrian Yu",
+    "link": "https://unsplash.com/photos/vancouver-skyline-and-false-creek-waterfront-Wc45W-dQFlA",
+    "type": "Destination"
+  },
+  "juneau": {
+    "place": "Juneau",
+    "alt": "Snowy mountains and forest mirrored in Auke Lake",
+    "by": "Kathrine Coonjohn",
+    "link": "https://unsplash.com/photos/mountain-ranges-near-lake-twG_u1iugdA",
+    "type": "Destination"
+  },
+  "ketchikan": {
+    "place": "Ketchikan",
+    "alt": "Forested islands and waterways seen from above",
+    "by": "Cody Doherty",
+    "link": "https://unsplash.com/photos/mountain-near-lake-during-daytime-yple1fHHv04",
+    "type": "Destination"
+  },
+  "skagway": {
+    "place": "Skagway",
+    "alt": "Green and yellow train crossing a mountain slope",
+    "by": "Ronald Wong",
+    "link": "https://unsplash.com/photos/green-pine-trees-near-snow-covered-mountain-during-daytime-qAMeblMsFJI",
+    "type": "Destination"
+  },
+  "sitka": {
+    "place": "Sitka",
+    "alt": "Fishing boats and sailboats reflected in the harbor",
+    "by": "Simon Hurry",
+    "link": "https://unsplash.com/photos/a-harbor-filled-with-lots-of-small-boats-024tIYUNxVA",
+    "type": "Destination"
+  },
+  "hubbard-glacier": {
+    "place": "Hubbard Glacier",
+    "alt": "Jagged blue glacier face beneath cloud-covered mountains",
+    "by": "Peter Hansen",
+    "link": "https://unsplash.com/photos/brown-and-white-mountain-near-body-of-water-during-daytime-ADMTE0S8JPQ",
+    "type": "Destination"
+  },
+  "prince-rupert": {
+    "place": "Prince Rupert",
+    "alt": "Floating timber booms beside a forested shore",
+    "by": "Richard Lee",
+    "link": "https://unsplash.com/photos/brown-wood-on-body-of-water-at-daytime-7KNzfDiTmuo",
+    "type": "Destination"
+  },
+  "southeast-alaska": {
+    "place": "Southeast Alaska",
+    "alt": "Humpback whale tail above the water against distant hills",
+    "by": "John Yunker",
+    "link": "https://unsplash.com/photos/whale-tail-in-body-of-water-Rgdb0PkjDgY",
+    "type": "Regional view"
+  },
+  "bergen": {
+    "place": "Bergen",
+    "alt": "Colorful wooden warehouses along the Bryggen waterfront",
+    "by": "Agent J",
+    "link": "https://unsplash.com/photos/houses-near-body-of-water-under-blue-sky-during-daytime-w4KkOsqV4tI",
+    "type": "Destination"
+  },
+  "flam": {
+    "place": "Flåm",
+    "alt": "Red farm buildings below snow-streaked mountains",
+    "by": "Mikita Karasiou",
+    "link": "https://unsplash.com/photos/landscape-photo-of-snowy-mountain--67uQbVmZ-A",
+    "type": "Destination"
+  },
+  "geiranger": {
+    "place": "Geiranger",
+    "alt": "Steep green slopes around a narrow blue fjord",
+    "by": "Marius Tandberg",
+    "link": "https://unsplash.com/photos/green-and-gray-mountains-beside-river-under-blue-sky-during-daytime-USw5NJ6Lkxw",
+    "type": "Destination"
+  },
+  "bruges": {
+    "place": "Bruges",
+    "alt": "Brick houses and a church tower along a canal",
+    "by": "Elijah G",
+    "link": "https://unsplash.com/photos/brown-concrete-buildings-beside-calm-body-of-water-_BBlUZhRzjg",
+    "type": "Destination"
+  },
+  "rotterdam": {
+    "place": "Rotterdam",
+    "alt": "Sunset behind the Erasmus Bridge and riverside towers",
+    "by": "Daniel Agudelo",
+    "link": "https://unsplash.com/photos/white-ship-near-bridge-jVpvSDAjvOA",
+    "type": "Destination"
+  },
+  "copenhagen": {
+    "place": "Copenhagen",
+    "alt": "Sailboats and painted townhouses along Nyhavn",
+    "by": "Nick Karvounis",
+    "link": "https://unsplash.com/photos/boats-at-canal-in-nyhavn-copenhagen-3_ZGrsirryY",
+    "type": "Destination"
+  },
+  "isle-of-skye-scotland": {
+    "place": "Isle of Skye, Scotland",
+    "alt": "Old Man of Storr rock pinnacles above sunlit hills",
+    "by": "martin bennie",
+    "link": "https://unsplash.com/photos/a-mountain-range-with-a-body-of-water-in-the-distance-EFzGg7N_mYQ",
+    "type": "Regional view"
+  },
+  "belfast": {
+    "place": "Belfast",
+    "alt": "Harbor cranes and buildings along the Titanic Quarter",
+    "by": "K. Mitch Hodge",
+    "link": "https://unsplash.com/photos/body-of-water-near-buildings-under-cloudy-sky-during-daytime-znItvqcLmJA",
+    "type": "Destination"
+  },
+  "vik-iceland": {
+    "place": "Vík, Iceland",
+    "alt": "Waves breaking on black sand beneath misty cliffs",
+    "by": "Adam Jang",
+    "link": "https://unsplash.com/photos/black-sand-beach-in-vik-iceland-MLKrf51NV8w",
+    "type": "Regional view"
+  },
+  "faroe-islands": {
+    "place": "Faroe Islands",
+    "alt": "Sunbeams breaking through clouds over a green fjord",
+    "by": "the iop",
+    "link": "https://unsplash.com/photos/sunlight-streams-through-clouds-onto-green-mountains-and-river-Pm58rYx3S8o",
+    "type": "Destination"
+  },
+  "barcelona": {
+    "place": "Barcelona",
+    "alt": "Grid of city blocks surrounding the Sagrada Família",
+    "by": "Logan Armstrong",
+    "link": "https://unsplash.com/photos/aerial-view-of-city-buildings-during-daytime-hVhfqhDYciU",
+    "type": "Destination"
+  },
+  "mallorca": {
+    "place": "Mallorca",
+    "alt": "Boats anchored in a rocky turquoise cove",
+    "by": "Eugene Zhyvchik",
+    "link": "https://unsplash.com/photos/white-and-blue-boat-on-sea-near-green-mountain-during-daytime-P_nM4HIeX8Y",
+    "type": "Destination"
+  },
+  "marseille": {
+    "place": "Marseille",
+    "alt": "Boats filling the Old Port in evening light",
+    "by": "Elisa Schmidt",
+    "link": "https://unsplash.com/photos/white-boats-at-a-dock--jGQaEA3YC0",
+    "type": "Destination"
+  },
+  "genoa": {
+    "place": "Genoa",
+    "alt": "Fountain in front of ornate buildings on Piazza De Ferrari",
+    "by": "Belinda Fewings",
+    "link": "https://unsplash.com/photos/white-concrete-building-with-water-fountain-during-daytime-kyRvCJEhbtQ",
+    "type": "Destination"
+  },
+  "bonifacio-corsica": {
+    "place": "Bonifacio, Corsica",
+    "alt": "Clifftop houses above a winding coastal road",
+    "by": "Hendrik Cornelissen",
+    "link": "https://unsplash.com/photos/houses-on-top-of-mountain-SYBLkjltGRo",
+    "type": "Regional view"
+  },
+  "castelsardo-sardinia": {
+    "place": "Castelsardo, Sardinia",
+    "alt": "Pastel hillside town framed by trees",
+    "by": "Daan Verhoost",
+    "link": "https://unsplash.com/photos/hillside-town-in-castelsardo-sardinia-s3TJCPNQbOA",
+    "type": "Regional view"
+  },
+  "valencia": {
+    "place": "Valencia",
+    "alt": "Fountain and ornate facades in the city square",
+    "by": "Tom Podmore",
+    "link": "https://unsplash.com/photos/a-group-of-people-standing-around-a-fountain-in-a-city-K358aM-cPRA",
+    "type": "Destination"
+  },
+  "ibiza": {
+    "place": "Ibiza",
+    "alt": "Pine trees overlooking the beach at Cala San Vicente",
+    "by": "Michael Tomlinson",
+    "link": "https://unsplash.com/photos/green-trees-near-body-of-water-during-daytime-dZBQbB9TaIQ",
+    "type": "Destination"
+  },
+  "cefalu-sicily": {
+    "place": "Cefalù, Sicily",
+    "alt": "Coastal town between the sea and a steep rocky bluff",
+    "by": "Marco Grosso",
+    "link": "https://unsplash.com/photos/coastal-town-with-buildings-nestled-against-cliff-and-sea-VyJkmbn17PY",
+    "type": "Regional view"
+  },
+  "naples": {
+    "place": "Naples",
+    "alt": "City rooftops and the bay beneath towering clouds",
+    "by": "Danilo D'Agostino",
+    "link": "https://unsplash.com/photos/city-buildings-near-sea-under-white-clouds-and-blue-sky-during-daytime-NjhHTNPkEDQ",
+    "type": "Destination"
+  },
+  "santorini": {
+    "place": "Santorini",
+    "alt": "Blue church domes above whitewashed buildings and the sea",
+    "by": "Wojciech Wyszkowski",
+    "link": "https://unsplash.com/photos/white-buildings-with-blue-domes-overlook-the-ocean-in-santorini-64nCpuzkgVY",
+    "type": "Destination"
+  },
+  "mykonos": {
+    "place": "Mykonos",
+    "alt": "Empty café tables beside the water in Little Venice",
+    "by": "Johnny Africa",
+    "link": "https://unsplash.com/photos/tables-and-chairs-on-mykonos-patio-_ZX0S27D3fw",
+    "type": "Destination"
+  },
+  "athens": {
+    "place": "Athens",
+    "alt": "The Parthenon and Acropolis in golden light",
+    "by": "Constantinos Kollias",
+    "link": "https://unsplash.com/photos/acropolis-of-athens-at-golden-hour-yqBvJJ8jGBQ",
+    "type": "Destination"
+  },
+  "rhodes": {
+    "place": "Rhodes",
+    "alt": "Domed entrance of the New Market overlooking the harbor",
+    "by": "Nida Oral",
+    "link": "https://unsplash.com/photos/nea-agora-market-in-rhodes-Ro32JHWbajs",
+    "type": "Destination"
+  },
+  "balos-crete": {
+    "place": "Balos, Crete",
+    "alt": "Shallow turquoise lagoon and white sand below a rocky ridge",
+    "by": "Eleni Afiontzi",
+    "link": "https://unsplash.com/photos/brown-rock-formation-on-blue-sea-under-blue-sky-during-daytime-xvknd8C7Kic",
+    "type": "Regional view"
+  },
+  "kotor": {
+    "place": "Kotor",
+    "alt": "Cruise ship in a mountain-ringed bay",
+    "by": "olga brajnovic",
+    "link": "https://unsplash.com/photos/aerial-view-of-city-near-body-of-water-during-daytime-_nupO8tu6sg",
+    "type": "Destination"
+  },
+  "istanbul": {
+    "place": "Istanbul",
+    "alt": "Galata Tower above rooftops at dusk",
+    "by": "Anna Berdnik",
+    "link": "https://unsplash.com/photos/galata-tower-cityscape-in-istanbul-0n0AHB1fgTQ",
+    "type": "Destination"
+  },
+  "dubrovnik": {
+    "place": "Dubrovnik",
+    "alt": "Stone walls and terracotta roofs around the old harbor",
+    "by": "Spencer Davis",
+    "link": "https://unsplash.com/photos/aerial-view-of-buildings-near-ocean-fWtJvFqyUQQ",
+    "type": "Destination"
+  },
+  "nassau-harbor": {
+    "place": "Nassau",
+    "alt": "Cruise terminal and harbor seen from above",
+    "by": "Steve Matthews",
+    "link": "https://unsplash.com/photos/cruise-ships-docked-in-nassau-harbor-OVKNPTapySI",
+    "type": "Destination"
+  },
+  "st-thomas-pier": {
+    "place": "St. Thomas",
+    "alt": "Cruise ship beside the pier under low clouds",
+    "by": "Peter Hansen",
+    "link": "https://unsplash.com/photos/cruise-ship-MeGmdPNe36w",
+    "type": "Destination"
+  },
+  "promenade-deck": {
+    "place": "Promenade deck",
+    "alt": "Sunset through the open side of a ship’s promenade",
+    "by": "Tom Donders",
+    "link": "https://unsplash.com/photos/the-deck-of-a-cruise-ship-at-sunset-fLOmT2hDI2U",
+    "type": "Cruise example"
+  },
+  "outdoor-dining": {
+    "place": "Outdoor dining",
+    "alt": "Empty deck tables behind glass windbreaks overlooking the sea",
+    "by": "Jannik",
+    "link": "https://unsplash.com/photos/tables-and-chairs-on-a-deck-BpfzQwZokcI",
+    "type": "Cruise example"
+  },
+  "glacier-bay": {
+    "place": "Glacier Bay",
+    "alt": "Snow-lined peaks above a dark Alaskan inlet",
+    "by": "Eric Hooper",
+    "link": "https://unsplash.com/photos/a-mountain-range-with-a-body-of-water-in-the-foreground-qNDySo7hZLA",
+    "type": "Destination"
+  },
+  "stavanger": {
+    "place": "Stavanger",
+    "alt": "Harbor piers and waterfront buildings under a gray sky",
+    "by": "Hendrik Alting",
+    "link": "https://unsplash.com/photos/boats-docked-in-a-harbor-with-buildings-and-cloudy-sky-ACpTEJadZ8E",
+    "type": "Destination"
+  },
+  "valletta": {
+    "place": "Valletta",
+    "alt": "Dome and church spire above the waterfront at dusk",
+    "by": "Micaela Parente",
+    "link": "https://unsplash.com/photos/brown-concrete-dome-building-near-body-of-water--Jd2XVXLQ0U",
+    "type": "Destination"
+  },
+  "kusadasi": {
+    "place": "Kuşadası",
+    "alt": "Cruise ship behind the waterfront lettering",
+    "by": "Chris Jones",
+    "link": "https://unsplash.com/photos/a-large-cruise-ship-in-the-background-with-a-sign-in-the-foreground-8XbFyNcv7cc",
+    "type": "Destination"
+  },
+  "southampton": {
+    "place": "Southampton",
+    "alt": "Marina and modern towers reflected in blue water",
+    "by": "Colin Osborne",
+    "link": "https://unsplash.com/photos/a-marina-filled-with-lots-of-boats-next-to-tall-buildings-7w4nbbYLJKY",
+    "type": "Destination"
+  },
+  "ocean-cay": {
+    "place": "Ocean Cay",
+    "alt": "Aerial view of a white beach beside turquoise water",
+    "by": "Steve Matthews",
+    "link": "https://unsplash.com/photos/aerial-view-of-tropical-beach-2PgqFa1jupk",
+    "type": "Destination"
+  },
+  "menorca": {
+    "place": "Menorca",
+    "alt": "Waterfront restaurants reflected in Cales Fonts harbor at night",
+    "by": "David Vives",
+    "link": "https://unsplash.com/photos/boats-docked-in-a-harbor-with-illuminated-buildings-at-night-n_-smbm17YU",
+    "type": "Destination"
+  },
+  "nassau-atlantis": {
+    "place": "Nassau",
+    "alt": "Boat passing the pink towers of Atlantis",
+    "by": "Georgy Trofimov",
+    "link": "https://unsplash.com/photos/white-boat-on-water-near-city-buildings-during-daytime-jZ_TCbVxqEM",
+    "type": "Destination"
+  },
+  "the-bahamas": {
+    "place": "The Bahamas",
+    "alt": "Small boat beside a quiet tree-lined shore",
+    "by": "Makayla Yancey",
+    "link": "https://unsplash.com/photos/tropical-coastline-with-calm-turquoise-water-and-distant-islands-cgGDhHqwadQ",
+    "type": "Regional view"
+  }
+}

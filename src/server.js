@@ -1,3 +1,4 @@
+const gallery = require('./services/gallery');
 const express = require('express');
 const path = require('path');
 require('dotenv').config();
@@ -26,22 +27,7 @@ app.use((req, res, next) => {
     res.set('Strict-Transport-Security','max-age=31536000');
   }
   const id = process.env.GA4_MEASUREMENT_ID || '';
-  res.locals.imageSource = value => {
-    try {
-      const url = new URL(value);
-      if (url.protocol === 'http:') url.protocol = 'https:';
-      if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
-    } catch {}
-    return '/images/odysseus-share.png';
-  };
-  res.locals.voyagePhoto = cruise => {
-    const local = { Caribbean:'islands', Mediterranean:'med', Alaska:'mountain', 'Northern Europe':'glacier', Bahamas:'sea', 'Greek Isles':'med' };
-    const image = cruise.images?.[0];
-    if ((!image || image.startsWith('https://images.unsplash.com/')) && !cruise.imageDescriptions?.[0] && local[cruise.destination]) {
-      return '/images/' + local[cruise.destination] + '.jpg';
-    }
-    return image ? res.locals.imageSource(image) : '/images/sea.jpg';
-  };
+  res.locals.voyagePhoto = cruise => gallery(cruise)[0].thumb;
   res.locals.analyticsId = /^G-[A-Z0-9]{4,20}$/.test(id) && id !== 'G-XXXXXXXXXX' ? id : '';
   next();
 });
