@@ -1,3 +1,4 @@
+const cabinPhotos = require('../config/cabin-photos.json');
 const inventory = require('../services/inventory');
 const express = require('express');
 const router = express.Router();
@@ -5,7 +6,15 @@ const { Cruise, PromoCode } = require('../models');
 const { calculateQuote } = require('../services/pricingService');
 
 function publicCruise(cruise) {
-  return { ...cruise.toObject(), capacityLeft: cruise.seatsLeft };
+  const data = cruise.toObject();
+  for (const cabin of data.cabinTypes || []) {
+    if (!cabin.imageDescription && Object.hasOwn(cabinPhotos, cabin.id)) {
+      const photo = cabinPhotos[cabin.id];
+      cabin.image = photo.src;
+      cabin.imageDescription = photo.alt;
+    }
+  }
+  return { ...data, capacityLeft: cruise.seatsLeft };
 }
 
 // API: Get All Cruises

@@ -14,6 +14,7 @@
             <span class="cabin-rate"><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %><small>per adult, up to <%= cabin.maxGuests %> guests</small></span>
           <% } %>
         </label>
+        <%- include('cabin-photo', {cabin}) %>
       <% } %>
     </fieldset>
     <label class="party-count">Travelers
@@ -37,4 +38,5 @@
     <%- include('refund-policy') %>
     <button class="btn btn-primary" type="submit">Review price &rarr;</button>
   </form>
+  <%- include('cabin-viewer') %>
 </section>

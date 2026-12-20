@@ -82,7 +82,7 @@ async function seedDatabase() {
         capacity: 40,
         maxGuests: 2,
         badge: 'Value Choice',
-        image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/interior.jpg',
         amenities: ['Queen Bed / Twin Twins', 'Smart HD Entertainment', 'Private Bath & Rain Shower', '24/7 Room Service', 'Turn-down Service'],
       },
       {
@@ -93,7 +93,7 @@ async function seedDatabase() {
         capacity: 35,
         maxGuests: 3,
         badge: 'Popular',
-        image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/oceanview.jpg',
         amenities: ['Panoramic Picture Window', 'Sitting Lounge with Sofa', 'Luxury Linens & Bathrobes', 'Mini-Bar & Espresso Maker', 'Priority Disembarkation'],
       },
       {
@@ -104,7 +104,7 @@ async function seedDatabase() {
         capacity: 25,
         maxGuests: 4,
         badge: 'Best Seller',
-        image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/balcony.jpg',
         amenities: ['Private Teak Balcony', 'Outdoor Loungers', 'Marble Bathroom & Tub', 'Complimentary Champagne on Arrival', 'Pillow Menu & Aromatherapy'],
       },
       {
@@ -115,7 +115,7 @@ async function seedDatabase() {
         capacity: 8,
         maxGuests: 6,
         badge: 'Ultra Luxury',
-        image: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/presidential.jpg',
         amenities: ['24/7 Dedicated Butler', 'Private Veranda Jacuzzi Whirlpool', 'Complimentary Specialty Dining', 'VIP Lounge Access', 'Unlimited Laundry & Pressing'],
       },
     ];

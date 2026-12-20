@@ -150,7 +150,7 @@ exports.createCruise = async (req, res) => {
         description: 'Cozy, modern retreat with ambient lighting and plush queen-size bedding.',
         priceMultiplier: 1.0,
         capacity: Math.round(Number(totalCapacity) * 0.4),
-        image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/interior.jpg',
         badge: 'Value',
       },
       {
@@ -159,7 +159,7 @@ exports.createCruise = async (req, res) => {
         description: 'Spacious stateroom with expansive picture windows overlooking the horizon.',
         priceMultiplier: 1.3,
         capacity: Math.round(Number(totalCapacity) * 0.3),
-        image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/oceanview.jpg',
         badge: 'Popular',
       },
       {
@@ -168,7 +168,7 @@ exports.createCruise = async (req, res) => {
         description: 'Private teak veranda, marble bath, and outdoor ocean loungers.',
         priceMultiplier: 1.65,
         capacity: Math.round(Number(totalCapacity) * 0.2),
-        image: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/balcony.jpg',
         badge: 'Best Seller',
       },
       {
@@ -177,7 +177,7 @@ exports.createCruise = async (req, res) => {
         description: 'Duplex penthouse with personal 24/7 butler service and private veranda whirlpool.',
         priceMultiplier: 2.5,
         capacity: Math.round(Number(totalCapacity) * 0.1),
-        image: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=800&q=80',
+        image: '/images/cabins/presidential.jpg',
         badge: 'Ultra Luxury',
       },
     ];

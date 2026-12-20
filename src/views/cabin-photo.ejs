@@ -1,0 +1,11 @@
+<% const photo = cabinPhoto(cabin.id); if (photo) { %>
+  <figure class="cabin-photo">
+    <a href="<%= photo.src %>" data-cabin-view="<%= cabin.name %>" aria-label="Enlarge example photo of <%= cabin.name %>">
+      <img src="<%= photo.src %>" alt="<%= photo.alt %>" width="1080" height="720">
+      <span aria-hidden="true">Enlarge ⛶</span>
+    </a>
+    <figcaption>Example cabin · Layout varies by ship
+      <a href="<%= photo.link %>" target="_blank" rel="noopener noreferrer">Photo by <%= photo.by %> on Unsplash</a>
+    </figcaption>
+  </figure>
+<% } %>

@@ -990,3 +990,28 @@ dialog .photo-view figcaption { padding:14px 20px }
   @keyframes booking-rise { from { opacity:0; transform:translateY(10px) } }
   @keyframes choice-pop { 50% { transform:scale(1.28) } }
 }
+
+/* Cabin previews */
+#cabins .cabin-line { flex-wrap:nowrap }
+.cabin-select { display:flex; flex:1; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; overflow-wrap:anywhere }
+.cabin-select span { flex:1 1 155px }
+.cabin-select small { font-weight:500 }
+.cabin-thumb { flex:0 0 28%; cursor:zoom-in }
+.cabin-thumb img { display:block; width:100%; aspect-ratio:1.25; object-fit:cover; border-radius:10px }
+.cabin-photo { margin:10px 0 16px }
+.cabin-choices label { scroll-margin-top:100px }
+.cabin-choices label:not(:has(input:checked)) + .cabin-photo { display:none }
+.cabin-photo > a { display:block; position:relative; cursor:zoom-in }
+.cabin-photo img { display:block; width:100%; height:clamp(170px,24vw,290px); object-fit:cover; border-radius:12px }
+.cabin-photo > a span { position:absolute; right:10px; bottom:10px; color:white; background:#092136eb; font-size:.8rem; border-radius:20px; padding:6px 12px }
+.cabin-photo figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; color:#495f70; font-size:.76rem; margin-top:6px }
+.cabin-viewer { margin:auto; border:none; border-radius:18px; width:min(94vw,980px); background:#102a3b; color:white; padding:0; overflow:auto }
+.cabin-viewer::backdrop { background:#04121ee8 }
+body:has(.cabin-viewer[open]) { overflow:hidden }
+.cabin-viewer img { display:block; width:100%; max-height:72dvh; object-fit:contain; background:#071325 }
+.cabin-viewer h2 { font:normal clamp(1.3rem,3vw,1.8rem) Georgia,serif; margin:14px 18px 4px; color:white }
+.cabin-viewer p { margin:0 18px 14px; color:#b9dfdb; font-size:.88rem }
+.cabin-viewer button { position:absolute; right:12px; top:12px; color:white; background:#061c30db; border:1px solid #fff9; border-radius:50%; width:44px; height:44px; font:2rem Arial,sans-serif; cursor:pointer }
+@media(prefers-reduced-motion:no-preference) {
+  .cabin-photo,.cabin-viewer[open] { animation:booking-rise .22s ease-out }
+}

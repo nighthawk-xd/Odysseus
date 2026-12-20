@@ -1,0 +1,26 @@
+{
+  "interior": {
+    "src": "/images/cabins/interior.jpg",
+    "alt": "Double bed with reading lights beside a desk and wall-mounted TV",
+    "by": "Andreas Andreas Conrad",
+    "link": "https://unsplash.com/photos/modern-cruise-ship-cabin-interior-zwu06BrnCaQ"
+  },
+  "oceanview": {
+    "src": "/images/cabins/oceanview.jpg",
+    "alt": "Bed beside a large window overlooking the sea",
+    "by": "Andreas Andreas Conrad",
+    "link": "https://unsplash.com/photos/cruise-ship-cabin-with-ocean-view-fjmRMIHL_10"
+  },
+  "balcony": {
+    "src": "/images/cabins/balcony.jpg",
+    "alt": "Glass doors leading to a balcony with chairs facing the water",
+    "by": "Andreas Andreas Conrad",
+    "link": "https://unsplash.com/photos/modern-cruise-ship-cabin-with-ocean-view-RuF7EqgfzTA"
+  },
+  "presidential": {
+    "src": "/images/cabins/presidential.jpg",
+    "alt": "Separate sitting area with a sofa, armchair and glass doors to the veranda",
+    "by": "Andreas Andreas Conrad",
+    "link": "https://unsplash.com/photos/cruise-ship-suite-with-balcony-seating-5ZbXr9ANbBI"
+  }
+}

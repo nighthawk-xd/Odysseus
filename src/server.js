@@ -1,3 +1,4 @@
+const cabinPhotos = require('./config/cabin-photos.json');
 const gallery = require('./services/gallery');
 const express = require('express');
 const path = require('path');
@@ -27,6 +28,7 @@ app.use((req, res, next) => {
     res.set('Strict-Transport-Security','max-age=31536000');
   }
   const id = process.env.GA4_MEASUREMENT_ID || '';
+  res.locals.cabinPhoto = id => Object.hasOwn(cabinPhotos, id) ? cabinPhotos[id] : null;
   res.locals.voyagePhoto = cruise => gallery(cruise)[0].thumb;
   res.locals.analyticsId = /^G-[A-Z0-9]{4,20}$/.test(id) && id !== 'G-XXXXXXXXXX' ? id : '';
   next();

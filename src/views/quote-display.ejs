@@ -3,6 +3,7 @@
   <%- include('booking-voyage') %>
   <article class="trip-panel booking-panel booking-review">
     <h2>Your quote is ready.</h2>
+    <%- include('cabin-photo', {cabin:quote.cabinType}) %>
     <p>Review your fare before payment. Quotes last up to 24 hours.</p>
     <% for (const person of quote.passengers) { %>
       <div class="fare"><span><%= person.name %> &middot; <%= person.age %> yrs</span><strong><%= formatCurrency(person.calculatedFare) %></strong></div>
@@ -20,4 +21,5 @@
     <a class="btn btn-primary" href="/booking/pay/<%= quote._id %>">Continue to payment</a>
     <a href="/booking/quote/<%= cruise._id %>?cabin=<%= encodeURIComponent(quote.cabinType.id) %>">Start a new quote</a>
   </article>
+  <%- include('cabin-viewer') %>
 </section>

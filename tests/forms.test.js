@@ -84,4 +84,6 @@ test('the cabin picker shows guest limits and disables sold-out cabins', async (
   expect(page.text).toMatch(/value="interior"[^>]*disabled/);
   expect(page.text).toMatch(/value="oceanview"[^>]*checked/);
   expect(page.text).toContain('per adult, up to 3 guests');
+  expect(page.text).toContain('/images/cabins/oceanview.jpg');
+  expect(page.text).toContain('Bed beside a large window overlooking the sea');
 });
