@@ -35,9 +35,9 @@ app.use((req, res, next) => {
     return '/images/odysseus-share.png';
   };
   res.locals.voyagePhoto = cruise => {
-    const local = { Caribbean:'islands', Mediterranean:'med', Alaska:'mountain', 'Northern Europe':'glacier', Bahamas:'sea' };
+    const local = { Caribbean:'islands', Mediterranean:'med', Alaska:'mountain', 'Northern Europe':'glacier', Bahamas:'sea', 'Greek Isles':'med' };
     const image = cruise.images?.[0];
-    if (image?.startsWith('https://images.unsplash.com/') && !cruise.imageDescriptions?.[0] && local[cruise.destination]) {
+    if ((!image || image.startsWith('https://images.unsplash.com/')) && !cruise.imageDescriptions?.[0] && local[cruise.destination]) {
       return '/images/' + local[cruise.destination] + '.jpg';
     }
     return image ? res.locals.imageSource(image) : '/images/sea.jpg';

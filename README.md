@@ -51,7 +51,7 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
    ```
 
-4. Optionally, run `npm run seed` against an **empty development database** before starting the app. It creates sample voyages and demo accounts.
+4. Optionally, run `npm run seed` against an **empty development database** before starting the app. It creates 35 fictional sailings across six destinations and demo accounts for two fleet owners, travelers and an administrator. These are sample routes and fares, not published cruise schedules.
 5. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
 ## Commands

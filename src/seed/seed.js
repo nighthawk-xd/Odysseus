@@ -313,6 +313,7 @@ async function seedDatabase() {
       },
     ];
 
+    cruisesData.push(...require('./sailings')(royalOwner._id, celebrityOwner._id, standardCabinTypes));
     const createdCruises = await Cruise.insertMany(cruisesData);
     console.log(`[Seed] Created ${createdCruises.length} luxury cruises.`);
 
