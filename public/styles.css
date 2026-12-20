@@ -880,3 +880,5 @@ summary { cursor:pointer; font-weight:600 }
   .trips-heading nav { gap:12px }
   .trips-heading .btn { padding:10px 12px }
 }
+
+.more-sailings { display:flex; justify-content:center; margin-top:32px }

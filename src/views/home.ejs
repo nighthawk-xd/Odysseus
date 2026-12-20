@@ -9,6 +9,9 @@
   <section class="container collection">
     <div class="collection-title"><h2>Featured sailings</h2><a href="/cruises">All cruises &rarr;</a></div>
     <%- include('sailings', {cruises:featuredCruises}) %>
+    <% if (featuredCruises.length === 6) { %>
+      <div class="more-sailings"><a class="btn btn-primary" href="/cruises">See more cruises &rarr;</a></div>
+    <% } %>
   </section>
 </div>
 <%- include('review-placeholder') %>
