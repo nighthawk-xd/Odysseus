@@ -155,6 +155,7 @@ async function startServer() {
   try {
     console.log('[Odysseus Engine] Initializing database connection...');
     await connectDB();
+    await require('./models/Booking').createIndexes();
 
     app.listen(PORT, () => console.log('Odysseus listening on port', PORT));
   } catch {

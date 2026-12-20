@@ -1,3 +1,4 @@
+const inventory = require('../services/inventory');
 const { submitted } = require('../routes/receipts');
 const { Cruise } = require('../models');
 
@@ -62,6 +63,7 @@ exports.getAllCruises = async (req, res) => {
 
     const cruises = await Cruise.find(filter).sort(sortOption).populate('ownerId', 'name companyName');
 
+    await inventory.loadAvailability(cruises);
     // Distinct lists for filter dropdowns
     const destinations = await Cruise.distinct('destination', { status: 'active' });
     const cruiseLines = await Cruise.distinct('cruiseLine', { status: 'active' });
@@ -99,6 +101,7 @@ exports.getCruiseDetail = async (req, res) => {
     }
 
 
+    await inventory.loadAvailability([cruise]);
     res.render('cruise-detail', {
       title: `${cruise.title} | Odysseus Luxury Marine`,
       cruise,
@@ -223,7 +226,11 @@ exports.deleteCruise = async (req, res) => {
       return res.redirect('/dashboard/owner?error=Unauthorized');
     }
 
-    await Cruise.findByIdAndDelete(req.params.id);
+    // Keep the sailing and cabin details for customers with existing bookings.
+    const result = await Cruise.updateOne({
+      _id: cruise._id, $or: [{ busyUntil: null }, { busyUntil: { $lte: new Date() } }]
+    }, { $set: { status: 'archived' } });
+    if (!result.matchedCount) return res.sendStatus(409);
     submitted(res,'remove');
   } catch (error) {
     console.error('Delete cruise error:', error);

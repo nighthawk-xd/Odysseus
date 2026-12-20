@@ -2,7 +2,9 @@
 
 Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJS, and MongoDB through Mongoose. Travelers can compare itineraries and calculate a quote by cabin, passenger age, optional services, and promo code. Fleet owners manage listings, and administrators manage accounts and promotions.
 
-**Reservations:** Sign in, review the fare and submit a request to the cruise operator. Requests appear under My trips. A pending request does not secure a cabin or take payment.
+**Reservations:** Sign in, review the fare and submit a request to the cruise operator. Requests appear under My trips. Pending requests leave capacity unchanged. In the Fleet Portal, the sailing owner can approve or reject each request. Approval assigns one cabin to the party and reserves one place per traveler. Customers see the cabin number under My trips. No payment is collected.
+
+Owners can adjust the passenger limit under Manage capacity. The limit must cover confirmed guests and fit the available cabins. MongoDB stores the limit and allocations. The app generates cabin numbers per sailing and category. They are internal identifiers until mapped to an operator's deck plan.
 
 ## Quick start
 

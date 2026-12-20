@@ -10,10 +10,11 @@
         <% for (const stop of cruise.itinerary) { %><div class="stop"><b>Day <%= stop.day %></b><div><strong><%= stop.port %></strong><p><%= stop.highlight %></p></div></div><% } %>
         <h2>On board</h2><p><%= cruise.amenities.join(' · ') %></p>
       </article>
-      <aside id="cabins"><h2>Choose a cabin</h2><p>Starting prices per adult</p>
-        <% if (cruise.capacityLeft > 0 && cruise.departureDate > new Date()) { %>
+      <aside id="cabins"><h2>Choose a cabin</h2><strong class="availability"><%= cruise.departureDate > new Date() ? cruise.seatsLeft : 0 %> of <%= cruise.totalCapacity %> seats available</strong><p>Starting prices per adult</p>
+        <% if (cruise.seatsLeft > 0 && cruise.departureDate > new Date()) { %>
           <% for (const cabin of cruise.cabinTypes) { %>
-            <a class="cabin-line" href="/booking/quote/<%= cruise.id %>?cabin=<%= encodeURIComponent(cabin.id) %>"><span><%= cabin.name %></span><b><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &rarr;</b></a>
+            <% if (!cabin.roomsLeft) { %><p><%= cabin.name %> &middot; Sold out</p><% continue; } %>
+            <a class="cabin-line" href="/booking/quote/<%= cruise.id %>?cabin=<%= encodeURIComponent(cabin.id) %>"><span><%= cabin.name %><br><small>Up to <%= cabin.maxGuests %> guests</small></span><b><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &rarr;</b></a>
           <% } %>
           <% if (!currentUser) { %><p>Sign in after choosing a cabin to continue.</p><% } %>
         <% } else { %><p>This departure is unavailable.</p><% } %>

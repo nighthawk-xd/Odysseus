@@ -20,6 +20,8 @@ function validPassenger(value) {
 }
 const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
 const schemas = {
+  capacity: { cruiseId: id, totalCapacity: number(0,100000,true) },
+  decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('approve','reject') },
   apiCatalog: {},
   apiQuote: { cruiseId:id, cabinTypeId:optional(code), passengers:v => Array.isArray(v) && many(validPassenger,6)(v),
     services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },
@@ -34,7 +36,7 @@ const schemas = {
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
   role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{}
 };
-const post = { '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
+const post = { '/dashboard/owner/capacity':'capacity', '/dashboard/owner/decision':'decision', '/api/quotes/calculate':'apiQuote','/api/promos/validate':'apiPromo', '/login':'login','/register':'register','/logout':'logout','/booking/quote':'quote','/booking/checkout':'checkout','/cruises/create':'create','/dashboard/admin/promo':'promo','/dashboard/admin/user-role':'role' };
 const counts = new Map();
 const period = 60000;
 const timer = setInterval(() => counts.clear(), period);

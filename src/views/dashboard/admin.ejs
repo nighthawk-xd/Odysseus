@@ -122,15 +122,17 @@
               <td><%= c.destination %></td>
               <td><%= c.ownerId ? c.ownerId.name : 'System Admin' %></td>
               <td style="color: var(--gold-light); font-weight: 700;"><%= formatCurrency(c.basePrice) %></td>
-              <td><%= c.capacityLeft %> / <%= c.totalCapacity %></td>
+              <td><%= c.seatsLeft %> / <%= c.totalCapacity %></td>
               <td><%= formatDate(c.departureDate) %></td>
               <td>
                 <div style="display: flex; gap: 8px;">
+                  <% if (c.status === 'active') { %>
                   <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
-                  <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Remove cruise listing?');">
+                  <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Archive cruise listing?');">
         <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
-                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-sm btn-danger">Archive</button>
                   </form>
+                  <% } else { %><%= c.status %><% } %>
                 </div>
               </td>
             </tr>

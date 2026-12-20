@@ -13,7 +13,8 @@ test('rejects a populated honeypot, invalid ages and unknown fields before writi
   expect(find).not.toHaveBeenCalled();
 });
 test('valid quote redirects to a one-use noindex receipt', async () => {
-  const cruise = {_id:id,status:'active',title:'Test voyage',basePrice:1000,nights:3,cabinTypes:[{id:'balcony',name:'Balcony',priceMultiplier:1}]};
+  jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean: async () => []});
+  const cruise = {_id:id,status:'active',totalCapacity:10,departureDate:new Date(Date.now()+86400000),title:'Test voyage',basePrice:1000,nights:3,cabinTypes:[{id:'balcony',name:'Balcony',priceMultiplier:1,capacity:2,maxGuests:4}]};
   jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
   let saved;
   jest.spyOn(Quote,'create').mockImplementation(async row => (saved={...row,_id:id,cruiseId:cruise}));
@@ -48,4 +49,18 @@ test('guests must sign in to open a sailing or submit a reservation', async () =
   await request(app).post('/booking/quote').type('form').send(input).expect(401);
   await request(app).post('/booking/checkout').type('form').send({quoteId:id}).expect(401);
   await request(app).get('/booking/checkout/'+id).set('Accept','application/json').expect(401);
+});
+
+test('only owners can submit valid capacity changes and reservation decisions', async () => {
+  const owner = '/dashboard/owner/';
+  const decision = {bookingRef:'ODY-ABC123',decision:'approve'};
+  await request(app).post(owner+'decision').send(decision).expect(401);
+  await request(app).post(owner+'decision').send({...decision,decision:'paid'}).expect(400);
+  await request(app).post(owner+'capacity').send({cruiseId:id,totalCapacity:-2}).expect(400);
+  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,role:'customer'})});
+  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  await request(app).post(owner+'capacity').set('Authorization','Bearer '+token)
+    .send({cruiseId:id,totalCapacity:0}).expect(403);
+  await request(app).post(owner+'decision').set('Authorization','Bearer '+token)
+    .send(decision).expect(403);
 });

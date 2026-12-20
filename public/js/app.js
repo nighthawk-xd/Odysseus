@@ -1,10 +1,15 @@
 ﻿const travelers = document.querySelector('#passengerCountSelect');
 if (travelers) {
+  const cabin = document.querySelector('[name=cabinTypeId]');
   function updateTravelers() {
+    const max = Number(cabin.selectedOptions[0].dataset.limit);
+    for (const option of travelers.options) option.disabled = Number(option.value) > max;
+    if (Number(travelers.value) > max) travelers.value = String(max);
     document.querySelectorAll('.guest-row').forEach((row, index) => {
       row.hidden = row.disabled = index >= Number(travelers.value);
     });
   }
+  cabin.addEventListener('change', updateTravelers);
   travelers.addEventListener('change', updateTravelers);
   window.addEventListener('pageshow', updateTravelers);
   updateTravelers();

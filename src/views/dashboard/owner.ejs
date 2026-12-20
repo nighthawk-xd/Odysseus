@@ -1,172 +1,39 @@
-<div class="container" style="padding: 40px 24px 80px;">
-  <!-- Owner Header -->
-  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 20px;">
-    <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= imageSource(user.avatar || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
-      <div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <h1 style="font-size: 1.8rem;"><%= user.companyName || user.name %></h1>
-          <span class="role-badge owner">Cruise Line Partner</span>
-        </div>
-        <div style="font-size: 0.88rem; color: var(--text-muted);">Fleet Operator: <%= user.name %> &bull; <%= user.email %></div>
-      </div>
+<div class="container fleet">
+  <header class="fare">
+    <div><p>Fleet portal</p><h1><%= user.companyName || user.name %></h1></div>
+    <button onclick="document.getElementById('addCruiseModal').style.display='block'" class="btn btn-primary">Add sailing</button>
+  </header>
+  <nav class="decision"><a href="#requests">Booking requests</a><a href="#capacity">Manage capacity</a></nav>
+  <%- include('requests') %>
+  <section id="capacity">
+    <h2>Manage capacity</h2>
+    <p>Set the passenger limit for each sailing. Only confirmed travelers count. Set the limit to zero to pause an empty sailing.</p>
+    <div class="request-list">
+      <% for (const c of cruises) { %>
+        <article class="trip-panel" id="capacity-<%= c.id %>">
+          <h3><%= c.title %></h3>
+          <p><%= c.ship %> &middot; <%= formatDate(c.departureDate) %></p>
+          <strong><%= c.seatsLeft %> of <%= c.totalCapacity %> seats available &middot; <%= c.seatsBooked %> booked</strong>
+          <meter aria-label="Seats booked" min="0" max="<%= c.totalCapacity || 1 %>" value="<%= c.seatsBooked %>"></meter>
+          <form class="decision" method="post" action="/dashboard/owner/capacity">
+            <input hidden name="company_website" autocomplete="off">
+            <input type="hidden" name="cruiseId" value="<%= c.id %>">
+            <label>Total seats (<%= c.seatsBooked %>&ndash;<%= c.maxCapacity %>)<input class="form-control" name="totalCapacity" type="number" min="<%= c.seatsBooked %>" max="<%= c.maxCapacity %>" value="<%= c.totalCapacity %>" required></label>
+            <button class="btn btn-primary" type="submit">Save capacity</button>
+          </form>
+          <div class="fare">
+            <a href="/cruises/<%= c.id %>">View sailing &rarr;</a>
+            <form action="/cruises/delete/<%= c.id %>" method="post" onsubmit="return confirm('Archive this listing?')">
+              <input hidden name="company_website" autocomplete="off">
+              <button type="submit" class="btn btn-secondary">Archive</button>
+            </form>
+          </div>
+        </article>
+      <% } %>
     </div>
-
-    <div>
-      <button onclick="document.getElementById('addCruiseModal').style.display='block'" class="btn btn-primary">
-        <span>➕ Add New Cruise Voyage</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Financial & Fleet Metrics -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon">💰</div>
-      <div class="stat-info">
-        <div class="stat-label">Total Fleet Revenue</div>
-        <div class="stat-value"><%= formatCurrency(stats.totalRevenue) %></div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">🎫</div>
-      <div class="stat-info">
-        <div class="stat-label">Active Bookings</div>
-        <div class="stat-value"><%= stats.totalBookings %></div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">🚢</div>
-      <div class="stat-info">
-        <div class="stat-label">Active Vessels</div>
-        <div class="stat-value"><%= stats.totalShips %> Ships</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">📊</div>
-      <div class="stat-info">
-        <div class="stat-label">Fleet Occupancy</div>
-        <div class="stat-value"><%= stats.occupancyRate %>%</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Owned Fleet Vessels Table -->
-  <div style="margin-bottom: 48px;">
-    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">My Cruise Fleet & Itineraries (<%= cruises.length %>)</h2>
-
-    <div class="data-table-container">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Ship & Itinerary</th>
-            <th>Destination</th>
-            <th>Nights</th>
-            <th>Base Fare</th>
-            <th>Available Staterooms</th>
-            <th>Departure</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (cruises.length === 0) { %>
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
-                No cruises listed yet. Click "Add New Cruise Voyage" above to publish your first ship itinerary.
-              </td>
-            </tr>
-          <% } else { %>
-            <% cruises.forEach(c => { %>
-              <tr>
-                <td>
-                  <div style="font-weight: 700; color: #ffffff;"><%= c.ship %></div>
-                  <div style="font-size: 0.78rem; color: var(--text-muted);"><%= c.title %></div>
-                </td>
-                <td><span class="feature-pill"><%= c.destination %></span></td>
-                <td><strong><%= c.nights %> Nights</strong></td>
-                <td style="color: var(--gold-light); font-weight: 700;"><%= formatCurrency(c.basePrice) %></td>
-                <td>
-                  <span style="color: <%= c.capacityLeft > 5 ? 'var(--emerald-accent)' : 'var(--coral-accent)' %>; font-weight: 700;">
-                    <%= c.capacityLeft %> / <%= c.totalCapacity %>
-                  </span>
-                </td>
-                <td><%= formatDate(c.departureDate) %></td>
-                <td>
-                  <div style="display: flex; gap: 8px;">
-                    <a href="/cruises/<%= c._id %>" class="btn btn-sm btn-secondary" target="_blank">View</a>
-                    <form action="/cruises/delete/<%= c._id %>" method="POST" onsubmit="return confirm('Archive/Delete this cruise listing?');">
-        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
-                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            <% }) %>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- Fleet Bookings Manifest -->
-  <div>
-    <h2 style="font-size: 1.5rem; margin-bottom: 16px;">Recent Guest Bookings & Revenue Manifest</h2>
-
-    <div class="data-table-container">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Booking Ref</th>
-            <th>Guest Name</th>
-            <th>Vessel & Stateroom</th>
-            <th>Guests</th>
-            <th>Trip total</th>
-            <th>Payment Status</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (bookings.length === 0) { %>
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
-                No guest reservations recorded yet for your fleet.
-              </td>
-            </tr>
-          <% } else { %>
-            <% bookings.forEach(b => { %>
-              <tr>
-                <td><strong><%= b.bookingRef %></strong></td>
-                <td>
-                  <div><%= b.customerDetails.firstName %> <%= b.customerDetails.lastName %></div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted);"><%= b.customerDetails.email %></div>
-                </td>
-                <td>
-                  <div><%= b.cruiseId ? b.cruiseId.ship : 'Ship' %></div>
-                  <div style="font-size: 0.75rem; color: var(--gold-light);"><%= b.cabinType.cabinNumber %></div>
-                </td>
-                <td><%= b.passengers.length %> Guests</td>
-                <td style="color: var(--emerald-accent); font-weight: 700;">
-                  <%= formatCurrency(b.pricingBreakdown ? b.pricingBreakdown.grandTotal : 0) %>
-                </td>
-                <td>
-                  <span class="role-badge <%= b.status === 'confirmed' ? 'customer' : 'admin' %>">
-                    <%= b.status %>
-                  </span>
-                </td>
-                <td><%= formatDate(b.createdAt) %></td>
-              </tr>
-            <% }) %>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  </section>
 </div>
 
-<!-- Modal: Add New Cruise -->
 <div id="addCruiseModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; padding: 40px 20px;">
   <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 700px; margin: 0 auto; padding: 36px; position: relative;">
     <button onclick="document.getElementById('addCruiseModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
@@ -225,7 +92,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Total Stateroom Capacity *</label>
+        <label class="form-label">Total passenger seats *</label>
         <input type="number" name="totalCapacity" class="form-control" value="100" min="10" required />
       </div>
 

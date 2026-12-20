@@ -9,6 +9,9 @@ router.get('/customer', requireAuth, requireRole('customer', 'admin', 'owner'), 
 // Cruise Owner / Fleet Portal
 router.get('/owner', requireAuth, requireRole('owner', 'admin'), dashboardController.renderOwnerDashboard);
 
+router.post('/owner/capacity', requireAuth, requireRole('owner'), dashboardController.setCapacity);
+router.post('/owner/decision', requireAuth, requireRole('owner'), dashboardController.decideBooking);
+
 // Platform Admin Portal
 router.get('/admin', requireAuth, requireRole('admin'), dashboardController.renderAdminDashboard);
 router.post('/admin/promo', requireAuth, requireRole('admin'), dashboardController.createPromoCode);

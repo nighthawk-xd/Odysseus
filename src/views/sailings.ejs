@@ -18,10 +18,11 @@
           <h3><a href="/cruises/<%= cruise.id %>"><%= cruise.title %></a></h3>
           <p><%= cruise.ship %></p>
           <p>From <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
+          <strong class="availability"><%= cruise.departureDate > new Date() ? cruise.seatsLeft : 0 %> of <%= cruise.totalCapacity %> seats available</strong>
           <div class="sailing-price"><span>From <strong><%= formatCurrency(cruise.basePrice) %></strong> / guest</span>
             <a href="/cruises/<%= cruise.id %>">Itinerary &rarr;</a>
           </div>
-          <% if (cruise.capacityLeft > 0 && cruise.departureDate > new Date()) { %>
+          <% if (cruise.seatsLeft > 0 && cruise.departureDate > new Date()) { %>
             <a class="btn btn-primary" href="/booking/quote/<%= cruise.id %>"><%= currentUser ? 'Select cabin' : 'Sign in to book' %></a>
           <% } else { %><p>Unavailable</p><% } %>
         </div>

@@ -1,3 +1,4 @@
+const inventory = require('../services/inventory');
 const { submitted } = require('../routes/receipts');
 const { Cruise, Booking, Quote } = require('../models');
 const { calculateQuote, AVAILABLE_SERVICES, AGE_BANDS } = require('../services/pricingService');
@@ -22,7 +23,8 @@ exports.renderQuoteForm = async (req, res) => {
     }
 
     const cruise = await Cruise.findById(cruiseId);
-    if (!cruise || cruise.status !== 'active' || cruise.capacityLeft < 1 || cruise.departureDate <= new Date()) {
+    if (cruise) await inventory.loadAvailability([cruise]);
+    if (!cruise || cruise.status !== 'active' || cruise.seatsLeft < 1 || cruise.departureDate <= new Date()) {
       return res.status(404).render('error', {
         title: 'Cruise Not Found',
         message: 'The voyage you selected could not be found.',
@@ -33,7 +35,7 @@ exports.renderQuoteForm = async (req, res) => {
     res.render('quote', {
       title: `Build Your Voyage Quote | ${cruise.title}`,
       cruise,
-      selectedCabin: cruise.cabinTypes.find(c => c.id === req.query.cabin)?.id || cruise.cabinTypes[0]?.id,
+      selectedCabin: cruise.cabinTypes.find(c => c.id === req.query.cabin && c.roomsLeft)?.id || cruise.cabinTypes.find(c => c.roomsLeft)?.id,
       availableServices: AVAILABLE_SERVICES,
       ageBands: AGE_BANDS,
       user: req.user,
@@ -60,6 +62,7 @@ exports.processQuote = async (req, res) => {
     } = req.body;
 
     const cruise = await Cruise.findById(cruiseId);
+    if (cruise) await inventory.loadAvailability([cruise]);
     if (!cruise) {
       return res.status(404).render('error', { title: 'Cruise Not Found', message: 'Invalid cruise.', error: { status: 404 } });
     }
@@ -85,7 +88,7 @@ exports.processQuote = async (req, res) => {
       });
     }
 
-    if (!passengers.some(p => p.age >= 18) || count > cruise.capacityLeft || cruise.departureDate <= new Date()) {
+    if (!passengers.some(p => p.age >= 18) || !inventory.fits(cruise, cabinTypeId, count)) {
       return res.status(400).render('error', { title: 'Check your trip', message: 'Choose a future sailing with enough space and include at least one adult.' });
     }
 
@@ -145,7 +148,8 @@ exports.requestBooking = async (req, res, next) => {
     const quote = await ownedQuote(req, quoteId);
     if (!quote?.cruiseId) return res.sendStatus(404);
     const cruise = quote.cruiseId;
-    if (cruise.status !== 'active' || cruise.departureDate <= new Date() || cruise.capacityLeft < quote.passengers.length) {
+    await inventory.loadAvailability([cruise]);
+    if (!inventory.fits(cruise, quote.cabinType.id, quote.passengers.length)) {
       return res.status(409).render('error', { title: 'Sailing unavailable', message: 'Please select another departure.' });
     }
     const [firstName, ...rest] = req.user.name.trim().split(/\s+/);
@@ -158,7 +162,7 @@ exports.requestBooking = async (req, res, next) => {
         promoCode: quote.promoCode, pricingBreakdown: quote.pricing,
         status: 'requested', paymentStatus: 'pending', specialRequests
       }
-    }, { upsert: true, new: true, runValidators: true });
+    }, { upsert: true, returnDocument: 'after', runValidators: true });
     return submitted(res, 'checkout', booking.bookingRef);
   } catch (error) { next(error); }
 };

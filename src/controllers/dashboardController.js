@@ -1,3 +1,4 @@
+const inventory = require('../services/inventory');
 const { submitted } = require('../routes/receipts');
 const { Cruise, Booking, User, PromoCode } = require('../models');
 
@@ -13,15 +14,12 @@ exports.renderCustomerDashboard = async (req, res) => {
     const upcomingBookings = bookings.filter(b => ['confirmed','requested'].includes(b.status));
     const pastBookings = bookings.filter(b => !['confirmed','requested'].includes(b.status));
 
-    // Recommended cruises
-    const recommendedCruises = await Cruise.find({ status: 'active' }).limit(3);
 
     res.render('dashboard/customer', {
       title: 'Customer Dashboard | My Voyages',
       user: req.user,
       upcomingBookings,
       pastBookings,
-      recommendedCruises,
       success: req.query.success || null,
       error: req.query.error || null,
     });
@@ -38,39 +36,21 @@ exports.renderOwnerDashboard = async (req, res) => {
   try {
     // Cruises owned by this user
     const ownerCruises = await Cruise.find({ ownerId: req.user._id }).sort({ createdAt: -1 });
+    await inventory.loadAvailability(ownerCruises);
     const cruiseIds = ownerCruises.map(c => c._id);
 
     // Bookings for owner's cruises
     const bookings = await Booking.find({ cruiseId: { $in: cruiseIds } })
       .populate('cruiseId')
-      .populate('userId', 'name email')
       .sort({ createdAt: -1 });
-
-    // Financial KPI calculations
-    const totalRevenue = bookings
-      .filter(b => b.status === 'confirmed')
-      .reduce((sum, b) => sum + (b.pricingBreakdown?.grandTotal || 0), 0);
-
-    const totalPassengersBooked = bookings
-      .filter(b => b.status === 'confirmed')
-      .reduce((sum, b) => sum + (b.passengers?.length || 0), 0);
-
-    const totalCapacity = ownerCruises.reduce((sum, c) => sum + (c.totalCapacity || 100), 0);
-    const capacityRemaining = ownerCruises.reduce((sum, c) => sum + (c.capacityLeft || 0), 0);
-    const occupancyRate = totalCapacity > 0 ? Math.round(((totalCapacity - capacityRemaining) / totalCapacity) * 100) : 0;
 
     res.render('dashboard/owner', {
       title: 'Fleet Command Center | Cruise Owner Portal',
       user: req.user,
-      cruises: ownerCruises,
+      cruises: ownerCruises.filter(c => c.status === 'active'),
+      fleet: new Map(ownerCruises.map(c => [String(c._id), c])),
+      fits: inventory.fits,
       bookings,
-      stats: {
-        totalRevenue: totalRevenue.toFixed(2),
-        totalBookings: bookings.filter(b => b.status === 'confirmed').length,
-        totalPassengers: totalPassengersBooked,
-        totalShips: ownerCruises.length,
-        occupancyRate,
-      },
       success: req.query.success || null,
       error: req.query.error || null,
     });
@@ -92,6 +72,7 @@ exports.renderAdminDashboard = async (req, res) => {
       PromoCode.find().sort({ createdAt: -1 }),
     ]);
 
+    await inventory.loadAvailability(allCruises);
     const totalGMV = allBookings
       .filter(b => b.status === 'confirmed')
       .reduce((sum, b) => sum + (b.pricingBreakdown?.grandTotal || 0), 0);
@@ -160,4 +141,30 @@ exports.updateUserRole = async (req, res) => {
     console.error('Update role error:', error);
     res.redirect(`/dashboard/admin?error=${encodeURIComponent(error.message)}`);
   }
+};
+
+exports.decideBooking = async (req, res, next) => {
+  try {
+    const { bookingRef, decision } = req.body;
+    const status = await inventory.decide(bookingRef, req.user._id, decision);
+    if (status === 303) return res.redirect(303, '/dashboard/owner#' + bookingRef);
+    if (status !== 409) return res.sendStatus(status);
+    return res.status(409).render('error', {
+      title: 'Request could not be updated',
+      message: 'The request has changed or the sailing no longer has space for this party. Refresh the fleet dashboard.'
+    });
+  } catch (error) { next(error); }
+};
+
+exports.setCapacity = async (req, res, next) => {
+  try {
+    const { cruiseId, totalCapacity } = req.body;
+    const status = await inventory.setCapacity(cruiseId, req.user._id, Number(totalCapacity));
+    if (status === 303) return res.redirect(303, '/dashboard/owner#capacity-' + cruiseId);
+    if (status !== 409) return res.sendStatus(status);
+    return res.status(409).render('error', {
+      title: 'Capacity could not be saved',
+      message: 'Refresh the fleet dashboard. Capacity must cover confirmed guests and fit the remaining cabins on an active sailing.'
+    });
+  } catch (error) { next(error); }
 };

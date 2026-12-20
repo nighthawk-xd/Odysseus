@@ -1,3 +1,4 @@
+const inventory = require('../services/inventory');
 const { Cruise } = require('../models');
 
 /**
@@ -9,6 +10,7 @@ exports.renderHome = async (req, res) => {
       .sort({ featured: -1, createdAt: -1 })
       .limit(6);
 
+    await inventory.loadAvailability(featuredCruises);
     const destinations = await Cruise.distinct('destination', { status: 'active' });
     const cruiseLines = await Cruise.distinct('cruiseLine', { status: 'active' });
 

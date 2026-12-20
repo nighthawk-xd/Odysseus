@@ -10,9 +10,11 @@ test('renders the EJS login page', async () => {
 });
 
 test('serves the active cruise catalog', async () => {
-  const catalog = [{ title: 'Test Voyage' }];
+  jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean: async () => []});
+  const catalog = [new Cruise({title:'Test Voyage',totalCapacity:10,cabinTypes:[{id:'balcony',name:'Balcony'}]})];
   const find = jest.spyOn(Cruise, 'find').mockResolvedValue(catalog);
-  await request(app).get('/api/cruises').expect(200, { success: true, count: 1, data: catalog });
+  const { body } = await request(app).get('/api/cruises').expect(200);
+  expect(body).toMatchObject({ success:true, count:1, data:[{title:'Test Voyage',capacityLeft:10}] });
   expect(find).toHaveBeenCalledWith({ status: 'active' });
 });
 

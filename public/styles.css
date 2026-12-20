@@ -690,3 +690,21 @@ summary { cursor:pointer; font-weight:600 }
   .trip-filters { grid-template-columns:1fr 1fr }
   .trip-filters [role=status] { grid-column:1/-1 }
 }
+
+.availability { color:#076565; font-size:.94rem }
+.assigned { color:#91f2df; font-size:1.2rem }
+.fleet { padding-block:38px 72px; overflow-wrap:anywhere }
+.fleet h1,.fleet h2 { font-family:Georgia,serif; font-weight:400; line-height:1.15 }
+.fleet h1 { font-size:clamp(1.8rem,4vw,3rem) }
+.fleet h2 { font-size:1.85rem; margin:36px 0 12px }
+.fleet nav { margin-top:22px; color:#91f2df }
+.fleet [id] { scroll-margin-top:130px }
+.fleet article:target { outline:2px solid #72dacb; outline-offset:4px }
+.request-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:18px }
+.request-list article { padding:22px; align-content:start }
+.request-list meter { width:100%; height:16px }
+.decision,.decisions article { display:flex; flex-wrap:wrap; gap:16px; align-items:end }
+.decision label { flex:1 1 130px }
+.decision .btn { white-space:normal }
+.decision .btn:disabled { opacity:.55; cursor:not-allowed }
+.decisions article { justify-content:space-between; padding:18px 0; border-bottom:1px solid #28465c }

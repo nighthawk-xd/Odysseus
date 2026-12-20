@@ -7,8 +7,9 @@ const id = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 afterEach(() => jest.restoreAllMocks());
 
 test('valid quote uses a listed cabin on an active voyage', async () => {
-  const find = jest.spyOn(Cruise,'findOne').mockResolvedValue({
-    basePrice:1000, nights:3, cabinTypes:[{id:'balcony',name:'Balcony',priceMultiplier:1}]
+  jest.spyOn(require('../src/models').Booking,'find').mockReturnValue({lean: async () => []});
+  const find = jest.spyOn(Cruise,'findOne').mockResolvedValue({status:'active',totalCapacity:10,departureDate:new Date(Date.now()+86400000),
+    basePrice:1000, nights:3, cabinTypes:[{id:'balcony',name:'Balcony',priceMultiplier:1,capacity:2,maxGuests:4}]
   });
   const { body } = await request(app).post('/api/quotes/calculate')
     .send({cruiseId:id,passengers:[{age:32},{age:0}],services:[]}).expect(200);

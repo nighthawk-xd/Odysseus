@@ -51,7 +51,7 @@ window.addEventListener('pageshow', () => document.querySelectorAll('.working').
 // A deliberate hold confirms on release. Short taps and keyboard activation use the native confirmation.
 for (const form of document.querySelectorAll('form[onsubmit*="confirm"]')) {
   const b = form.querySelector('button[type=submit], button:not([type])');
-  if (!b) continue;
+  if (!b || b.name) continue;
   let start = 0, held = false;
   const reset = () => { start = 0; held = false; b.classList.remove('holding'); };
   b.addEventListener('pointerdown', e => {

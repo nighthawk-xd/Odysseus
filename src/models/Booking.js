@@ -68,6 +68,7 @@ const BookingSchema = new mongoose.Schema({
     taxAmount: { type: Number, default: 0 },
     grandTotal: { type: Number, required: true },
   },
+  seatNumbers: { type: [Number], default: undefined },
   paymentStatus: {
     type: String,
     enum: ['pending', 'paid', 'failed', 'refunded'],
@@ -82,7 +83,7 @@ const BookingSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['requested', 'confirmed', 'cancelled', 'completed'],
+    enum: ['requested', 'rejected', 'confirmed', 'cancelled', 'completed'],
     default: 'requested',
   },
   specialRequests: {
@@ -94,5 +95,14 @@ const BookingSchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+// Unique multikey entries reserve each passenger place, even on standalone MongoDB.
+BookingSchema.index({ cruiseId: 1, seatNumbers: 1 }, {
+  unique: true, partialFilterExpression: { status: 'confirmed', seatNumbers: { $exists: true } }
+});
+BookingSchema.index({ cruiseId: 1, 'cabinType.cabinNumber': 1 }, {
+  unique: true, partialFilterExpression: { status: 'confirmed', 'cabinType.cabinNumber': { $gt: '' } }
+});
+BookingSchema.index({ cruiseId: 1, status: 1 });
 
 module.exports = mongoose.model('Booking', BookingSchema);

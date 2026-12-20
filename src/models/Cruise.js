@@ -69,10 +69,11 @@ const CruiseSchema = new mongoose.Schema({
     required: true,
     min: 0,
   },
+  busyUntil: { type: Date, select: false },
   capacityLeft: {
     type: Number,
     required: true,
-    default: 20,
+    default: function () { return this.totalCapacity; },
   },
   totalCapacity: {
     type: Number,

@@ -1,13 +1,19 @@
+const inventory = require('../services/inventory');
 const express = require('express');
 const router = express.Router();
 const { Cruise, PromoCode } = require('../models');
 const { calculateQuote } = require('../services/pricingService');
 
+function publicCruise(cruise) {
+  return { ...cruise.toObject(), capacityLeft: cruise.seatsLeft };
+}
+
 // API: Get All Cruises
 router.get('/cruises', async (req, res) => {
   try {
     const cruises = await Cruise.find({ status: 'active' });
-    res.json({ success: true, count: cruises.length, data: cruises });
+    await inventory.loadAvailability(cruises);
+    res.json({ success: true, count: cruises.length, data: cruises.map(publicCruise) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
@@ -18,7 +24,8 @@ router.get('/cruises/:id', async (req, res) => {
   try {
     const cruise = /^[a-f\d]{24}$/i.test(req.params.id) && await Cruise.findOne({ _id:req.params.id, status:'active' });
     if (!cruise) return res.status(404).json({ success: false, message: 'Cruise not found' });
-    res.json({ success: true, data: cruise });
+    await inventory.loadAvailability([cruise]);
+    res.json({ success: true, data: publicCruise(cruise) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'The request could not be completed.' });
   }
@@ -33,6 +40,10 @@ router.post('/quotes/calculate', async (req, res) => {
 
     if (!cruise.cabinTypes.some(c => c.id === (cabinTypeId || 'balcony'))) {
       return res.status(400).json({success:false,message:'Choose an available cabin.'});
+    }
+    await inventory.loadAvailability([cruise]);
+    if (!inventory.fits(cruise, cabinTypeId || 'balcony', passengers.length)) {
+      return res.status(409).json({ success: false, message: 'This cabin cannot accommodate the party.' });
     }
     const quote = await calculateQuote({
       cruise,
