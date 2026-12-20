@@ -10,8 +10,8 @@ exports.renderCustomerDashboard = async (req, res) => {
       .populate('cruiseId')
       .sort({ createdAt: -1 });
 
-    const upcomingBookings = bookings.filter(b => b.status === 'confirmed');
-    const pastBookings = bookings.filter(b => b.status !== 'confirmed');
+    const upcomingBookings = bookings.filter(b => ['confirmed','requested'].includes(b.status));
+    const pastBookings = bookings.filter(b => !['confirmed','requested'].includes(b.status));
 
     // Recommended cruises
     const recommendedCruises = await Cruise.find({ status: 'active' }).limit(3);

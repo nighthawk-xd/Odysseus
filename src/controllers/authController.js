@@ -89,7 +89,7 @@ exports.login = async (req, res) => {
 
     createSendToken(user, res);
 
-    if (typeof redirectUrl === 'string' && /^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*$/.test(redirectUrl)) {
+    if (redirectUrl) {
       return res.redirect(redirectUrl);
     }
 
@@ -159,6 +159,7 @@ exports.register = async (req, res) => {
     });
 
     createSendToken(newUser, res);
+    if (req.body.redirectUrl) return res.redirect(303,req.body.redirectUrl);
 
     return submitted(res,'register');
   } catch (error) {

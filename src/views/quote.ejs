@@ -1,161 +1,35 @@
-<div class="container" style="max-width: 960px; padding: 40px 24px 80px;">
-  <!-- Header -->
-  <div style="margin-bottom: 32px; text-align: center;">
-    <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Step 1 of 3: Pricing Engine</span>
-    <h1 style="font-size: 2.6rem; margin-top: 6px;">Configure Your <span class="gold-text">Voyage Quote</span></h1>
-    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
-      <%= cruise.title %> &bull; <%= cruise.nights %> Nights aboard <%= cruise.ship %>
-    </p>
-  </div>
-
-  <form action="/booking/quote" method="POST" id="quoteBuilderForm">
-        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
-    <input type="hidden" name="cruiseId" value="<%= cruise._id %>" />
-
-    <!-- 1. Stateroom Selection -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 32px; margin-bottom: 28px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
-        <h3 style="font-size: 1.3rem;">1. Select Stateroom Class</h3>
-        <span style="font-size: 0.8rem; color: var(--gold-light);">Base Rate: <%= formatCurrency(cruise.basePrice) %></span>
-      </div>
-
-      <div class="cabin-selection-grid">
-        <% (cruise.cabinTypes || []).forEach((c, idx) => { %>
-          <label class="cabin-option-card <%= (selectedCabin === c.id || (!selectedCabin && idx === 2)) ? 'selected' : '' %>">
-            <input type="radio" name="cabinTypeId" value="<%= c.id %>" class="cabin-radio-hidden" <%= (selectedCabin === c.id || (!selectedCabin && idx === 2)) ? 'checked' : '' %> />
-            <img src="<%= imageSource(c.image || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80') %>" alt="<%= c.imageDescription || '' %>" class="cabin-card-img" />
-            <div class="cabin-title"><%= c.name %></div>
-            <div class="cabin-multiplier-tag"><%= c.priceMultiplier %>x Rate Multiplier</div>
-            <div style="font-size: 1.25rem; font-weight: 800; color: var(--gold-light); margin-top: auto;">
-              <%= formatCurrency(cruise.basePrice * (c.priceMultiplier || 1.0)) %>
-            </div>
-            <span style="font-size: 0.72rem; color: var(--text-muted);">per standard guest</span>
-          </label>
-        <% }) %>
-      </div>
-    </div>
-
-    <!-- 2. Guest Manifest & Age Bands -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 32px; margin-bottom: 28px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
-        <div>
-          <h3 style="font-size: 1.3rem;">2. Guest Manifest & Age Discounts</h3>
-          <span style="font-size: 0.82rem; color: var(--text-muted);">Infants (0-4) Free &bull; Children (5-11) 50% Off &bull; Teens (12-17) 25% Off</span>
-        </div>
-        
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <label style="font-size: 0.85rem; font-weight: 600; color: var(--gold-light);">Total Guests:</label>
-          <select name="passengerCount" id="passengerCountSelect" class="form-control" style="width: 100px;">
-            <option value="1">1 Guest</option>
-            <option value="2" selected>2 Guests</option>
-            <option value="3">3 Guests (5% Group Off)</option>
-            <option value="4">4 Guests (5% Group Off)</option>
-            <option value="5">5 Guests (10% Group Off)</option>
-            <option value="6">6 Guests (10% Group Off)</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="passengerFieldsContainer">
-        <!-- Default 2 Passengers -->
-        <div class="passenger-item-row" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 14px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr 120px; gap: 14px; align-items: center;">
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Guest 1 Full Name</label>
-            <input type="text" name="passengerNames" class="form-control" placeholder="Guest Full Name" value="<%= user ? user.name : '' %>" required />
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Age Band / Category</label>
-            <select class="form-control passenger-category-select">
-              <option value="32" selected>Adult (18+ yrs - Standard Rate)</option>
-              <option value="15">Teen (12-17 yrs - 25% Off)</option>
-              <option value="8">Child (5-11 yrs - 50% Off)</option>
-              <option value="2">Infant (0-4 yrs - 100% Free)</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Age</label>
-            <input type="number" name="passengerAges" class="form-control guest-age-input" value="30" min="0" max="120" required />
-          </div>
-        </div>
-
-        <div class="passenger-item-row" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 14px; margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr 120px; gap: 14px; align-items: center;">
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Guest 2 Full Name</label>
-            <input type="text" name="passengerNames" class="form-control" placeholder="Guest Full Name" required />
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Age Band / Category</label>
-            <select class="form-control passenger-category-select">
-              <option value="30" selected>Adult (18+ yrs - Standard Rate)</option>
-              <option value="15">Teen (12-17 yrs - 25% Off)</option>
-              <option value="8">Child (5-11 yrs - 50% Off)</option>
-              <option value="2">Infant (0-4 yrs - 100% Free)</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom: 4px; font-size: 0.75rem;">Age</label>
-            <input type="number" name="passengerAges" class="form-control guest-age-input" value="28" min="0" max="120" required />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Optional Services Add-Ons -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 32px; margin-bottom: 28px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 18px;">3. Curated Voyage Enhancements</h3>
-      
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-        <label style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer;">
-          <input type="checkbox" name="services" value="insurance" style="margin-top: 4px;" checked />
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem;">Maritime Insurance</div>
-            <div style="font-size: 0.78rem; color: var(--gold-light); font-weight: 600;">$80 / guest flat</div>
-            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Medical, weather disruption & luggage coverage.</p>
-          </div>
-        </label>
-
-        <label style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer;">
-          <input type="checkbox" name="services" value="wifi" style="margin-top: 4px;" checked />
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem;">Starlink High-Speed Wi-Fi</div>
-            <div style="font-size: 0.78rem; color: var(--gold-light); font-weight: 600;">$15 / guest / night</div>
-            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Unlimited high-bandwidth satellite internet.</p>
-          </div>
-        </label>
-
-        <label style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer;">
-          <input type="checkbox" name="services" value="excursion" style="margin-top: 4px;" />
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem;">VIP Shore Excursions</div>
-            <div style="font-size: 0.78rem; color: var(--gold-light); font-weight: 600;">$120 / guest flat</div>
-            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Priority catamaran & private port access.</p>
-          </div>
-        </label>
-
-        <label style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer;">
-          <input type="checkbox" name="services" value="beverage" style="margin-top: 4px;" />
-          <div>
-            <div style="font-weight: 700; font-size: 0.95rem;">Premium Beverage Pack</div>
-            <div style="font-size: 0.78rem; color: var(--gold-light); font-weight: 600;">$45 / guest / night</div>
-            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Cocktails, sommelier wines & mocktails.</p>
-          </div>
-        </label>
-      </div>
-    </div>
-
-    <!-- 4. Promo Code & Quote Calculation -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 32px; margin-bottom: 32px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 14px;">4. Exclusive Promotional Code</h3>
-      <div style="display: flex; gap: 12px; max-width: 450px;">
-        <input type="text" name="promoCode" class="form-control" placeholder="Enter Promo Code (Optional)" style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" />
-      </div>
-    </div>
-
-    <!-- Submit CTA -->
-    <div style="text-align: center;">
-      <button type="submit" class="btn btn-primary btn-lg" style="min-width: 320px; font-size: 1.15rem;">
-        <span>📊 Calculate & Review Quote &rarr;</span>
-      </button>
-    </div>
+﻿<section class="journey container">
+  <a href="/cruises/<%= cruise.id %>">&larr; View itinerary</a>
+  <h1>Plan your trip</h1>
+  <p><%= cruise.title %> &middot; <%= formatDate(cruise.departureDate) %></p>
+  <form action="/booking/quote" method="post" id="quoteBuilderForm" class="trip-panel">
+    <input hidden name="company_website" autocomplete="off">
+    <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
+    <label>Cabin
+      <select class="form-control" name="cabinTypeId" required>
+        <% for (const cabin of cruise.cabinTypes) { %>
+          <option value="<%= cabin.id %>" <%= selectedCabin === cabin.id ? 'selected' : '' %>><%= cabin.name %> &middot; <%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> per adult</option>
+        <% } %>
+      </select>
+    </label>
+    <label>Travelers
+      <select class="form-control" name="passengerCount" id="passengerCountSelect">
+        <% for (let i=1; i<=Math.min(6,cruise.capacityLeft); i++) { %><option value="<%= i %>"><%= i %></option><% } %>
+      </select>
+    </label>
+    <p>Include at least one adult. Ages determine the fare.</p>
+    <% for (let i=0; i<Math.min(6,cruise.capacityLeft); i++) { %>
+      <fieldset class="guest-row" <%= i ? 'hidden disabled' : '' %>>
+        <label>Guest <%= i+1 %> full name<input class="form-control" name="passengerNames" maxlength="120" value="<%= i ? '' : user.name %>" required></label>
+        <label>Age<input class="form-control" type="number" min="0" max="120" name="passengerAges" required></label>
+      </fieldset>
+    <% } %>
+    <details><summary>Extras and promo code</summary>
+      <% for (const service of Object.values(availableServices)) { %>
+        <label class="addon"><input type="checkbox" name="services" value="<%= service.id %>"> <%= service.name %> &middot; <%= service.description %></label>
+      <% } %>
+      <label>Promo code<input class="form-control" name="promoCode" maxlength="40"></label>
+    </details>
+    <button class="btn btn-primary" type="submit">Review price &rarr;</button>
   </form>
-</div>
+</section>

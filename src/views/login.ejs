@@ -32,7 +32,7 @@
     </form>
 
     <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
-      Don't have an account? <a href="/register" style="color: var(--gold-light); font-weight: 600;">Create One Now</a>
+      Don't have an account? <a href="/register?redirect=<%= encodeURIComponent(redirectUrl || '') %>" style="color: var(--gold-light); font-weight: 600;">Create One Now</a>
     </div>
   </div>
 </div>

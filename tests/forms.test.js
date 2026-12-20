@@ -1,7 +1,7 @@
 process.env.JWT_SECRET = 'form-test-only';
 const request = require('supertest');
 const app = require('../src/server');
-const { Cruise, Quote } = require('../src/models');
+const { Cruise, Quote, User } = require('../src/models');
 const id = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const input = {cruiseId:id,cabinTypeId:'balcony',passengerCount:'1',passengerNames:'Example Guest',passengerAges:'30',company_website:''};
 afterEach(() => jest.restoreAllMocks());
@@ -17,12 +17,15 @@ test('valid quote redirects to a one-use noindex receipt', async () => {
   jest.spyOn(Cruise,'findById').mockResolvedValue(cruise);
   let saved;
   jest.spyOn(Quote,'create').mockImplementation(async row => (saved={...row,_id:id,cruiseId:cruise}));
-  jest.spyOn(Quote,'findById').mockImplementation(()=>({populate:async()=>saved}));
+  jest.spyOn(User,'findById').mockReturnValue({select:async()=>({_id:id,name:'Example Guest',role:'customer'})});
+  const token = require('jsonwebtoken').sign({id},process.env.JWT_SECRET);
+  const lookup = jest.spyOn(Quote,'findOne').mockImplementation(()=>({populate:async()=>saved}));
   const client=request.agent(app);
-  await client.post('/booking/quote').type('form').send(input).expect(303).expect('Location','/thank-you');
-  const receipt=await client.get('/thank-you').expect(200).expect('X-Robots-Tag','noindex');
+  await client.post('/booking/quote').set('Authorization','Bearer '+token).type('form').send(input).expect(303).expect('Location','/thank-you');
+  const receipt=await client.get('/thank-you').set('Authorization','Bearer '+token).expect(200).expect('X-Robots-Tag','noindex');
   expect(receipt.text).toContain('Your quote is ready.');
   expect(receipt.text).toContain('Example Guest');
+  expect(lookup).toHaveBeenCalledWith(expect.objectContaining({userId:id}));
   await client.get('/thank-you').expect(303).expect('Location','/');
 });
 test('limits repeated authentication submissions',async()=>{
@@ -39,3 +42,10 @@ test('production redirects HTTP to the configured HTTPS origin',async()=>{
   } finally { process.env.NODE_ENV=env;if(url)process.env.SITE_URL=url;else delete process.env.SITE_URL; }
 });
 
+test('guests must sign in to open a sailing or submit a reservation', async () => {
+  await request(app).get('/booking/quote/'+id+'?cabin=interior').expect(302)
+    .expect('Location','/login?redirect='+encodeURIComponent('/booking/quote/'+id+'?cabin=interior'));
+  await request(app).post('/booking/quote').type('form').send(input).expect(401);
+  await request(app).post('/booking/checkout').type('form').send({quoteId:id}).expect(401);
+  await request(app).get('/booking/checkout/'+id).set('Accept','application/json').expect(401);
+});

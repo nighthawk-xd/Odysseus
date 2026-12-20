@@ -1,7 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
-const { User, Cruise, PromoCode, Review, Booking } = require('../models');
+const { User, Cruise, PromoCode } = require('../models');
 
 async function seedDatabase() {
   try {
@@ -370,104 +370,6 @@ async function seedDatabase() {
 
     const createdPromos = await PromoCode.insertMany(promosData);
     console.log(`[Seed] Created ${createdPromos.length} promo codes.`);
-
-    // 5. Seed Reviews
-    const reviewsData = [
-      {
-        cruiseId: createdCruises[0]._id,
-        userId: customerUser._id,
-        authorName: 'Sophia Montgomery',
-        authorLocation: 'Boston, Massachusetts',
-        rating: 5,
-        title: 'Beyond five stars—an unforgettable Caribbean voyage!',
-        comment: 'From the moment we stepped onto Wonder of the Seas, the service was transcendent. The Balcony Suite views of CocoCay were mesmerizing, and dining at 150 Central Park was a gastronomic revelation.',
-        cabinExperienced: 'Luxury Balcony Veranda Suite',
-        verifiedStay: true,
-        helpfulVotes: 38,
-      },
-      {
-        cruiseId: createdCruises[1]._id,
-        userId: aliceUser._id,
-        authorName: 'Alice Johnson',
-        authorLocation: 'London, UK',
-        rating: 5,
-        title: 'Santorini sunset from the Magic Carpet was breathtaking',
-        comment: 'Celebrity Beyond sets a whole new benchmark for modern ocean voyages. The crew anticipated our every wish, and having an evening cocktail on the Magic Carpet while Santorini lit up was pure magic.',
-        cabinExperienced: 'Presidential Royal Grand Suite',
-        verifiedStay: true,
-        helpfulVotes: 51,
-      },
-      {
-        cruiseId: createdCruises[2]._id,
-        userId: customerUser._id,
-        authorName: 'Marcus Sterling',
-        authorLocation: 'Chicago, Illinois',
-        rating: 5,
-        title: 'Unbelievable wildlife and glacial majesty',
-        comment: 'Standing on the glass bridge of Norwegian Prima while a pod of orcas breached right below us was the highlight of my travel life. Exceptional organization and luxury staterooms.',
-        cabinExperienced: 'Panoramic Ocean View Stateroom',
-        verifiedStay: true,
-        helpfulVotes: 29,
-      },
-    ];
-
-    await Review.insertMany(reviewsData);
-    console.log(`[Seed] Seeded sample customer reviews.`);
-
-    // 6. Seed Sample Confirmed Booking for Customer
-    await Booking.create({
-      bookingRef: 'ODY-849201',
-      userId: customerUser._id,
-      cruiseId: createdCruises[0]._id,
-      cabinType: {
-        id: 'balcony',
-        name: 'Luxury Balcony Veranda Suite',
-        priceMultiplier: 1.65,
-        cabinNumber: 'Deck 11 - Veranda 11204',
-      },
-      customerDetails: {
-        firstName: 'Sophia',
-        lastName: 'Montgomery',
-        email: 'customer@example.com',
-        phone: '+1 (555) 882-9901',
-        address: '742 Evergreen Terrace',
-        city: 'Boston',
-        country: 'United States',
-      },
-      passengers: [
-        { title: 'Ms', name: 'Sophia Montgomery', age: 32, ageBand: 'Adult', baseFare: 2062.50, multiplier: 1.0, calculatedFare: 2062.50 },
-        { title: 'Mr', name: 'Liam Vance', age: 34, ageBand: 'Adult', baseFare: 2062.50, multiplier: 1.0, calculatedFare: 2062.50 },
-      ],
-      optionalServices: [
-        { id: 'insurance', name: 'Comprehensive Maritime Insurance', unitPrice: 80, billingType: 'flat', totalPrice: 160 },
-        { id: 'wifi', name: 'High-Speed Starlink Wi-Fi', unitPrice: 15, billingType: 'per_night', totalPrice: 210 },
-      ],
-      promoCode: {
-        code: 'SUMMER10',
-        discountValue: 10,
-        discountType: 'percentage',
-      },
-      pricingBreakdown: {
-        baseGrossTotal: 4125.00,
-        ageDiscountSavings: 0,
-        groupDiscountPercent: 0,
-        groupDiscountSavings: 0,
-        promoDiscountSavings: 449.50,
-        servicesTotal: 370.00,
-        taxRate: 0.12,
-        taxAmount: 485.46,
-        grandTotal: 4530.96,
-      },
-      paymentStatus: 'paid',
-      paymentDetails: {
-        method: 'Credit Card',
-        transactionId: 'TXN_ODY_77391823',
-        paidAt: new Date(),
-        cardLast4: '4242',
-        cardBrand: 'Visa Signature',
-      },
-      status: 'confirmed',
-    });
 
     console.log('[Seed] Database seeding completed successfully!');
   } catch (error) {

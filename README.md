@@ -2,7 +2,7 @@
 
 Odysseus is a cruise catalog and fare calculator built with Node.js, Express, EJS, and MongoDB through Mongoose. Travelers can compare itineraries and calculate a quote by cabin, passenger age, optional services, and promo code. Fleet owners manage listings, and administrators manage accounts and promotions.
 
-**Checkout status:** the development checkout simulates a booking. Production supports browsing and quotes. It does not accept payments.
+**Reservations:** Sign in, review the fare and submit a request to the cruise operator. Requests appear under My trips. A pending request does not secure a cabin or take payment.
 
 ## Quick start
 

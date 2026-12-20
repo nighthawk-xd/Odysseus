@@ -1,81 +1,19 @@
-<div class="container" style="padding: 40px 24px 80px;">
-  <!-- Customer Profile Header -->
-  <div style="background: var(--bg-card); border: 1px solid var(--border-gold); border-radius: 16px; padding: 32px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
-    <div style="display: flex; align-items: center; gap: 20px;">
-      <img src="<%= imageSource(user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80') %>" alt="" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold-primary);" />
-      <div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <h1 style="font-size: 1.8rem;"><%= user.name %></h1>
-          <span class="role-badge customer">Verified Guest</span>
-        </div>
-        <div style="font-size: 0.88rem; color: var(--text-muted);"><%= user.email %> &bull; Member since <%= formatDate(user.createdAt) %></div>
-      </div>
-    </div>
-
-    <div>
-      <a href="/cruises" class="btn btn-primary">Book New Voyage +</a>
-    </div>
-  </div>
-
-  <!-- Upcoming Reservations -->
-  <div style="margin-bottom: 48px;">
-    <h2 style="font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-      <span>🚢</span> Upcoming Confirmed Voyages (<%= upcomingBookings.length %>)
-    </h2>
-
-    <% if (upcomingBookings.length === 0) { %>
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 40px; text-align: center;">
-        <p style="color: var(--text-muted); margin-bottom: 16px;">You do not have any upcoming reservations yet.</p>
-        <a href="/cruises" class="btn btn-outline-gold">Explore Featured Cruises</a>
-      </div>
-    <% } else { %>
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-        <% upcomingBookings.forEach(b => { %>
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 14px; padding: 24px; display: grid; grid-template-columns: 140px 1fr auto; gap: 24px; align-items: center;">
-            <img src="<%= imageSource((b.cruiseId && b.cruiseId.images && b.cruiseId.images[0]) || 'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=400&q=80') %>" alt="" style="width: 140px; height: 100px; object-fit: cover; border-radius: 8px;" />
-            <div>
-              <div style="font-size: 0.75rem; color: var(--gold-light); font-weight: 700; text-transform: uppercase;"><%= b.cruiseId ? b.cruiseId.cruiseLine : 'Odysseus Marine' %></div>
-              <h3 style="font-size: 1.25rem; margin: 2px 0 6px;"><%= b.cruiseId ? b.cruiseId.title : 'Voyage Reservation' %></h3>
-              <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">
-                Stateroom: <strong><%= b.cabinType.name %></strong> (<%= b.cabinType.cabinNumber %>) &bull; <%= b.passengers.length %> Guests
-              </div>
-              <div style="font-size: 0.8rem; color: var(--cyan-accent);">
-                Ref: <strong><%= b.bookingRef %></strong> &bull; Total Paid: <strong><%= formatCurrency(b.pricingBreakdown ? b.pricingBreakdown.grandTotal : 0) %></strong>
-              </div>
-            </div>
-
-            <div style="display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
-              <a href="/booking/confirmation/<%= b.bookingRef %>" class="btn btn-sm btn-primary">
-                <span>🎫 View Boarding Pass</span>
-              </a>
-              <form action="/booking/cancel/<%= b.bookingRef %>" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
-        <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
-                <button type="submit" class="btn btn-sm btn-danger" style="width: 100%;">
-                  Cancel Reservation
-                </button>
-              </form>
-            </div>
-          </div>
-        <% }) %>
-      </div>
-    <% } %>
-  </div>
-
-  <!-- Past / Cancelled History -->
-  <% if (pastBookings.length > 0) { %>
-    <div>
-      <h2 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--text-muted);">Past & Cancelled Bookings</h2>
-      <div style="display: flex; flex-direction: column; gap: 12px;">
-        <% pastBookings.forEach(b => { %>
-          <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <div style="font-weight: 700; font-size: 0.95rem;"><%= b.cruiseId ? b.cruiseId.title : 'Past Voyage' %> (<%= b.bookingRef %>)</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">Status: <span style="text-transform: capitalize;"><%= b.status %></span> &bull; Refund: <%= b.paymentStatus %></div>
-            </div>
-            <a href="/booking/confirmation/<%= b.bookingRef %>" class="btn btn-sm btn-secondary">View Receipt</a>
-          </div>
-        <% }) %>
-      </div>
-    </div>
+﻿<section class="container journey">
+  <h1>My trips</h1>
+  <a href="/cruises">Find another cruise &rarr;</a>
+  <% if (!upcomingBookings.length && !pastBookings.length) { %><p>Your reservation requests will appear here.</p><% } %>
+  <% for (const b of [...upcomingBookings,...pastBookings]) { %>
+    <article class="trip-panel">
+      <p><%= b.status === 'requested' ? 'Awaiting confirmation' : b.status %> &middot; <%= b.bookingRef %></p>
+      <h2><%= b.cruiseId?.title || 'Archived voyage' %></h2>
+      <p><%= formatDate(b.cruiseId?.departureDate) %> &middot; <%= b.passengers.length %> travelers &middot; <%= formatCurrency(b.pricingBreakdown.grandTotal) %></p>
+      <a href="/booking/confirmation/<%= b.bookingRef %>">View reservation details</a>
+      <% if (b.status === 'requested') { %>
+        <form action="/booking/cancel/<%= b.bookingRef %>" method="post" onsubmit="return confirm('Withdraw this request?')">
+          <input hidden name="company_website" autocomplete="off">
+          <button type="submit" class="btn btn-secondary">Withdraw request</button>
+        </form>
+      <% } %>
+    </article>
   <% } %>
-</div>
+</section>

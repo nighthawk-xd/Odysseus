@@ -1,12 +1,12 @@
 const { submitted } = require('../routes/receipts');
-const { Cruise, Booking, Quote, PromoCode } = require('../models');
+const { Cruise, Booking, Quote } = require('../models');
 const { calculateQuote, AVAILABLE_SERVICES, AGE_BANDS } = require('../services/pricingService');
 
 function generateBookingRef() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let ref = 'ODY-';
   for (let i = 0; i < 6; i++) {
-    ref += chars.charAt(Math.floor(Math.random() * chars.length));
+    ref += chars.charAt(require('node:crypto').randomInt(chars.length));
   }
   return ref;
 }
@@ -22,7 +22,7 @@ exports.renderQuoteForm = async (req, res) => {
     }
 
     const cruise = await Cruise.findById(cruiseId);
-    if (!cruise) {
+    if (!cruise || cruise.status !== 'active' || cruise.capacityLeft < 1 || cruise.departureDate <= new Date()) {
       return res.status(404).render('error', {
         title: 'Cruise Not Found',
         message: 'The voyage you selected could not be found.',
@@ -33,7 +33,7 @@ exports.renderQuoteForm = async (req, res) => {
     res.render('quote', {
       title: `Build Your Voyage Quote | ${cruise.title}`,
       cruise,
-      selectedCabin: req.query.cabin || 'balcony',
+      selectedCabin: cruise.cabinTypes.find(c => c.id === req.query.cabin)?.id || cruise.cabinTypes[0]?.id,
       availableServices: AVAILABLE_SERVICES,
       ageBands: AGE_BANDS,
       user: req.user,
@@ -85,6 +85,10 @@ exports.processQuote = async (req, res) => {
       });
     }
 
+    if (!passengers.some(p => p.age >= 18) || count > cruise.capacityLeft || cruise.departureDate <= new Date()) {
+      return res.status(400).render('error', { title: 'Check your trip', message: 'Choose a future sailing with enough space and include at least one adult.' });
+    }
+
     // Calculate quote
     const quoteResult = await calculateQuote({
       cruise,
@@ -97,6 +101,7 @@ exports.processQuote = async (req, res) => {
 
     // Save temporary Quote doc to MongoDB
     const savedQuote = await Quote.create({
+      userId: req.user._id,
       cruiseId: cruise._id,
       cabinType: quoteResult.cabin,
       passengers: quoteResult.passengers,
@@ -116,136 +121,48 @@ exports.processQuote = async (req, res) => {
   }
 };
 
-/**
- * Step 3: Render Payment Gateway Checkout Window
- */
-exports.renderCheckout = async (req, res) => {
+function ownedQuote(req, id) {
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
+  return Quote.findOne({
+    _id: id, userId: req.user._id, createdAt: { $gt: new Date(Date.now() - 86400000) }
+  }).populate('cruiseId');
+}
+
+exports.ownedQuote = ownedQuote;
+
+exports.renderCheckout = async (req, res, next) => {
   try {
-    const quoteId = req.params.quoteId;
-    const quote = await Quote.findById(quoteId).populate('cruiseId');
-
-    if (!quote) {
-      return res.redirect('/cruises?error=Quote+expired.+Please+recalculate.');
-    }
-
-    res.render('checkout', {
-      title: 'Secure Luxury Checkout & Payment | Odysseus',
-      quote,
-      cruise: quote.cruiseId,
-      user: req.user,
-      error: req.query.error || null,
-    });
-  } catch (error) {
-    console.error('Checkout error:', error);
-    res.status(500).render('error', { title: 'Checkout Error', message: 'Could not initialize payment window.', error });
-  }
+    const quote = await ownedQuote(req, req.params.quoteId);
+    if (!quote?.cruiseId) return res.sendStatus(404);
+    res.render('quote-display', { quote, cruise: quote.cruiseId });
+  } catch (error) { next(error); }
 };
 
-/**
- * Step 4: Process Payment & Finalize Booking
- */
-exports.processPayment = async (req, res) => {
+exports.requestBooking = async (req, res, next) => {
+  const { quoteId, specialRequests } = req.body;
+  const userId = req.user._id;
   try {
-    const {
-      quoteId,
-      firstName,
-      lastName,
-      email,
-      phone,
-      paymentMethod = 'Credit Card',
-      cardNumber,
-      cardBrand = 'Visa',
-      specialRequests,
-    } = req.body;
-
-    const quote = await Quote.findById(quoteId).populate('cruiseId');
-    if (!quote) {
-      return res.redirect('/cruises?error=Quote+session+expired.');
-    }
-
+    const quote = await ownedQuote(req, quoteId);
+    if (!quote?.cruiseId) return res.sendStatus(404);
     const cruise = quote.cruiseId;
-    const passengerCount = quote.passengers.length;
-
-    // Check capacity
-    if (cruise.capacityLeft < passengerCount) {
-      return res.redirect(`/booking/checkout/${quoteId}?error=Sorry,+only+${cruise.capacityLeft}+spots+remain+on+this+ship.`);
+    if (cruise.status !== 'active' || cruise.departureDate <= new Date() || cruise.capacityLeft < quote.passengers.length) {
+      return res.status(409).render('error', { title: 'Sailing unavailable', message: 'Please select another departure.' });
     }
-
-    // Decrement capacity
-    cruise.capacityLeft = Math.max(0, cruise.capacityLeft - passengerCount);
-    await cruise.save();
-
-    // Increment promo usage if used
-    if (quote.promoCode && quote.promoCode.code) {
-      await PromoCode.findOneAndUpdate(
-        { code: quote.promoCode.code },
-        { $inc: { usesCount: 1 } }
-      );
-    }
-
-    const cardLast4 = cardNumber ? cardNumber.replace(/\s+/g, '').slice(-4) : '4242';
-    const txnId = `TXN_ODY_${Date.now().toString().slice(-8)}_${Math.floor(Math.random() * 1000)}`;
-    const randomDeck = Math.floor(Math.random() * 8) + 4;
-    const randomRoom = Math.floor(Math.random() * 80) + 10;
-    const assignedRoom = `Deck ${randomDeck} - Suite ${randomDeck}${randomRoom}`;
-
-    const newBooking = await Booking.create({
-      bookingRef: generateBookingRef(),
-      userId: req.user ? req.user._id : null,
-      cruiseId: cruise._id,
-      cabinType: {
-        id: quote.cabinType.id,
-        name: quote.cabinType.name,
-        priceMultiplier: quote.cabinType.priceMultiplier,
-        cabinNumber: assignedRoom,
-      },
-      customerDetails: {
-        firstName,
-        lastName,
-        email,
-        phone: phone || '',
-      },
-      passengers: quote.passengers.map(p => ({
-        name: p.name,
-        age: p.age,
-        ageBand: p.ageBand,
-        calculatedFare: p.calculatedFare,
-      })),
-      optionalServices: quote.optionalServices,
-      promoCode: quote.promoCode,
-      pricingBreakdown: {
-        baseGrossTotal: quote.pricing.rawGrossTotal || quote.pricing.baseGrossTotal,
-        ageDiscountSavings: quote.pricing.ageDiscountSavings || 0,
-        groupDiscountPercent: quote.pricing.groupDiscountPercent || 0,
-        groupDiscountSavings: quote.pricing.groupDiscountSavings || 0,
-        promoDiscountSavings: quote.pricing.promoDiscountSavings || 0,
-        servicesTotal: quote.pricing.servicesTotal || 0,
-        taxRate: 0.12,
-        taxAmount: quote.pricing.taxAmount,
-        grandTotal: quote.pricing.grandTotal,
-      },
-      paymentStatus: 'paid',
-      paymentDetails: {
-        method: paymentMethod,
-        transactionId: txnId,
-        paidAt: new Date(),
-        cardLast4: cardLast4,
-        cardBrand: cardBrand,
-      },
-      status: 'confirmed',
-      specialRequests: specialRequests || '',
-    });
-
-    submitted(res,'checkout',newBooking.bookingRef);
-  } catch (error) {
-    console.error('Payment processing error:', error);
-    res.status(500).render('error', { title: 'Payment Processing Failed', message: error.message, error });
-  }
+    const [firstName, ...rest] = req.user.name.trim().split(/\s+/);
+    // A unique quote index keeps double submissions from creating a second request.
+    const booking = await Booking.findOneAndUpdate({ quoteId, userId }, {
+      $setOnInsert: {
+        bookingRef: generateBookingRef(), cruiseId: cruise._id, cabinType: quote.cabinType,
+        customerDetails: { firstName, lastName: rest.join(' '), email: req.user.email, phone: req.user.phone },
+        passengers: quote.passengers, optionalServices: quote.optionalServices,
+        promoCode: quote.promoCode, pricingBreakdown: quote.pricing,
+        status: 'requested', paymentStatus: 'pending', specialRequests
+      }
+    }, { upsert: true, new: true, runValidators: true });
+    return submitted(res, 'checkout', booking.bookingRef);
+  } catch (error) { next(error); }
 };
 
-/**
- * Step 5: Render Confirmation & Luxury Boarding Pass
- */
 exports.renderConfirmation = async (req, res) => {
   try {
     const booking = await Booking.findOne({ bookingRef: req.params.bookingRef, ...(req.user.role === 'admin' ? {} : { userId: req.user._id }) })
@@ -275,31 +192,16 @@ exports.renderConfirmation = async (req, res) => {
 /**
  * Cancel Booking
  */
-exports.cancelBooking = async (req, res) => {
+exports.cancelBooking = async (req, res, next) => {
   try {
-    const booking = await Booking.findOne({ bookingRef: req.params.bookingRef }).populate('cruiseId');
-    if (!booking) {
-      return res.redirect('/dashboard/customer?error=Booking+not+found');
-    }
-
-    // Verify ownership
-    if (req.user.role !== 'admin' && String(booking.userId) !== String(req.user._id)) {
-      return res.redirect('/dashboard/customer?error=Unauthorized');
-    }
-
-    booking.status = 'cancelled';
-    booking.paymentStatus = 'refunded';
-    await booking.save();
-
-    // Restore cruise capacity
-    if (booking.cruiseId) {
-      booking.cruiseId.capacityLeft += booking.passengers.length;
-      await booking.cruiseId.save();
-    }
-
-    return submitted(res,'cancel');
-  } catch (error) {
-    console.error('Cancel booking error:', error);
-    res.redirect('/dashboard/customer?error=Could+not+cancel+booking');
-  }
+    const owner = req.user.role === 'admin' ? {} : { userId: req.user._id };
+    const booking = await Booking.findOneAndUpdate(
+      { bookingRef: req.params.bookingRef, status: 'requested', ...owner },
+      { $set: { status: 'cancelled' } }
+    );
+    if (!booking) return res.status(409).render('error', {
+      title: 'Cannot withdraw request', message: 'Only pending requests can be withdrawn here.'
+    });
+    return submitted(res, 'cancel');
+  } catch (error) { next(error); }
 };

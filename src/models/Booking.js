@@ -1,18 +1,19 @@
 const mongoose = require('mongoose');
 
 const PassengerSchema = new mongoose.Schema({
-  title: { type: String, default: 'Mr' },
+  title: { type: String, default: '' },
   name: { type: String, required: true },
   age: { type: Number, required: true },
   ageBand: { type: String, default: 'Adult' },
   passportNumber: { type: String, default: '' },
-  nationality: { type: String, default: 'United States' },
+  nationality: { type: String, default: '' },
   baseFare: { type: Number, default: 0 },
   multiplier: { type: Number, default: 1.0 },
   calculatedFare: { type: Number, default: 0 },
 });
 
 const BookingSchema = new mongoose.Schema({
+  quoteId: { type: mongoose.Schema.Types.ObjectId, unique: true, sparse: true },
   bookingRef: {
     type: String,
     required: true,
@@ -32,16 +33,16 @@ const BookingSchema = new mongoose.Schema({
     id: { type: String, default: 'balcony' },
     name: { type: String, default: 'Luxury Balcony Suite' },
     priceMultiplier: { type: Number, default: 1.25 },
-    cabinNumber: { type: String, default: 'Deck 8 - Stateroom 8240' },
+    cabinNumber: { type: String, default: '' },
   },
   customerDetails: {
     firstName: { type: String, required: true },
-    lastName: { type: String, required: true },
+    lastName: { type: String, default: '' },
     email: { type: String, required: true },
     phone: { type: String, default: '' },
     address: { type: String, default: '' },
     city: { type: String, default: '' },
-    country: { type: String, default: 'United States' },
+    country: { type: String, default: '' },
   },
   passengers: [PassengerSchema],
   optionalServices: [{
@@ -70,19 +71,19 @@ const BookingSchema = new mongoose.Schema({
   paymentStatus: {
     type: String,
     enum: ['pending', 'paid', 'failed', 'refunded'],
-    default: 'paid',
+    default: 'pending',
   },
   paymentDetails: {
-    method: { type: String, default: 'Credit Card' },
+    method: { type: String, default: '' },
     transactionId: { type: String, default: '' },
-    paidAt: { type: Date, default: Date.now },
-    cardLast4: { type: String, default: '4242' },
-    cardBrand: { type: String, default: 'Visa' },
+    paidAt: Date,
+    cardLast4: { type: String, default: '' },
+    cardBrand: { type: String, default: '' },
   },
   status: {
     type: String,
-    enum: ['confirmed', 'cancelled', 'completed'],
-    default: 'confirmed',
+    enum: ['requested', 'confirmed', 'cancelled', 'completed'],
+    default: 'requested',
   },
   specialRequests: {
     type: String,

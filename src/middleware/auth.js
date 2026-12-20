@@ -46,10 +46,13 @@ const attachUser = async (req, res, next) => {
  */
 const requireAuth = (req, res, next) => {
   if (!req.user) {
-    if (req.xhr || req.headers.accept?.includes('application/json')) {
+    if (req.method !== 'GET' || req.xhr || req.headers.accept?.includes('application/json')) {
       return res.status(401).json({ success: false, message: 'Authentication required. Please log in.' });
     }
-    return res.redirect(`/login?redirect=${encodeURIComponent(req.originalUrl)}`);
+    const path = req.originalUrl.split('?')[0];
+    const cabin = typeof req.query.cabin === 'string' && /^[\w-]+$/.test(req.query.cabin);
+    const destination = cabin ? path + '?cabin=' + req.query.cabin : path;
+    return res.redirect('/login?redirect=' + encodeURIComponent(destination));
   }
   next();
 };

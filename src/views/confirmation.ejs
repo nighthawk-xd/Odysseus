@@ -1,106 +1,11 @@
-<div class="container" style="padding: 40px 24px 80px;">
-  <!-- Success Message & Print Trigger -->
-  <div class="no-print" style="text-align: center; margin-bottom: 30px;">
-    <div style="font-size: 3rem; margin-bottom: 12px;">🎉</div>
-    <span style="font-size: 0.8rem; color: var(--emerald-accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Reservation Confirmed & Paid</span>
-    <h1 style="font-size: 2.8rem; margin: 6px 0 12px;">Bon Voyage, <span class="gold-text"><%= booking.customerDetails.firstName %>!</span></h1>
-    <p style="color: var(--text-muted); font-size: 1rem; max-width: 600px; margin: 0 auto 24px;">
-      Your luxury stateroom reservation is secured. Your electronic boarding pass and voyage itinerary are ready below.
-    </p>
-
-    <div style="display: flex; justify-content: center; gap: 16px;">
-      <button onclick="window.print()" class="btn btn-primary">
-        <span>🖨️ Print / Download Boarding Pass</span>
-      </button>
-      <a href="/dashboard/customer" class="btn btn-secondary">
-        <span>🎫 View in My Dashboard</span>
-      </a>
-    </div>
+﻿<section class="container journey"><h1>Reservation details</h1>
+  <div class="trip-panel"><h2><%= cruise?.title || 'Archived voyage' %></h2>
+    <p>Reference <strong><%= booking.bookingRef %></strong></p>
+    <p>Status &middot; <%= booking.status === 'requested' ? 'Awaiting operator confirmation' : booking.status %></p>
+    <p><%= formatDate(cruise?.departureDate) %> &middot; <%= booking.cabinType.name %></p>
+    <% for (const guest of booking.passengers) { %><p><%= guest.name %></p><% } %>
+    <p>Total &middot; <%= formatCurrency(booking.pricingBreakdown.grandTotal) %></p>
+    <p>Payment &middot; <%= booking.paymentStatus === 'pending' ? 'No payment taken' : booking.paymentStatus %></p>
+    <a href="/dashboard/customer">Back to My trips</a>
   </div>
-
-  <!-- Luxury Boarding Pass Ticket -->
-  <div class="boarding-pass-card">
-    <div class="pass-header">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <div class="brand-crest" style="background: #050d1a; color: var(--gold-light); width: 38px; height: 38px; font-size: 1.2rem;">⚓</div>
-        <div>
-          <div class="pass-title">OFFICIAL BOARDING PASS</div>
-          <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">ODYSSEUS LUXURY MARINE FLEET</span>
-        </div>
-      </div>
-
-      <div style="text-align: right;">
-        <span style="font-size: 0.75rem; text-transform: uppercase;">Booking Reference</span>
-        <div style="font-size: 1.4rem; font-weight: 800; letter-spacing: 2px;"><%= booking.bookingRef %></div>
-      </div>
-    </div>
-
-    <div class="pass-body">
-      <!-- Pass Details -->
-      <div>
-        <div style="margin-bottom: 24px;">
-          <div style="font-size: 0.75rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 750;"><%= cruise.cruiseLine %></div>
-          <h2 style="font-size: 1.8rem; margin: 4px 0;"><%= cruise.title %></h2>
-          <div style="font-size: 0.95rem; color: var(--cyan-accent); font-weight: 600;">Ship: <%= cruise.ship %> &bull; <%= cruise.nights %> Nights</div>
-        </div>
-
-        <div class="pass-info-grid" style="margin-bottom: 24px;">
-          <div>
-            <div class="pass-meta-label">Primary Guest</div>
-            <div class="pass-meta-val"><%= booking.customerDetails.firstName %> <%= booking.customerDetails.lastName %></div>
-          </div>
-
-          <div>
-            <div class="pass-meta-label">Assigned Stateroom</div>
-            <div class="pass-meta-val" style="color: var(--gold-light);"><%= booking.cabinType.cabinNumber %></div>
-          </div>
-
-          <div>
-            <div class="pass-meta-label">Departure Port & Date</div>
-            <div class="pass-meta-val"><%= cruise.departurePort %><br /><%= formatDate(cruise.departureDate) %></div>
-          </div>
-
-          <div>
-            <div class="pass-meta-label">Stateroom Class</div>
-            <div class="pass-meta-val"><%= booking.cabinType.name %></div>
-          </div>
-        </div>
-
-        <!-- Passenger Manifest Table -->
-        <div>
-          <div class="pass-meta-label" style="margin-bottom: 8px;">Manifest Passengers (<%= booking.passengers.length %> Guests)</div>
-          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px;">
-            <% booking.passengers.forEach((p, idx) => { %>
-              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.04);">
-                <span><strong><%= idx + 1 %>. <%= p.name %></strong> (<%= p.ageBand %>, age <%= p.age %>)</span>
-                <span>Confirmed ✓</span>
-              </div>
-            <% }) %>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right QR Stub -->
-      <div style="display: flex; flex-direction: column; justify-content: space-between; border-left: 2px dashed rgba(255,255,255,0.15); padding-left: 28px;">
-        <div class="qr-code-stub">
-          <!-- Stylized QR Code Representation -->
-          <div style="width: 140px; height: 140px; background: #000; padding: 8px; border-radius: 8px; margin-bottom: 12px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;">
-            <div style="background: #fff;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #fff;"></div>
-            <div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div>
-            <div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div>
-            <div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div>
-            <div style="background: #fff;"></div><div style="background: #fff;"></div><div style="background: #000;"></div><div style="background: #fff;"></div><div style="background: #fff;"></div>
-          </div>
-          <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 1px;">BOARDING PASS SCANNER</div>
-          <div style="font-size: 0.65rem; color: #64748b;"><%= booking.bookingRef %></div>
-        </div>
-
-        <div style="text-align: center; margin-top: 16px;">
-          <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Payment Status</div>
-          <div style="font-size: 1.1rem; font-weight: 800; color: var(--emerald-accent);">PAID IN FULL</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><%= booking.paymentDetails.cardBrand %> &bull;&bull;&bull;&bull; <%= booking.paymentDetails.cardLast4 %></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+</section>

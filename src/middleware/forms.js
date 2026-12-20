@@ -18,17 +18,18 @@ function validPassenger(value) {
     && number(0,120,true)(value.age)
     && optional(text())(value.name) && optional(text(20))(value.title);
 }
+const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[a-zA-Z0-9_-]+)*(?:\?cabin=[\w-]+)?$/));
 const schemas = {
   apiCatalog: {},
   apiQuote: { cruiseId:id, cabinTypeId:optional(code), passengers:v => Array.isArray(v) && many(validPassenger,6)(v),
     services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },
   apiPromo: { code, amount:optional(number(0,1e8)) },
   search: { search: optional(text(100)), destination: optional(text()), cruiseLine: optional(text()), duration: optional(one('short','medium','long')), sort: optional(one('recommended','price-asc','price-desc','duration-asc','duration-desc')), minPrice: optional(number(0,1e8)), maxPrice: optional(number(0,1e8)), error: optional(text(200)), success: optional(text(200)) },
-  login: { email, password: text(256), redirectUrl: optional(matches(/^\/(?:dashboard|booking|cruises)(?:\/[\w-]+)*$/)) },
-  register: { name: text(), email, password: v => text(128)(v) && v.length >= 6 && Buffer.byteLength(v) <= 72, confirmPassword: text(128), role: optional(one('customer','owner')), phone: optional(phone), companyName: optional(text()) },
+  login: { email, password: text(256), redirectUrl: returnPath },
+  register: { redirectUrl: returnPath, name: text(), email, password: v => text(128)(v) && v.length >= 6 && Buffer.byteLength(v) <= 72, confirmPassword: text(128), role: optional(one('customer','owner')), phone: optional(phone), companyName: optional(text()) },
   logout: {},
   quote: { cruiseId: id, cabinTypeId: code, passengerCount: number(1,6,true), passengerNames: many(text(),6), passengerAges: many(number(0,120,true),6), services: optional(many(service,4)), promoCode: optional(code) },
-  checkout: { quoteId: id, firstName:text(), lastName:text(), email, phone, cardNumber:matches(/^4242\s?4242\s?4242\s?4242$/), cardHolder:text(), expiry:matches(/^(0[1-9]|1[0-2])\/\d{2}$/), cvv:matches(/^\d{3,4}$/), specialRequests:optional(text(1500)) },
+  checkout: { quoteId: id, specialRequests: optional(text(1500)) },
   create: { title:text(180), cruiseLine:text(), ship:text(), destination:one('Caribbean','Mediterranean','Alaska','Northern Europe','Bahamas','Greek Isles'), departurePort:text(), arrivalPort:optional(text()), departureDate:day, nights:number(1,365,true), basePrice:number(100,1e7), totalCapacity:number(10,100000,true), overview:optional(text(6000)), imageUrl:optional(uri), imageDescription:optional(text(200)) },
   promo: { code, discountType:one('flat','percentage'), discountValue:number(1,1e7), expirationDate:day, minSpend:optional(number(0,1e8)), maxUses:optional(number(1,1e7,true)), description:optional(text(1000)) },
   role: { userId:id, role:one('admin','owner','customer') }, cancel:{}, remove:{}
@@ -59,7 +60,6 @@ module.exports = function guardForm(req, res, next) {
     res.set('Retry-After','60');
     return reject(429,'Too many requests. Please try again in a minute.');
   }
-  if (kind === 'checkout' && process.env.NODE_ENV === 'production') return next();
   const fields = bucket === 'search' ? req.query : req.body;
   const fail = field => reject(400,'Please check the field: ' + field + '.');
   if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return fail('submission');

@@ -1,9 +1,8 @@
-const { Quote } = require('../models');
 const messages = {
   register: ['Your account is ready.', 'You are signed in. Browse cruises or open your dashboard.', '/dashboard/customer', 'Open my dashboard'],
   quote: ['Your quote is ready.', 'Review the fare breakdown below. Your quote is available for up to 24 hours.'],
-  checkout: ['Your demonstration booking is complete.', 'You can now view your boarding pass.'],
-  cancel: ['Your reservation was cancelled.', 'Open your trips to review the updated status.', '/dashboard/customer','View my trips'],
+  checkout: ['Your request was received.', 'Check My trips for updates. No payment was taken and your cabin is awaiting confirmation.'],
+  cancel: ['Your request was withdrawn.', 'Open your trips to review the updated status.', '/dashboard/customer','View my trips'],
   create: ['Your cruise listing was saved.', 'Review your listing in the fleet dashboard.', '/dashboard/owner','Open fleet dashboard'],
   remove: ['Your cruise listing was removed.', 'Return to your dashboard to manage the remaining listings.'],
   promo: ['Your promotion was saved.', 'Return to the dashboard to review your promotions.', '/dashboard/admin','Open administration'],
@@ -22,9 +21,13 @@ async function thankYou(req,res,next) {
   const [heading,summary,url,label] = messages[receipt.kind];
   let nextUrl = url, nextLabel = label, quote = null;
   try {
-    if (receipt.kind === 'quote') quote = await Quote.findById(receipt.reference).populate('cruiseId');
+    if (receipt.kind === 'quote') {
+      if (!req.user) return res.redirect('/login');
+      quote = await require('../controllers/bookingController').ownedQuote(req, receipt.reference);
+      if (!quote?.cruiseId) return res.redirect('/cruises');
+    }
     if (receipt.kind === 'remove') { nextUrl = req.user?.role === 'admin' ? '/dashboard/admin' : '/dashboard/owner'; nextLabel = 'Open dashboard'; }
-    if (receipt.kind === 'checkout') { nextUrl = '/booking/confirmation/' + receipt.reference; nextLabel = 'View boarding pass'; }
+    if (receipt.kind === 'checkout') { nextUrl = '/booking/confirmation/' + receipt.reference; nextLabel = 'View request'; }
     if (receipt.kind === 'register' && req.user?.role === 'owner') nextUrl = '/dashboard/owner';
     res.clearCookie(cookie,options());
     return res.render('thank-you',{heading,summary,nextUrl,nextLabel,quote,cruise:quote?.cruiseId,measureReceipt:['register','quote'].includes(receipt.kind)});

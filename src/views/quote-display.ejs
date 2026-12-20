@@ -1,115 +1,22 @@
-<div class="container" style="max-width: 900px; padding: 40px 24px 80px;">
-  <!-- Step Indicator -->
-  <div style="margin-bottom: 32px; text-align: center;">
-    <span style="font-size: 0.8rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Step 2 of 3: Quote Verification</span>
-    <h1 style="font-size: 2.6rem; margin-top: 6px;">Your Itemized <span class="gold-text">Voyage Quote</span></h1>
-    <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
-      <%= cruise.title %> &bull; <%= quote.passengers.length %> Guests &bull; <%= quote.cabinType.name %>
-    </p>
-  </div>
-
-  <!-- Quote Card -->
-  <div class="quote-summary-card" style="margin-bottom: 32px;">
-    <!-- Cruise & Stateroom Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 20px;">
-      <div>
-        <span style="font-size: 0.78rem; color: var(--cyan-accent); font-weight: 700; text-transform: uppercase;"><%= cruise.cruiseLine %></span>
-        <h3 style="font-size: 1.3rem; margin: 2px 0;"><%= cruise.ship %></h3>
-        <span style="font-size: 0.85rem; color: var(--text-muted);"><%= cruise.nights %> Nights &bull; Departs <%= formatDate(cruise.departureDate) %></span>
-      </div>
-      <div style="text-align: right;">
-        <span class="role-badge" style="background: rgba(229,184,105,0.15); color: var(--gold-light); border: 1px solid var(--border-gold);">
-          <%= quote.cabinType.name %> (<%= quote.cabinType.priceMultiplier %>x)
-        </span>
-      </div>
-    </div>
-
-    <!-- Passengers Breakdown Table -->
-    <div style="margin-bottom: 24px;">
-      <h4 style="font-size: 1rem; color: var(--gold-light); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;">Passenger Fares</h4>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <% quote.passengers.forEach((p, idx) => { %>
-          <div class="breakdown-row">
-            <div>
-              <strong><%= p.name %></strong>
-              <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 8px;">(<%= p.age %> yrs &bull; <%= p.ageBand %> band)</span>
-            </div>
-            <div>
-              <% if (p.calculatedFare < (quote.pricing.rawGrossTotal / quote.passengers.length)) { %>
-                <span style="text-decoration: line-through; color: var(--text-muted); margin-right: 8px; font-size: 0.85rem;">
-                  <%= formatCurrency(quote.pricing.rawGrossTotal / quote.passengers.length) %>
-                </span>
-              <% } %>
-              <strong><%= formatCurrency(p.calculatedFare) %></strong>
-            </div>
-          </div>
-        <% }) %>
-      </div>
-    </div>
-
-    <!-- Pricing Summary Rows -->
-    <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 24px;">
-      <div class="breakdown-row">
-        <span>Gross Base Passenger Fare</span>
-        <span><%= formatCurrency(quote.pricing.rawGrossTotal || quote.pricing.baseGrossTotal) %></span>
-      </div>
-
-      <% if (quote.pricing.ageDiscountSavings > 0) { %>
-        <div class="breakdown-row discount">
-          <span>Age Band Concessions & Savings</span>
-          <span>- <%= formatCurrency(quote.pricing.ageDiscountSavings) %></span>
-        </div>
-      <% } %>
-
-      <% if (quote.pricing.groupDiscountSavings > 0) { %>
-        <div class="breakdown-row discount">
-          <span>Group Volume Discount (<%= quote.pricing.groupDiscountPercent %>%)</span>
-          <span>- <%= formatCurrency(quote.pricing.groupDiscountSavings) %></span>
-        </div>
-      <% } %>
-
-      <% if (quote.optionalServices && quote.optionalServices.length > 0) { %>
-        <div style="margin: 10px 0; padding: 10px 0; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
-          <div style="font-size: 0.85rem; font-weight: 700; color: var(--cyan-accent); margin-bottom: 8px;">Add-On Services Included:</div>
-          <% quote.optionalServices.forEach(svc => { %>
-            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 4px;">
-              <span>&bull; <%= svc.name %></span>
-              <span><%= formatCurrency(svc.totalPrice) %></span>
-            </div>
-          <% }) %>
-        </div>
-      <% } %>
-
-      <% if (quote.pricing.promoDiscountSavings > 0) { %>
-        <div class="breakdown-row discount" style="font-weight: 700;">
-          <span>Promo Code (<%= quote.promoCode.code %>) Savings</span>
-          <span>- <%= formatCurrency(quote.pricing.promoDiscountSavings) %></span>
-        </div>
-      <% } %>
-
-      <div class="breakdown-row">
-        <span>Port Taxes, Customs & Maritime Fees (12%)</span>
-        <span><%= formatCurrency(quote.pricing.taxAmount) %></span>
-      </div>
-
-      <div class="breakdown-row total-row">
-        <div>
-          <div style="font-size: 1.2rem; font-weight: 800; color: #ffffff;">Estimated total</div>
-          <span style="font-size: 0.75rem; color: var(--text-muted);">Includes all taxes, port fees & selected amenities</span>
-        </div>
-        <div class="amount"><%= formatCurrency(quote.pricing.grandTotal) %></div>
-      </div>
-    </div>
-
-    <!-- Actions -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-subtle);">
-      <a href="/booking/quote/<%= cruise._id %>" class="btn btn-secondary">
-        &larr; Modify Guests / Cabins
-      </a>
-      <% if (production) { %><p>Online reservations are currently closed.</p><% } else { %>
-      <a href="/booking/checkout/<%= quote._id %>" class="btn btn-primary btn-lg" style="min-width: 260px;">
-        <span>🔒 Proceed to Secure Payment &rarr;</span>
-      </a><% } %>
-    </div>
-  </div>
-</div>
+﻿<article class="trip-panel">
+  <h2><%= cruise.title %></h2>
+  <p><%= formatDate(cruise.departureDate) %> &middot; <%= quote.cabinType.name %></p>
+  <% for (const person of quote.passengers) { %>
+    <div class="fare"><span><%= person.name %> &middot; <%= person.age %> yrs</span><strong><%= formatCurrency(person.calculatedFare) %></strong></div>
+  <% } %>
+  <% for (const item of quote.optionalServices) { %>
+    <div class="fare"><span><%= item.name %></span><span><%= formatCurrency(item.totalPrice) %></span></div>
+  <% } %>
+  <% if (quote.pricing.groupDiscountSavings || quote.pricing.promoDiscountSavings) { %>
+    <div class="fare">Discounts <span>&minus;<%= formatCurrency(quote.pricing.groupDiscountSavings + quote.pricing.promoDiscountSavings) %></span></div>
+  <% } %>
+  <div class="fare">Taxes and fees <span><%= formatCurrency(quote.pricing.taxAmount) %></span></div>
+  <div class="fare"><strong>Estimated total</strong><strong><%= formatCurrency(quote.pricing.grandTotal) %></strong></div>
+  <p>Your operator will need to confirm availability. Sending a request does not charge you or hold a cabin.</p>
+  <form method="post" action="/booking/checkout">
+    <input hidden name="company_website" autocomplete="off">
+    <input type="hidden" name="quoteId" value="<%= quote._id %>">
+    <button type="submit" class="btn btn-primary">Request reservation</button>
+  </form>
+  <a href="/booking/quote/<%= cruise._id %>">Change trip details</a>
+</article>

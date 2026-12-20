@@ -85,6 +85,7 @@ app.use(attachUser);
 app.use((req, res, next) => {
   res.locals.currentUser = req.user || null;
   res.locals.currentPath = req.path;
+  res.locals.returnTo = req.body?.redirectUrl || req.query.redirect || '';
   res.locals.formatCurrency = (num) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num || 0);
   };
