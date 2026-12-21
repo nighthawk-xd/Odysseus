@@ -46,9 +46,9 @@ const topics = [
   ['The pace suited our first visit to {region}.','The itinerary through {region} felt rushed.']
 ];
 
-// Repeatable local previews. Never store these as customer feedback.
+// Repeatable, visibly disclosed examples. Never store these as customer feedback.
 module.exports = function sampleReviews(cruise) {
-  if (process.env.NODE_ENV !== 'development') return [];
+  if (process.env.NODE_ENV !== 'development' && process.env.SHOW_FICTIONAL_REVIEWS !== 'true') return [];
   const seed = createHash('sha256').update('samples0' + cruise.id).digest();
   const count = 5 + seed.readUInt32LE() % (topics.length - 4);
   const mean = 2.7 + seed[4] / 255 * 2;

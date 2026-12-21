@@ -61,9 +61,9 @@ app.use((req, res, next) => {
   next();
 });
 if (hosted) app.use(require('./services/runtime').hostedDatabase(connectDB));
-// Infrastructure probes have no session, redirect or database query overhead.
+// Hosted readiness has already pinged Atlas before reaching this route.
 app.get('/health', (req,res) => {
-  const ready = !app.locals.draining && require('mongoose').connection.readyState === 1;
+  const ready = !app.locals.draining && (hosted || require('mongoose').connection.readyState === 1);
   res.set('Cache-Control','no-store').status(ready ? 200 : 503).json({status:ready ? 'OK' : 'Unavailable'});
 });
 

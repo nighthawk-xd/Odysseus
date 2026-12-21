@@ -44,7 +44,11 @@ function hostedDatabase(connect) {
     try {
       if (!opening) opening = prepare().catch(error => { opening = null; throw error; });
       await opening;
-      if (mongoose.connection.readyState !== 1) throw Error();
+      // A suspended function can miss heartbeats even when Atlas is reachable.
+      // Confirm a stale heartbeat with the driver before rejecting the request.
+      if (req.path === '/health' || mongoose.connection.readyState !== 1) {
+        await mongoose.connection.db.command({ping:1},{timeoutMS:5000});
+      }
     } catch {
       console.error('Database unavailable. Check connection, credentials and indexes.');
       return res.status(503).set({'Cache-Control':'no-store','Retry-After':'10'}).json({status:'Unavailable'});

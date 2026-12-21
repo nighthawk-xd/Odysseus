@@ -13,6 +13,7 @@ The public app simulates card, UPI and wallet payments. OTPs are shown in the br
 | MONGODB_URI | Authenticated Atlas connection string with a named database, such as mongodb+srv://USER:PASSWORD@CLUSTER/odysseus_demo. URL-encode credentials. |
 | JWT_SECRET | A new random 32-byte secret encoded as hex, shared across instances of this environment. |
 | SITE_URL | Optional production override, for example https://cruises.example.com. Use only a live domain assigned to this project. |
+| SHOW_FICTIONAL_REVIEWS | Set to true only for a simulated catalog to display disclosed examples on sailings with no customer feedback. Defaults to off in production. |
 | GA4_MEASUREMENT_ID | Optional real GA4 ID for Production. Leave blank otherwise. |
 
 Generate a fresh JWT_SECRET locally for each environment and save it directly in Vercel.

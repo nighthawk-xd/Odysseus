@@ -32,6 +32,14 @@ test('Vercel cold starts, proxy, EJS, readiness, account and shared limits',asyn
   await get('/health').expect(503);
   await Promise.all(Array.from({length:6},()=>get('/health').expect(200,{status:'OK'})));
   assert.equal(opens,2);
+  const connection = mongoose.connection;
+  Object.defineProperty(connection,'readyState',{configurable:true,get:()=>0});
+  try {
+    await get('/health').expect(200,{status:'OK'});
+    const ping = t.mock.method(connection.db,'command',async()=>{throw Error('offline');});
+    await get('/health').expect(503);
+    ping.mock.restore();
+  } finally { delete connection.readyState; }
   const cruise = await require('../src/models/Cruise').create({
     title:'Deployment test',ship:'Example',destination:'Alaska',cruiseLine:'Example',
     departureDate:new Date(Date.now()+86400000),nights:2,basePrice:150
@@ -40,6 +48,10 @@ test('Vercel cold starts, proxy, EJS, readiness, account and shared limits',asyn
     await get(path).expect(200).expect('X-Robots-Tag','noindex')
       .expect(/Deployment test/).expect(/No reviews/).expect(/site-foot/);
   }
+  process.env.SHOW_FICTIONAL_REVIEWS = 'true';
+  await get('/cruises').expect(200).expect(/Ratings and reviews here are fictional/);
+  await get('/cruises/'+cruise.id).expect(200).expect(/names, ratings and comments are fictional/);
+  delete process.env.SHOW_FICTIONAL_REVIEWS;
   await get('/sitemap.xml').expect(200).expect(/preview\.example\.test/);
   await get('/missing-page').expect(404);
   await get('/.env').expect(404);
