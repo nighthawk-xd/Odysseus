@@ -4,6 +4,7 @@ const { randomUUID, createHash } = require('node:crypto');
 const mongoose = require('mongoose');
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
+process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = randomUUID();
 const app = require('../src/server');
 const Session = require('../src/models/Session');

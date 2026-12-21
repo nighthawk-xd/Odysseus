@@ -1,4 +1,5 @@
 // Run with npm run test:inventory against a local MongoDB 6+ instance.
+process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'isolated-inventory-test';
 const test = require('node:test');
 const assert = require('node:assert/strict');

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
 const request = require('supertest');
+process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = randomUUID();
 const app = require('../src/server');
 const { User, Booking, Cruise } = require('../src/models');
