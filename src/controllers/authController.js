@@ -47,17 +47,19 @@ exports.login = async (req, res) => {
       return res.render('login', {
         title: 'Sign In | Odysseus Luxury Marine',
         redirectUrl,
-        error: 'Please provide both email address and password.',
+        error: 'Enter your email or owner username and password.',
       });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
-    if (!user || blockedDemo(email)) {
+    const login = email.trim().toLowerCase();
+    const identity = login.includes('@') ? {email:login} : {username:login,role:'owner'};
+    const user = await User.findOne(identity).select('+password');
+    if (!user || blockedDemo(user.email) || (user.temporaryPasswordUntil && user.temporaryPasswordUntil <= new Date())) {
       await bcrypt.hash(password, 12);
       return res.render('login', {
         title: 'Sign In | Odysseus Luxury Marine',
         redirectUrl,
-        error: 'Invalid email or password.',
+        error: 'Invalid sign-in details.',
       });
     }
 
@@ -66,7 +68,7 @@ exports.login = async (req, res) => {
       return res.render('login', {
         title: 'Sign In | Odysseus Luxury Marine',
         redirectUrl,
-        error: 'Invalid email or password.',
+        error: 'Invalid sign-in details.',
       });
     }
 
@@ -76,6 +78,7 @@ exports.login = async (req, res) => {
     }
     await sessions.start(user, req, res);
 
+    if (user.temporaryPasswordUntil) return res.redirect(303, '/account/password');
     if (user.role === 'customer' && redirectUrl) {
       return res.redirect(redirectUrl);
     }

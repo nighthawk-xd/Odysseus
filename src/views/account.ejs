@@ -5,7 +5,7 @@
     <section class="trip-panel">
     <% if (section === 'profile') { %>
       <h2>My profile</h2>
-      <p><%= currentUser.email %></p>
+      <p><%= currentUser.username || currentUser.email %></p>
       <form action="/account" method="post" class="settings-form">
         <input hidden name="company_website" autocomplete="off">
         <label>Full name<input class="form-control" name="name" autocomplete="name" required maxlength="120" value="<%= currentUser.name %>"></label>
@@ -15,6 +15,9 @@
       </form>
     <% } else if (section === 'password') { %>
       <h2>Change password</h2>
+      <% if (currentUser.temporaryPasswordUntil) { %>
+        <p>Enter the temporary password for <strong><%= currentUser.username || currentUser.email %></strong>, then choose a unique password to open your dashboard. Sign in again after saving.</p>
+      <% } %>
       <form action="/account/password" method="post" class="settings-form">
         <input hidden name="company_website" autocomplete="off">
         <label>Current password<input class="form-control" type="password" name="currentPassword" autocomplete="current-password" required></label>
@@ -41,7 +44,7 @@
         <% if (currentUser.role === 'owner') { %><a href="/dashboard/owner">Manage my fleet &rarr;</a><% } %>
         <% if (currentUser.role === 'admin') { %><a href="/dashboard/admin">Manage administrators &rarr;</a><% } %>
       <% } else { %>
-        <p>Deleting <strong><%= currentUser.email %></strong> signs you out everywhere and permanently removes your profile, quotes and reviews. You will lose access to past tickets.</p>
+        <p>Deleting <strong><%= currentUser.username || currentUser.email %></strong> signs you out everywhere and permanently removes your profile, quotes and reviews. You will lose access to past tickets.</p>
         <p>We keep booking records without your account details or passenger names. Saved cruises stay in this browser.</p>
         <form method="post" action="/account/delete" class="settings-form">
           <input hidden name="company_website" autocomplete="off">

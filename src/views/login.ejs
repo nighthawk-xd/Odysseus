@@ -14,15 +14,15 @@
       <input type="hidden" name="redirectUrl" value="<%= redirectUrl %>" />
 
       <div class="form-group">
-        <label class="form-label">Email</label>
-        <input type="email" name="email" class="form-control" placeholder="name@example.com" required autofocus />
+        <label class="form-label" for="login-id">Email or owner username</label>
+        <input id="login-id" type="text" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" class="form-control" placeholder="Email or username" required autofocus />
       </div>
 
       <div class="form-group">
         <div style="display: flex; justify-content: space-between;">
           <label class="form-label">Password</label>
         </div>
-        <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+        <input type="password" autocomplete="current-password" name="password" class="form-control" placeholder="••••••••" required />
       </div>
 
       <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">

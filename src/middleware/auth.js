@@ -15,6 +15,10 @@ async function attachUser(req, res, next) {
       if (!user) sessions.clear(res);
     }
     if (req.cookies.jwt_token) res.clearCookie('jwt_token');
+    if (user?.temporaryPasswordUntil && !/^\/account\/password\/?$/i.test(req.path)) {
+      if (req.method === 'GET' && !req.path.startsWith('/api/')) return res.redirect(303,'/account/password');
+      return res.status(403).json({success:false,message:'Change your temporary password before continuing.'});
+    }
     req.user = res.locals.currentUser = user;
     next();
   } catch (error) { next(error); }

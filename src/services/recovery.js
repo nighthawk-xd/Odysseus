@@ -30,7 +30,7 @@ async function consume(token, password) {
     _id:target._id, resetHash, resetExpiresAt:{$gt:new Date()},
     $or:[{accountBusyUntil:null},{accountBusyUntil:{$lte:new Date()}}]
   }, {
-    $set:{password:hash}, $unset:{resetHash:1,resetExpiresAt:1}, $inc:{authVersion:1,__v:1}
+    $set:{password:hash}, $unset:{resetHash:1,resetExpiresAt:1,temporaryPasswordUntil:1}, $inc:{authVersion:1,__v:1}
   }, {returnDocument:'after'});
   if (!updated) return false;
   await Session.deleteMany({userId:updated._id,authVersion:{$lt:updated.authVersion}});

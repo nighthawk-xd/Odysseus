@@ -32,7 +32,7 @@ const schemas = {
     services:v => v === undefined || (Array.isArray(v) && v.length <= 4 && v.every(service) && new Set(v).size === v.length), promoCode:optional(code) },
   apiPromo: { code, amount:optional(number(0,1e8)) },
   search: { search: optional(text(100)), destination: optional(text()), cruiseLine: optional(text()), duration: optional(one('short','medium','long')), sort: optional(one('recommended','rating-desc','rating-asc','price-asc','price-desc','duration-asc','duration-desc')), minPrice: optional(number(0,1e8)), maxPrice: optional(number(0,1e8)), error: optional(text(200)), success: optional(text(200)) },
-  login: { email, password: password, redirectUrl: returnPath },
+  login: { email: v=>email(v) || matches(/^[a-z][a-z0-9_-]{2,31}$/i)(v), password: password, redirectUrl: returnPath },
   register: { redirectUrl: returnPath, name: text(), email, password: strongPassword, confirmPassword: text(128), role: optional(one('customer')), phone: optional(phone) },
   profile: { name: text(), phone: optional(phone) },
   review: {cruiseId:id,kind:one('booking','voyage'),rating:number(1,5,true),comment:v=>text(1200)(v) && v.trim().length>=10},
@@ -107,6 +107,7 @@ function message(kind,field) {
     'price range':'The minimum price must be less than or equal to the maximum price.',
     submission:'Check your entries and try again.'
   };
+  if (field === 'email' && kind === 'login') return 'Enter your email address or owner username.';
   if (field === 'password' && kind === 'register') return messages.newPassword;
   if (field === 'code' && kind === 'checkout') return 'Enter the six-digit payment code.';
   if (field === 'discountValue') return 'Enter a positive discount. A percentage cannot exceed 100%.';

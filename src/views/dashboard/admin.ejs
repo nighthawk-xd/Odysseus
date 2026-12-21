@@ -147,7 +147,7 @@
                   <strong><%= u.name %></strong>
                 </div>
               </td>
-              <td><%= u.email %></td>
+              <td><%= u.username || u.email %></td>
               <td><span class="role-badge <%= u.role %>"><%= u.role %></span></td>
               <td><%= u.companyName || '-' %></td>
               <td><%= formatDate(u.createdAt) %></td>

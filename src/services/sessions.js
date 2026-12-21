@@ -63,7 +63,7 @@ async function start(user, req, res) {
 async function sessionUser(session) {
   if (!session) return null;
   const user = await User.findById(session.userId).select('-password');
-  if (!user || blockedDemo(user.email) || user.authVersion !== session.authVersion) {
+  if (!user || blockedDemo(user.email) || (user.temporaryPasswordUntil && user.temporaryPasswordUntil <= new Date()) || user.authVersion !== session.authVersion) {
     await Session.deleteOne({ _id: session._id });
     return null;
   }

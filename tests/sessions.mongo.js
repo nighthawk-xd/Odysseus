@@ -88,7 +88,7 @@ test('access, automatic renewal, rotation, replay and revocation', async t => {
   await access(deviceB.access).expect(401);
   assert.equal(await Session.countDocuments(),0);
   await renew(deviceB.refresh).expect(401);
-  await request(app).post('/login').type('form').send(login).expect(200).expect(/Invalid email or password/);
+  await request(app).post('/login').type('form').send(login).expect(200).expect(/Invalid sign-in details/);
   const final = tokens(await request(app).post('/login').type('form')
     .send({...login,password:'ChangedPassword2!'}).expect(302));
   await access(final.access).expect(200);

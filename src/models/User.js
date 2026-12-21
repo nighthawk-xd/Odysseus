@@ -15,6 +15,8 @@ const UserSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  username: {type:String, lowercase:true, trim:true, unique:true, sparse:true},
+  temporaryPasswordUntil: Date,
   resetHash: {type:String, select:false, unique:true, sparse:true},
   resetExpiresAt: {type:Date, select:false},
   accountBusyUntil: { type: Date, select: false },
@@ -55,6 +57,7 @@ const UserSchema = new mongoose.Schema({
 UserSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   if (!this.isNew) {
+    this.set('temporaryPasswordUntil', undefined);
     this.set('resetHash', undefined);
     this.set('resetExpiresAt', undefined);
     this.markModified('resetHash');

@@ -6,7 +6,7 @@ afterEach(()=>jest.restoreAllMocks());
 test('security events report bursts without recording submitted values or raw addresses', async () => {
   const log = jest.spyOn(console,'warn').mockImplementation(()=>{});
   for (let i=0; i<5; i++) {
-    await request(app).post('/login?unused=sensitive').send({email:'sensitive',password:'sensitive'}).expect(400);
+    await request(app).post('/login?unused=sensitive').send({email:'sensitive@',password:'sensitive'}).expect(400);
   }
   const events = log.mock.calls.map(([entry])=>JSON.parse(entry));
   expect(events.at(-1)).toMatchObject({category:'security',event:'invalid_request',count:5,severity:'alert'});

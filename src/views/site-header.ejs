@@ -43,7 +43,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </summary>
         <div class="account-popover">
-          <div class="account-identity"><strong><%= currentUser.name %></strong><small><%= currentUser.email %></small></div>
+          <div class="account-identity"><strong><%= currentUser.name %></strong><small><%= currentUser.username || currentUser.email %></small></div>
           <% if (showTravelerActions) { %>
           <a href="/dashboard/customer">My trips</a>
           <a href="/booking/wallet">Wallet</a>

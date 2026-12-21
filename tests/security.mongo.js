@@ -72,5 +72,23 @@ test('admin changes require reauthentication and revoke the affected account ses
   await login(traveler,customer);
   await traveler.get('/dashboard/owner').expect(200);
   await staffOnly(traveler);
+
+  const owner = await User.create({username:'Owner1',name:'Fleet operator',role:'owner',
+    email:'operator@example.test',password,temporaryPasswordUntil:new Date(Date.now()+600000)});
+  const client = request.agent(app);
+  const credentials = {email:'Owner1',password};
+  await client.post('/login').type('form').send(credentials).expect(303).expect('Location','/account/password');
+  await client.get('/dashboard/owner').expect(303).expect('Location','/account/password');
+  await client.post('/account').send({name:'Changed'}).expect(403);
+  await client.get('/account/password').expect(200).expect(/temporary password/);
+  const replacement = randomUUID();
+  await client.post('/account/password').send({currentPassword:password,newPassword:replacement,confirmPassword:replacement}).expect(303);
+  assert.equal((await User.findById(owner.id)).temporaryPasswordUntil,undefined);
+  await client.post('/login').send(credentials).expect(200).expect(/Invalid sign-in details/);
+  await client.post('/login').send({...credentials,password:replacement}).expect(302).expect('Location','/dashboard/owner');
+  await client.get('/dashboard/owner').expect(200);
+  await User.updateOne({_id:owner.id},{temporaryPasswordUntil:new Date(0)});
+  await client.get('/dashboard/owner').set('Accept','application/json').expect(401);
+  await request(app).post('/login').send({...credentials,password:replacement}).expect(200).expect(/Invalid sign-in details/);
   await traveler.get('/dashboard/admin').expect(403);
 });
