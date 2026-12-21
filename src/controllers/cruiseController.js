@@ -58,13 +58,15 @@ exports.getAllCruises = async (req, res) => {
     let sortOption = { featured: -1, createdAt: -1 };
     if (sort === 'price-asc') sortOption = { basePrice: 1 };
     else if (sort === 'price-desc') sortOption = { basePrice: -1 };
-    else if (sort === 'rating') sortOption = { rating: -1 };
     else if (sort === 'duration-asc') sortOption = { nights: 1 };
     else if (sort === 'duration-desc') sortOption = { nights: -1 };
 
     const cruises = await Cruise.find(filter).sort(sortOption).populate('ownerId', 'name companyName');
 
     await inventory.loadAvailability(cruises);
+    const reviews = require('../services/reviews');
+    await reviews.summaries(cruises);
+    reviews.sortByRating(cruises,sort);
     // Distinct lists for filter dropdowns
     const destinations = await Cruise.distinct('destination', { status: 'active' });
     const cruiseLines = await Cruise.distinct('cruiseLine', { status: 'active' });
@@ -78,7 +80,7 @@ exports.getAllCruises = async (req, res) => {
       totalCount: cruises.length,
     });
   } catch (error) {
-    console.error('Error fetching cruises:', error);
+    console.error('Error fetching cruises:', error.name);
     res.status(500).render('error', {
       title: 'Server Error',
       message: 'Could not load cruise voyages. Please try again later.',
@@ -103,13 +105,17 @@ exports.getCruiseDetail = async (req, res) => {
 
 
     await inventory.loadAvailability([cruise]);
+    const reviews = require('../services/reviews');
+    const page = /^[1-9]\d{0,3}$/.test(req.query.reviews) ? Number(req.query.reviews) : 1;
+    await reviews.summaries([cruise]);
     res.render('cruise-detail', {
+      reviews:await reviews.forListing(cruise,req.user,page),
       photos: gallery(cruise),
       title: `${cruise.title} | Odysseus Luxury Marine`,
       cruise,
     });
   } catch (error) {
-    console.error('Error loading cruise detail:', error);
+    console.error('Error loading cruise detail:', error.name);
     res.status(500).render('error', {
       title: 'Server Error',
       message: 'Could not load cruise details.',
@@ -209,8 +215,8 @@ exports.createCruise = async (req, res) => {
 
     submitted(res,'create');
   } catch (error) {
-    console.error('Create cruise error:', error);
-    res.redirect(`/dashboard/owner?error=${encodeURIComponent(error.message)}`);
+    console.error('Create cruise error:', error.name);
+    res.status(500).send('The change could not be saved.');
   }
 };
 

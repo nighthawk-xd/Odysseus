@@ -4,13 +4,14 @@
     <h1><%= cruise.title %></h1>
     <p><%= cruise.ship %> &middot; <%= cruise.nights %> nights &middot; <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
     <a class="btn btn-primary jump-cabins" href="#cabins">See cabins and prices &darr;</a>
+    <a class="review-link" href="#reviews">Reviews</a>
     <%- include('gallery', {photos}) %>
     <div class="itinerary">
       <article><h2>Itinerary</h2>
         <% for (const stop of cruise.itinerary) { %><div class="stop"><b>Day <%= stop.day %></b><div><strong><%= stop.port %></strong><p><%= stop.highlight %></p></div></div><% } %>
         <h2>On board</h2><p><%= cruise.amenities.join(' · ') %></p>
       </article>
-      <aside id="cabins"><h2>Choose a cabin</h2><strong class="availability"><%= cruise.departureDate > new Date() ? cruise.seatsLeft : 0 %> of <%= cruise.totalCapacity %> seats available</strong><p>Starting prices per adult</p>
+      <aside id="cabins"><h2><%= showTravelerActions ? 'Choose a cabin' : 'Cabins and prices' %></h2><strong class="availability"><%= cruise.departureDate > new Date() ? cruise.seatsLeft : 0 %> of <%= cruise.totalCapacity %> seats available</strong><p>Starting prices per adult</p>
         <small>Example cabins · Select a photo to enlarge it. Layouts vary by ship.</small>
         <% if (cruise.seatsLeft > 0 && cruise.departureDate > new Date()) { %>
           <% for (const cabin of cruise.cabinTypes) { %>
@@ -22,14 +23,20 @@
                   <img src="<%= photo.src %>" alt="<%= photo.alt %>" loading="lazy">
                 </a>
               <% } %>
-              <a class="cabin-select" href="/booking/quote/<%= cruise.id %>?cabin=<%= encodeURIComponent(cabin.id) %>"><span><%= cabin.name %><br><small>Up to <%= cabin.maxGuests %> guests</small></span><b><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %> &rarr;</b></a>
+              <% if (showTravelerActions) { %>
+                <a class="cabin-select" href="/booking/quote/<%= cruise.id %>?cabin=<%= encodeURIComponent(cabin.id) %>">
+              <% } else { %>
+                <div class="cabin-select">
+              <% } %>
+              <span><%= cabin.name %><br><small>Up to <%= cabin.maxGuests %> guests</small></span><b><%= formatCurrency(cruise.basePrice * cabin.priceMultiplier) %><% if (showTravelerActions) { %> &rarr;<% } %></b>
+              <% if (showTravelerActions) { %></a><% } else { %></div><% } %>
             </div>
           <% } %>
           <% if (!currentUser) { %><p>Sign in after choosing a cabin to continue.</p><% } %>
         <% } else { %><p>This departure is unavailable.</p><% } %>
       </aside>
     </div>
+    <%- include('reviews') %>
   </div>
 </section>
 <%- include('cabin-viewer') %>
-<%- include('review-placeholder') %>

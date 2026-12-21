@@ -15,9 +15,12 @@ const UserSchema = new mongoose.Schema({
     lowercase: true,
     trim: true,
   },
+  resetHash: {type:String, select:false, unique:true, sparse:true},
+  resetExpiresAt: {type:Date, select:false},
   accountBusyUntil: { type: Date, select: false },
   authVersion: { type: Number, default: 0 },
   password: {
+    select: false,
     type: String,
     required: true,
   },
@@ -52,12 +55,16 @@ const UserSchema = new mongoose.Schema({
 UserSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   if (!this.isNew) {
+    this.set('resetHash', undefined);
+    this.set('resetExpiresAt', undefined);
+    this.markModified('resetHash');
+    this.markModified('resetExpiresAt');
     this.authVersion += 1;
     this.$locals.passwordChanged = true;
     this.increment();
   }
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
+  if (Buffer.byteLength(this.password) > 72) throw Error('Password exceeds bcrypt limit');
+  this.password = await bcrypt.hash(this.password, 12);
 });
 
 // The version changes in the same write as the password. Even a session
@@ -70,6 +77,7 @@ UserSchema.post('save', async function () {
 
 // Compare password method
 UserSchema.methods.comparePassword = async function (candidatePassword) {
+  if (typeof candidatePassword !== 'string' || Buffer.byteLength(candidatePassword) > 72) return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 

@@ -1,10 +1,10 @@
 const router = require('express').Router();
 const booking = require('../controllers/bookingController');
-const { accountWrite, requireAuth } = require('../middleware/auth');
+const { accountWrite, requireAuth, requireRole } = require('../middleware/auth');
 
 const payments = require('../controllers/paymentController');
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('customer'));
 router.get('/wallet', payments.show);
 router.get('/pay/:quoteId', payments.show);
 router.post('/wallet', accountWrite(payments.start));

@@ -1,0 +1,66 @@
+<header class="navbar no-print">
+  <div class="utility-bar">
+    <div class="nav-width">
+      <a href="/cruises?duration=short#results">Short getaways</a>
+      <a href="/cruises?sort=price-asc#results">Explore cruises by price <span aria-hidden="true">&rarr;</span></a>
+      <% if (!currentUser) { %><a href="/register">Create account</a>
+      <% } else if (showTravelerActions) { %><a href="/booking/wallet">My wallet</a>
+      <% } else { %><a href="/account">My profile</a><% } %>
+    </div>
+  </div>
+  <div class="nav-width nav-container">
+    <nav aria-label="Main navigation">
+      <button hidden type="button" id="menu-trigger" aria-label="Navigation menu" aria-expanded="false" aria-controls="voyage-nav">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      </button>
+      <ul class="nav-menu" id="voyage-nav">
+        <% const links = [['/','Home'],['/cruises','Find cruises']];
+           if (showTravelerActions) links.push(['/dashboard/customer','My trips']);
+           if (currentUser?.role === 'owner') links.push(['/dashboard/owner','My fleet']);
+           if (currentUser?.role === 'admin') links.push(['/dashboard/admin','Admin']);
+           for (const [href,label] of links) { %>
+          <li><a href="<%= href %>" class="nav-link" <%= currentPath === href ? 'aria-current=page' : '' %>>
+            <%= label %>
+          </a></li>
+        <% } %>
+        <% if (showTravelerActions) { %><li class="mobile-register"><a href="/cruises#saved" class="nav-link">Saved cruises</a></li><% } %>
+        <% if (!currentUser) { %><li class="mobile-register"><a class="nav-link" href="/register">Create account</a></li><% } %>
+      </ul>
+    </nav>
+    <%- include('wordmark') %>
+    <div class="nav-actions">
+      <a class="nav-icon" href="<%= currentPath === '/' ? '#cruise-search' : '/cruises#cruise-search' %>" aria-label="Search cruises" title="Search cruises">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      </a>
+      <% if (showTravelerActions) { %>
+        <a class="nav-icon saved-link" href="/cruises#saved" aria-label="Saved cruises" title="Saved cruises">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.7 12.7C-2 6.7 5.9-.9 12 5.6 18.1-.9 26 6.7 20.3 12.7Z"/></svg>
+        </a>
+      <% } %>
+      <% if (currentUser) { %>
+      <details class="account-menu">
+        <summary aria-label="Account menu" title="Account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </summary>
+        <div class="account-popover">
+          <div class="account-identity"><strong><%= currentUser.name %></strong><small><%= currentUser.email %></small></div>
+          <% if (showTravelerActions) { %>
+          <a href="/dashboard/customer">My trips</a>
+          <a href="/booking/wallet">Wallet</a>
+          <a href="/cruises#saved">Saved cruises</a>
+          <% } %>
+          <%- include('account-links') %>
+          <form action="/logout" method="post">
+            <input hidden name="company_website" autocomplete="off">
+            <button type="submit">Sign out</button>
+          </form>
+        </div>
+      </details>
+      <% } else { %>
+        <a href="/login" class="nav-icon" aria-label="Sign in" title="Sign in">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</header>

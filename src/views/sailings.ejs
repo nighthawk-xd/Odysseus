@@ -1,30 +1,43 @@
 ﻿<% if (!cruises.length) { %>
   <p>No cruises match your filters. <a href="/cruises">Clear your filters</a></p>
 <% } else { %>
+  <% if (cruises.some(c=>c.reviewStats.sample)) { %>
+    <p><%= cruises.every(c=>c.reviewStats.sample) ? 'Ratings and reviews here are fictional.' : 'Ratings without a booking or cruise label are fictional.' %></p>
+  <% } %>
+  <% if (showTravelerActions) { %>
   <div class="catalog-switch" hidden role="group" aria-label="Show cruises">
     <button type="button" aria-pressed="true">All cruises</button>
     <button type="button" aria-pressed="false">Saved cruises</button>
   </div>
   <p id="saved-empty" hidden>Select the heart on a cruise to save it on this device.</p>
+  <% } %>
   <div class="cruise-grid sailings">
     <% for (const cruise of cruises) { %>
       <article class="cruise-card sailing">
         <div class="cruise-card-img-wrap">
           <a href="/cruises/<%= cruise.id %>" aria-label="Explore <%= cruise.title %>"><img class="cruise-card-img" src="<%= voyagePhoto(cruise) %>" alt="" loading="lazy"></a>
-          <button hidden type="button" class="save-voyage" data-save="<%= cruise.id %>" aria-label="Save <%= cruise.title %>" aria-pressed="false">&#9829;</button>
+          <% if (showTravelerActions) { %><button hidden type="button" class="save-voyage" data-save="<%= cruise.id %>" aria-label="Save <%= cruise.title %>" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3.7 12.7C-2 6.7 5.9-.9 12 5.6 18.1-.9 26 6.7 20.3 12.7Z"/></svg></button><% } %>
         </div>
         <div class="sailing-copy">
-          <p class="kicker"><%= cruise.destination %> &middot; <%= cruise.nights %> nights</p>
           <h3><a href="/cruises/<%= cruise.id %>"><%= cruise.title %></a></h3>
+          <p class="route-summary"><%= cruise.destination %> &middot; <%= cruise.nights %> nights</p>
           <p><%= cruise.ship %></p>
+          <% const stats = cruise.reviewStats.voyage || cruise.reviewStats.booking || cruise.reviewStats.sample; %>
+          <a class="review-link" href="/cruises/<%= cruise.id %>#reviews">
+            <% if (stats) { %>
+              <span aria-hidden="true" class="stars">★</span> <%= stats.average %>/5 · <%= stats.count %> <% if (cruise.reviewStats.sample) { %>reviews<% } else { %><%= cruise.reviewStats.voyage ? 'cruise' : 'booking' %> <%= stats.count === 1 ? 'review' : 'reviews' %><% } %>
+            <% } else { %>No reviews<% } %>
+          </a>
           <p>From <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
           <strong class="availability"><%= cruise.departureDate > new Date() ? cruise.seatsLeft : 0 %> of <%= cruise.totalCapacity %> seats available</strong>
           <div class="sailing-price"><span>From <strong><%= formatCurrency(cruise.basePrice) %></strong> / guest</span>
             <a href="/cruises/<%= cruise.id %>">Itinerary &rarr;</a>
           </div>
+          <% if (showTravelerActions) { %>
           <% if (cruise.seatsLeft > 0 && cruise.departureDate > new Date()) { %>
             <a class="btn btn-primary" href="/booking/quote/<%= cruise.id %>"><%= currentUser ? 'Choose a cabin' : 'Sign in to choose a cabin' %></a>
           <% } else { %><p>Unavailable</p><% } %>
+          <% } %>
         </div>
       </article>
     <% } %>

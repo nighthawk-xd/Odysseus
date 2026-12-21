@@ -2,9 +2,10 @@ const { createHash, randomUUID } = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const Session = require('../models/Session');
 const User = require('../models/User');
+const blockedDemo = require('../config/demo');
 
 const secret = process.env.JWT_SECRET;
-if (!secret) throw new Error('Set JWT_SECRET before starting the application.');
+if (!secret || (process.env.NODE_ENV === 'production' && (secret.trim().length < 32 || new Set(secret).size < 12 || /replace|change.me|example/i.test(secret)))) throw new Error('Set JWT_SECRET before starting the application.');
 const issuer = 'odysseus';
 const accessSeconds = 15 * 60;
 const sessionSeconds = 7 * 24 * 60 * 60;
@@ -41,7 +42,8 @@ function issue(res, session, refresh) {
 
 function clear(res) {
   res.set('Cache-Control', 'private, no-store');
-  for (const name of ['access_token', 'refresh_token', 'jwt_token', 'submission_receipt']) {
+  res.clearCookie('submission_receipt', {...cookieOptions(), path:'/thank-you'});
+  for (const name of ['access_token', 'refresh_token', 'jwt_token']) {
     res.clearCookie(name, cookieOptions());
   }
 }
@@ -61,7 +63,7 @@ async function start(user, req, res) {
 async function sessionUser(session) {
   if (!session) return null;
   const user = await User.findById(session.userId).select('-password');
-  if (!user || user.authVersion !== session.authVersion) {
+  if (!user || blockedDemo(user.email) || user.authVersion !== session.authVersion) {
     await Session.deleteOne({ _id: session._id });
     return null;
   }
@@ -89,7 +91,10 @@ async function rotate(token, res) {
     ...scope, refreshHash: hash(token), expiresAt: { $gt: new Date() }
   }, { $set: { refreshHash: hash(next) } }, { returnDocument: 'after' });
   if (!session) {
-    await Session.deleteOne(scope);
+    const removed = await Session.deleteOne(scope);
+    if (removed.deletedCount && res.req) {
+      require('../middleware/securityEvents').record('refresh_reuse',res.req,401,true);
+    }
     return null;
   }
   const user = await sessionUser(session);

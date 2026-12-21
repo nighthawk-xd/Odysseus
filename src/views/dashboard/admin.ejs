@@ -4,7 +4,7 @@
       <h1>Administration</h1>
       <p><%= user.name %> &middot; <%= user.email %></p>
     </div>
-    <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-primary">Create promo code</button>
+    <button data-modal="addPromoModal" data-display="block" class="btn btn-primary">Create promo code</button>
   </header>
 
   <div class="stats-grid">
@@ -41,7 +41,7 @@
   <div style="margin-bottom: 48px;">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 16px;">
       <h2 style="font-size: 1.5rem;">Promo codes (<%= promos.length %>)</h2>
-      <button onclick="document.getElementById('addPromoModal').style.display='block'" class="btn btn-sm btn-outline-gold">New code</button>
+      <button data-modal="addPromoModal" data-display="block" class="btn btn-sm btn-outline-gold">New code</button>
     </div>
 
     <div class="data-table-container">
@@ -67,8 +67,9 @@
               <td><strong><%= p.usesCount %></strong> / <%= p.maxUses %></td>
               <td><%= formatDate(p.expirationDate) %></td>
               <td>
-                <span class="role-badge <%= p.isActive ? 'customer' : 'admin' %>">
-                  <%= p.isActive ? 'Active' : 'Disabled' %>
+                <% const state = !p.isActive ? 'Disabled' : p.usesCount >= p.maxUses ? 'Used up' : p.expirationDate <= new Date() ? 'Expired' : 'Active'; %>
+                <span class="role-badge <%= state === 'Active' ? 'customer' : 'admin' %>">
+                  <%= state %>
                 </span>
               </td>
             </tr>
@@ -100,7 +101,7 @@
             <tr>
               <td>
                 <div style="font-weight: 700;"><%= c.ship %></div>
-                <div style="font-size: 0.75rem; color: var(--gold-light);"><%= c.cruiseLine %></div>
+                <div style="font-size: 1rem; color: var(--gold-light);"><%= c.cruiseLine %></div>
               </td>
               <td><%= c.destination %></td>
               <td><%= c.ownerId ? c.ownerId.name : 'System Admin' %></td>
@@ -151,16 +152,19 @@
               <td><%= u.companyName || '-' %></td>
               <td><%= formatDate(u.createdAt) %></td>
               <td>
+                <% if (String(u._id) === String(currentUser._id)) { %>Your account<% } else { %>
                 <form action="/dashboard/admin/user-role" method="POST" style="display: flex; gap: 8px;">
         <label hidden aria-hidden="true">Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label>
                   <input type="hidden" name="userId" value="<%= u._id %>" />
-                  <select name="role" class="form-control" style="width: 120px; padding: 4px 8px; font-size: 0.8rem;">
+                  <input type="password" name="currentPassword" aria-label="Confirm your administrator password" placeholder="Your password" autocomplete="current-password" required>
+                  <select name="role" class="form-control" style="width: 120px; padding: 4px 8px; font-size: 1rem;">
                     <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>Customer</option>
                     <option value="owner" <%= u.role === 'owner' ? 'selected' : '' %>>Owner</option>
                     <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
                   </select>
                   <button type="submit" class="btn btn-sm btn-secondary">Update</button>
                 </form>
+                <% } %>
               </td>
             </tr>
           <% }) %>
@@ -171,9 +175,9 @@
 </div>
 
 <!-- Modal: Create Promo Code -->
-<div id="addPromoModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; padding: 40px 20px;">
-  <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 550px; margin: 0 auto; padding: 36px; position: relative;">
-    <button onclick="document.getElementById('addPromoModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+<div id="addPromoModal" class="manage-dialog" style="display:none">
+  <div style="max-width:550px">
+    <button data-modal="addPromoModal" data-display="none" aria-label="Close dialog" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
 
     <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Create promo code</h2>
 
@@ -195,7 +199,7 @@
 
         <div class="form-group">
           <label class="form-label">Discount amount *</label>
-          <input type="number" name="discountValue" class="form-control" placeholder="e.g. 15 or 200" required min="1" step="1" />
+          <input type="number" name="discountValue" class="form-control" placeholder="Enter a number" required min="1" step="1" />
         </div>
       </div>
 
@@ -218,11 +222,11 @@
 
       <div class="form-group">
         <label class="form-label">Description</label>
-        <input type="text" name="description" class="form-control" placeholder="e.g. Autumn flash sale 20% discount" />
+        <input type="text" name="description" class="form-control" placeholder="e.g. 20% off autumn sailings" />
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
-        <button type="button" onclick="document.getElementById('addPromoModal').style.display='none'" class="btn btn-secondary">Cancel</button>
+        <button type="button" data-modal="addPromoModal" data-display="none" class="btn btn-secondary">Cancel</button>
         <button type="submit" class="btn btn-primary">Activate code &rarr;</button>
       </div>
     </form>

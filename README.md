@@ -42,7 +42,7 @@ Deletion requires your password and typed confirmation. Resolve upcoming or ongo
 
 ## Quick start
 
-Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
+Use Node.js 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 
 1. Clone the repository and install the locked dependencies.
 
@@ -59,8 +59,21 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
    ```
 
-4. Optionally, run `npm run seed` against an **empty development database** before starting the app. It creates 35 fictional sailings across six destinations and demo accounts for two fleet owners, travelers and an administrator. These are sample routes and fares, not published cruise schedules.
+4. Optionally, set `DEMO_SEED_PASSWORD` to a private development-only value (16 characters minimum, 72 bytes maximum), then run `npm run seed` against an **empty development database** before starting the app. It creates 35 fictional sailings across six destinations and demo accounts for two fleet owners, travelers and an administrator. These are sample routes and fares, not published cruise schedules.
 5. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
+
+## Deploy on Vercel
+
+See [Vercel setup](docs/vercel.md) for project settings, Atlas access, preview environments and verification. Payments remain simulated. Use a dedicated database for fictional inventory.
+
+## Security and deployment
+
+- Keep `.env` local. Use a separate random `JWT_SECRET` per environment. Changing the secret invalidates existing tokens. Leave `DEMO_SEED_PASSWORD` unset on the server.
+- Set `NODE_ENV=production` and `SITE_URL` to the public HTTPS origin. Terminate TLS at a reverse proxy, restrict direct access to Node and set `TRUST_PROXY` to the proxy addresses only. The proxy must overwrite forwarded headers.
+- Use a dedicated MongoDB user limited to this application's database. Remote connections require a username, password and verified TLS. Restrict Atlas network access to the application hosts. Development binds to 127.0.0.1.
+- Registration creates customers. Provision the first administrator through a trusted database operator using a verified account, increment its authVersion and revoke existing sessions. Later promotions require the administrator's password and invalidate the affected sessions. Never reuse historical demo credentials. The five seed identities cannot sign in to production.
+- The public API exposes active cruise listings. Quote calculations and promo validation require a session. Send same-origin browser requests. A non-browser client can use a bearer token without cookies. Vercel instances share MongoDB rate limits. Other hosts use one set of limits per process.
+- Run `npm audit`, `npm test` and `node --test tests/*.mongo.js` after updates. The MongoDB tests need a local test server on port 27017. The glob and minimatch overrides patch the Jest dependency tree. Recheck them when updating Jest.
 
 ## Commands
 
@@ -69,8 +82,11 @@ Use Node.js 22 or 24, npm, and MongoDB 6.0 or later locally or on Atlas.
 | `npm run dev` | Start the server and reload it when files change |
 | `npm start` | Start the server using the current environment |
 | `npm test` | Run the Jest and Supertest suites |
+| `npm run test:mongo` | Run all local MongoDB tests, including the Vercel rehearsal |
+| `npm run test:deployment` | Check cold starts, shared limits and preview behavior |
 | `npm run test:cancellations` | Check reasons, notices and sailing cancellations in an isolated local database |
 | `npm run test:account` | Check profiles, sessions and account deletion in an isolated database on local MongoDB |
+| `npm run test:security` | Verify role restrictions, password hash upgrades and session invalidation using local MongoDB |
 | `npm run test:auth` | Check token expiry, rotation, replay and revocation in an isolated database on local MongoDB |
 | `npm run test:payments` | Check OTP expiry, wallet spending and refunds in an isolated local database |
 | `npm run test:inventory` | Race six customer checkouts against two seats in an isolated temporary database on local MongoDB |

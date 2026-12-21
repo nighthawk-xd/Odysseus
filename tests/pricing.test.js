@@ -12,10 +12,13 @@ test.each([[0, 0], [4, 0], [5, 500], [11, 500], [12, 750], [17, 750], [18, 1000]
 );
 
 test('applies group savings, services, promotion and tax in order', async () => {
-  jest.spyOn(PromoCode, 'findOne').mockResolvedValue({ code: 'SAVE', discountType: 'percentage', discountValue: 10 });
+  const Booking = require('../src/models/Booking');
+  jest.spyOn(Booking, 'findOne').mockReturnValue({sort:()=>({select:()=>({lean:async()=>null})})});
+  jest.spyOn(Booking, 'countDocuments').mockResolvedValue(0);
+  jest.spyOn(PromoCode, 'findOne').mockResolvedValue(new PromoCode({ code: 'SAVE', discountType: 'percentage', discountValue: 10 }));
   const { pricing } = await calculateQuote({
     cruise, passengers: [{ age: 30 }, { age: 30 }, { age: 6 }],
-    serviceKeys: ['insurance', 'wifi'], promoCodeString: 'SAVE'
+    serviceKeys: ['insurance', 'wifi'], promoCodeString: 'SAVE', userId:'customer'
   });
   expect(pricing).toMatchObject({ groupDiscountSavings: 125, servicesTotal: 375, promoDiscountSavings: 275, grandTotal: 2772 });
 });

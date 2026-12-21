@@ -60,7 +60,7 @@ module.exports = function sailings(royalId, celebrityId, cabins, now = new Date(
         cruiseLine: isRoyal ? 'Royal Caribbean' : 'Celebrity Cruises',
         departureDate, returnDate: new Date(+departureDate + nights * day),
         departurePort: port, arrivalPort: port, totalCapacity: 120 + fleet * 10,
-        rating: 0, reviewCount: 0, badge: '', cabinTypes: cabins,
+        badge: '', cabinTypes: cabins,
         overview: 'Round trip from ' + port + ' aboard ' + ship + '.',
         amenities: ['Dining room', 'Pool deck', 'Fitness center', 'Evening shows'],
         itinerary: ports.map((stop, i) => ({

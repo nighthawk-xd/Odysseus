@@ -1,6 +1,5 @@
 'use strict';
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const fine = matchMedia('(pointer: fine)');
 const accountMenu = document.querySelector('.account-menu');
 if (accountMenu) {
   const closeOutside = event => {
@@ -22,7 +21,13 @@ menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(m
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
 });
-document.addEventListener('click', e => { if (!menu.parentElement.contains(e.target)) closeMenu(); });
+document.addEventListener('click', e => {
+  if (!menu.parentElement.contains(e.target) || e.target.closest('.nav-link')) closeMenu();
+});
+document.addEventListener('focusin', e => {
+  if (!menu.parentElement.contains(e.target)) closeMenu();
+});
+matchMedia('(max-width:1000px)').addEventListener('change',closeMenu);
 
 for (const button of document.querySelectorAll('[data-save]')) {
   const key = 'odysseus:saved:' + button.dataset.save;
@@ -43,15 +48,6 @@ for (const img of document.querySelectorAll('.cruise-card-img')) {
     img.addEventListener('load', ready, {once:true});
     img.addEventListener('error', ready, {once:true});
   }
-}
-for (const item of document.querySelectorAll('.hero-section button,.cruise-card')) {
-  item.addEventListener('pointermove', e => {
-    if (!fine.matches || !motion.matches) return;
-    const rect = item.getBoundingClientRect();
-    if (item.matches('button')) item.style.translate = ((e.clientX - rect.left - rect.width / 2) * .06) + 'px 0';
-    else item.style.rotate = Math.max(-1.2, Math.min(1.2, e.movementX * .12)) + 'deg';
-  });
-  item.addEventListener('pointerleave', () => { item.style.translate = ''; item.style.rotate = ''; });
 }
 document.addEventListener('submit', event => {
   const button = event.submitter;
@@ -136,6 +132,7 @@ for (const button of document.querySelectorAll('.hold-confirm')) {
   });
   form.addEventListener('input', abort);
   form.addEventListener('invalid', reset, true);
+  form.addEventListener('form-rejected', reset);
   button.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     button.setPointerCapture(event.pointerId);
@@ -188,6 +185,13 @@ if (catalogSwitch && document.querySelector('[data-save]:not([hidden])')) {
     all.setAttribute('aria-pressed', String(btn === all));
     saved.setAttribute('aria-pressed', String(btn === saved));
     catalogSwitch.classList.toggle('saved-only', btn === saved);
+    if (location.pathname === '/cruises') {
+      const active = btn === saved ? '/cruises#saved' : '/cruises';
+      for (const link of document.querySelectorAll('.navbar a[href^="/cruises"]:is(.nav-link,.saved-link)')) {
+        if (link.getAttribute('href') === active) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      }
+    }
     if (btn === all && location.hash === '#saved') history.replaceState(null, '', '#results');
     refresh();
   };

@@ -1,3 +1,4 @@
+const { createBooking } = require('./promotions');
 const { Booking, Cruise } = require('../models');
 
 const { setTimeout: wait } = require('node:timers/promises');
@@ -114,10 +115,11 @@ async function reserve(data) {
     const allocation = allocate(cruise, prior, data.cabinType.id, data.passengers.length);
     if (!allocation) return 409;
     try {
-      const booking = await Booking.create({
+      const booking = await createBooking({
         ...data, status:'confirmed', seatNumbers:allocation.seatNumbers,
         cabinType:{ ...data.cabinType.toObject(), cabinNumber:allocation['cabinType.cabinNumber'] }
       });
+      if (booking.promoError) return booking;
       availability(cruise, [...prior, booking]);
       await Cruise.updateOne(lock, {$set:{capacityLeft:cruise.seatsLeft}});
       return booking;

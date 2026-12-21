@@ -22,7 +22,7 @@ exports.renderQuoteForm = async (req, res) => {
       return res.redirect('/cruises');
     }
 
-    const cruise = await Cruise.findById(cruiseId);
+    const cruise = /^[a-f\d]{24}$/i.test(cruiseId) && await Cruise.findById(cruiseId);
     if (cruise) await inventory.loadAvailability([cruise]);
     if (!cruise || cruise.status !== 'active' || cruise.seatsLeft < 1 || cruise.departureDate <= new Date()) {
       return res.status(404).render('error', {
@@ -41,7 +41,7 @@ exports.renderQuoteForm = async (req, res) => {
       user: req.user,
     });
   } catch (error) {
-    console.error('Quote form error:', error);
+    console.error('Quote form error:', error.name);
     res.status(500).render('error', { title: 'Error', message: 'Could not load quote builder.', error });
   }
 };
@@ -61,7 +61,7 @@ exports.processQuote = async (req, res) => {
       promoCode = '',
     } = req.body;
 
-    const cruise = await Cruise.findById(cruiseId);
+    const cruise = /^[a-f\d]{24}$/i.test(cruiseId) && await Cruise.findById(cruiseId);
     if (cruise) await inventory.loadAvailability([cruise]);
     if (!cruise) {
       return res.status(404).render('error', { title: 'Cruise Not Found', message: 'Invalid cruise.', error: { status: 404 } });
@@ -99,8 +99,14 @@ exports.processQuote = async (req, res) => {
       passengers,
       serviceKeys,
       promoCodeString: promoCode,
-      customerEmail: req.user ? req.user.email : '',
+      userId: req.user._id,
     });
+
+    if (promoCode && !quoteResult.promo) {
+      return res.status(400).render('error', {
+        title:'Promo code unavailable', message:quoteResult.promoMessage, retryCruise:cruiseId
+      });
+    }
 
     // Save temporary Quote doc to MongoDB
     const savedQuote = await Quote.create({
@@ -119,7 +125,7 @@ exports.processQuote = async (req, res) => {
 
     return submitted(res,'quote',String(savedQuote._id));
   } catch (error) {
-    console.error('Process quote error:', error);
+    console.error('Process quote error:', error.name);
     res.status(500).render('error', { title: 'Pricing Error', message: 'Could not calculate quote.', error });
   }
 };
@@ -157,6 +163,11 @@ exports.confirmBooking = async (req, res, next, quote, payment) => {
         transactionId:'DEMO-' + payment.id
       }
     });
+    if (booking.promoError) {
+      return res.status(409).render('error', {
+        title:'Promo code unavailable', message:booking.promoError + ' No payment was taken.', retryCruise:cruise._id
+      });
+    }
     if (typeof booking === 'number') {
       return res.status(booking).render('error', {
         title:'Could not reserve this cabin',
@@ -172,7 +183,7 @@ exports.renderConfirmation = async (req, res) => renderTicket(req, res, req.para
 
 async function renderTicket(req, res, bookingRef) {
   try {
-    const booking = await Booking.findOne({ bookingRef, ...(req.user.role === 'admin' ? {} : { userId: req.user._id }) })
+    const booking = await Booking.findOne({ bookingRef, userId: req.user._id })
       .populate('cruiseId');
 
     if (!booking) {
@@ -190,7 +201,7 @@ async function renderTicket(req, res, bookingRef) {
       user: req.user,
     });
   } catch (error) {
-    console.error('Confirmation error:', error);
+    console.error('Confirmation error:', error.name);
     res.status(500).render('error', { title: 'Error', message: 'Could not load booking confirmation.', error });
   }
 }

@@ -4,7 +4,25 @@ const { Booking } = require('../models');
 const { submitted } = require('../routes/receipts');
 const { ownedQuote, confirmBooking } = require('./bookingController');
 
+const { TAX_RATE } = require('../services/pricingService');
 const cents = amount => Math.round(amount * 100);
+
+// Honor the saved fare for the life of a quote. Check its arithmetic again
+// before issuing a challenge and before the booking can debit a wallet.
+function verifiedFare(quote) {
+  const p = quote.pricing;
+  const parts = [p.baseGrossTotal,p.ageDiscountSavings,p.groupDiscountSavings,p.servicesTotal,p.promoDiscountSavings,p.grandTotal].map(cents);
+  if (parts.some(value => !Number.isSafeInteger(value) || value < 0)) return null;
+  const [base,age,group,extras,discount,total] = parts;
+  const subtotal = base - age - group + extras;
+  if (base <= 0 || subtotal < 0 || discount > subtotal) return null;
+  if (p.subtotalBeforePromo != null && cents(p.subtotalBeforePromo) !== subtotal) return null;
+  const offer = quote.promoCode;
+  const expected = !offer?.code ? 0 : offer.discountType === 'percentage'
+    ? Math.round(subtotal * offer.discountValue / 100) : Math.min(subtotal,cents(offer.discountValue));
+  if (discount !== expected || total !== subtotal - discount + Math.round((subtotal - discount) * TAX_RATE)) return null;
+  return total;
+}
 const validId = id => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 const retry = (res, message) => res.status(409).render('error', { title: 'Payment incomplete', message, paymentRetry: true });
 
@@ -58,7 +76,8 @@ exports.start = async (req, res) => {
   const topup = req.route.path === '/wallet';
   const quote = quoteId && await ownedQuote(req, quoteId);
   if ((!topup || quoteId) && !quote?.cruiseId) return res.sendStatus(404);
-  const amountCents = cents(topup ? amount : quote.pricing.grandTotal);
+  const amountCents = topup ? cents(amount) : verifiedFare(quote);
+  if (amountCents == null) return retry(res, 'Get a new quote to verify your fare.');
   const payment = await Payment.create({
     userId: req.user._id, quoteId: quote?.id, kind: topup ? 'topup' : 'booking',
     method, amountCents, ...otp()
@@ -86,7 +105,8 @@ exports.resend = async (req, res) => {
   if (!payment) return expired(res);
   let replacement = otp();
   while (replacement.code === payment.code) replacement = otp();
-  await Payment.updateOne({ _id: payment.id }, { $set: replacement });
+  const changed = await Payment.updateOne({...pending(req,payment.id),code:payment.code}, { $set: replacement });
+  if (!changed.matchedCount) return expired(res);
   res.redirect(303, '/booking/verify/' + payment.id);
 };
 
@@ -114,7 +134,7 @@ exports.verify = async (req, res, next) => {
   const existing = await Booking.findOne({ quoteId: payment.quoteId, userId: req.user._id });
   if (existing) return submitted(res, 'checkout', existing.bookingRef);
   const quote = await ownedQuote(req, payment.quoteId.toString());
-  if (!quote?.cruiseId || cents(quote.pricing.grandTotal) !== payment.amountCents) {
+  if (!quote?.cruiseId || verifiedFare(quote) !== payment.amountCents) {
     return retry(res, 'Your fare changed or expired. Get a new quote to continue.');
   }
   if (payment.method === 'wallet' && (await wallet(req.user._id)).balance < payment.amountCents) {

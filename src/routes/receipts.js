@@ -19,6 +19,15 @@ async function thankYou(req,res,next) {
   const receipt = req.signedCookies[cookie];
   res.set('Cache-Control','private, no-store').set('X-Robots-Tag','noindex');
   if (!receipt || !Object.hasOwn(messages,receipt.kind)) return res.redirect(303,'/');
+  const allowed = {
+    customer:['register','quote','checkout','customerCancel','cancel'],
+    owner:['create','remove'],
+    admin:['promo','role','remove']
+  };
+  if (!req.user || !allowed[req.user.role]?.includes(receipt.kind)) {
+    res.clearCookie(cookie,options());
+    return res.redirect(303,'/');
+  }
   const [heading,summary,url,label] = messages[receipt.kind];
   let nextUrl = url, nextLabel = label, quote = null;
   try {
@@ -33,7 +42,6 @@ async function thankYou(req,res,next) {
       res.clearCookie(cookie,options());
       return require('../controllers/bookingController').renderTicket(req, res, receipt.reference);
     }
-    if (receipt.kind === 'register' && req.user?.role === 'owner') nextUrl = '/dashboard/owner';
     res.clearCookie(cookie,options());
     return res.render('thank-you',{heading,summary,nextUrl,nextLabel,quote,cruise:quote?.cruiseId,measureReceipt:['register','quote'].includes(receipt.kind)});
   } catch (e) { next(e); }

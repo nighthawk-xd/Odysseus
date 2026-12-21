@@ -71,7 +71,9 @@ function accountWrite(handler) {
       for (let attempt = 0; attempt < 12; attempt++) {
         const until = new Date(Date.now() + 60000);
         const result = await User.updateOne({
-          ...scope, $or:[{accountBusyUntil:null},{accountBusyUntil:{$lte:new Date()}}]
+          ...scope, role:req.user.role,
+          authVersion:req.user.authVersion || {$in:[0,null]},
+          $or:[{accountBusyUntil:null},{accountBusyUntil:{$lte:new Date()}}]
         }, { $set:{accountBusyUntil:until} });
         if (result.matchedCount) {
           try {

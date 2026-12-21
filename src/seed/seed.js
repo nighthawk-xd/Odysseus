@@ -5,6 +5,10 @@ const { User, Cruise, PromoCode } = require('../models');
 
 async function seedDatabase() {
   try {
+    const password = process.env.DEMO_SEED_PASSWORD;
+    if (process.env.NODE_ENV !== 'development' || !password || password.trim().length < 16 || Buffer.byteLength(password) > 72) {
+      throw Error('Invalid development seed settings.');
+    }
     console.log('[Seed] Connecting to MongoDB...');
     await connectDB();
 
@@ -18,7 +22,7 @@ async function seedDatabase() {
     const adminUser = await User.create({
       name: 'Alexander Vance',
       email: 'admin@odysseus.com',
-      password: 'Admin@123',
+      password,
       role: 'admin',
       phone: '+1 (555) 019-2831',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
@@ -29,7 +33,7 @@ async function seedDatabase() {
     const royalOwner = await User.create({
       name: 'Captain Richard Sterling',
       email: 'owner@royalcaribbean.com',
-      password: 'Owner@123',
+      password,
       role: 'owner',
       phone: '+1 (555) 392-8812',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
@@ -40,7 +44,7 @@ async function seedDatabase() {
     const celebrityOwner = await User.create({
       name: 'Elena Rostova',
       email: 'owner@celebrity.com',
-      password: 'Owner@123',
+      password,
       role: 'owner',
       phone: '+1 (555) 749-1120',
       avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
@@ -51,7 +55,7 @@ async function seedDatabase() {
     const customerUser = await User.create({
       name: 'Sophia Montgomery',
       email: 'customer@example.com',
-      password: 'Customer@123',
+      password,
       role: 'customer',
       phone: '+1 (555) 882-9901',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
@@ -61,16 +65,12 @@ async function seedDatabase() {
     const aliceUser = await User.create({
       name: 'Alice Johnson',
       email: 'alice@example.com',
-      password: 'Customer@123',
+      password,
       role: 'customer',
       phone: '+1 (555) 441-2299',
       avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
     });
 
-    console.log('[Seed] Users created:');
-    console.log('   - Admin:    admin@odysseus.com / Admin@123');
-    console.log('   - Owner:    owner@royalcaribbean.com / Owner@123');
-    console.log('   - Customer: customer@example.com / Customer@123');
 
     // 2. Cabin Templates
     const standardCabinTypes = [
@@ -145,8 +145,6 @@ async function seedDatabase() {
         ownerId: royalOwner._id,
         featured: true,
         badge: 'Signature Flagship',
-        rating: 4.9,
-        reviewCount: 248,
         images: [
           'https://images.unsplash.com/photo-1548574505-5e239809ee19?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=1200&q=80',
@@ -182,8 +180,6 @@ async function seedDatabase() {
         ownerId: celebrityOwner._id,
         featured: true,
         badge: 'Luxury Pinnacle',
-        rating: 4.95,
-        reviewCount: 182,
         images: [
           'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
@@ -222,8 +218,6 @@ async function seedDatabase() {
         ownerId: royalOwner._id,
         featured: true,
         badge: 'Wilderness Explorer',
-        rating: 4.88,
-        reviewCount: 156,
         images: [
           'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
@@ -259,8 +253,6 @@ async function seedDatabase() {
         ownerId: celebrityOwner._id,
         featured: false,
         badge: 'Rare Itinerary',
-        rating: 4.92,
-        reviewCount: 94,
         images: [
           'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
@@ -294,8 +286,6 @@ async function seedDatabase() {
         ownerId: royalOwner._id,
         featured: false,
         badge: 'Weekend Escape',
-        rating: 4.78,
-        reviewCount: 310,
         images: [
           'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80',
           'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=1200&q=80',
@@ -374,7 +364,7 @@ async function seedDatabase() {
 
     console.log('[Seed] Database seeding completed successfully!');
   } catch (error) {
-    console.error('Seed failed. Check the connection and use an empty development database.');
+    console.error('Seed failed. Set DEMO_SEED_PASSWORD (16 characters minimum, 72 bytes maximum) and use an empty development database.');
     process.exitCode = 1;
   }
 }

@@ -1,13 +1,21 @@
 ﻿<div class="discover">
   <section class="ocean-hero hero-section">
-    <div class="container">
-      <h1>Where will you<br>set sail?</h1>
-      <p>Search by destination, port or ship.</p>
+    <div class="hero-copy">
+      <img class="hero-image" src="/images/sea.jpg" width="1800" height="1083" alt="Cruise ships docked beside a turquoise harbor" fetchpriority="high">
+      <h1>Where will you <span><em>set</em> sail?</span></h1>
+      <p>Compare routes, cabins and fares for your next cruise.</p>
+      <div class="hero-links">
+        <a href="/cruises?destination=Caribbean#results">Caribbean</a>
+        <a href="/cruises?destination=Alaska#results">Alaska</a>
+        <a href="/cruises">All cruises</a>
+      </div>
+    </div>
+    <div class="container hero-search">
       <%- include('finder', {query:{}}) %>
     </div>
   </section>
   <section class="container collection">
-    <div class="collection-title"><h2>Featured sailings</h2><a href="/cruises">All cruises &rarr;</a></div>
+    <div class="collection-title"><h2>Featured sailings</h2><a href="/cruises">Browse the full catalog &rarr;</a></div>
     <%- include('sailings', {cruises:featuredCruises}) %>
     <% if (featuredCruises.length === 6) { %>
       <div class="more-sailings"><a class="btn btn-primary" href="/cruises">See more cruises &rarr;</a></div>

@@ -1,3 +1,5 @@
+const TAX_RATE = 0.12;
+const { checkPromo } = require('./promotions');
 const PromoCode = require('../models/PromoCode');
 
 /**
@@ -51,7 +53,7 @@ async function calculateQuote({
   passengers = [],
   serviceKeys = [],
   promoCodeString = '',
-  customerEmail = '',
+  userId,
 }) {
   const baseCruiseRate = Number(cruise.basePrice) || 1000;
   const nights = Number(cruise.nights) || 7;
@@ -120,7 +122,7 @@ async function calculateQuote({
   }
 
   // 4. Subtotal Before Promo
-  const subtotalBeforePromo = passengerSubtotalAfterGroup + servicesTotal;
+  const subtotalBeforePromo = Math.round((passengerSubtotalAfterGroup + servicesTotal) * 100) / 100;
 
   // 5. Promo Code Application
   let promoDiscountSavings = 0;
@@ -131,38 +133,30 @@ async function calculateQuote({
     const cleanCode = promoCodeString.trim().toUpperCase();
     const promoDoc = await PromoCode.findOne({ code: cleanCode, isActive: true });
 
-    if (!promoDoc) {
-      promoMessage = `Promo code "${cleanCode}" is invalid or expired.`;
+    const {message} = await checkPromo(promoDoc, userId, subtotalBeforePromo);
+    if (message) {
+      promoMessage = message;
     } else {
-      const now = new Date();
-      if (promoDoc.expirationDate && new Date(promoDoc.expirationDate) < now) {
-        promoMessage = `Promo code "${cleanCode}" has expired.`;
-      } else if (promoDoc.maxUses && promoDoc.usesCount >= promoDoc.maxUses) {
-        promoMessage = `Promo code "${cleanCode}" has reached its maximum redemptions.`;
-      } else if (promoDoc.minSpend && subtotalBeforePromo < promoDoc.minSpend) {
-        promoMessage = `Promo code requires minimum spend of $${promoDoc.minSpend.toFixed(2)}.`;
+      // Valid promo
+      if (promoDoc.discountType === 'percentage') {
+        promoDiscountSavings = Math.round(Math.round(subtotalBeforePromo * 100) * promoDoc.discountValue / 100) / 100;
       } else {
-        // Valid promo
-        if (promoDoc.discountType === 'percentage') {
-          promoDiscountSavings = Math.round((subtotalBeforePromo * (promoDoc.discountValue / 100)) * 100) / 100;
-        } else {
-          promoDiscountSavings = Math.min(subtotalBeforePromo, promoDoc.discountValue);
-        }
-        appliedPromo = {
-          code: promoDoc.code,
-          discountType: promoDoc.discountType,
-          discountValue: promoDoc.discountValue,
-          savings: promoDiscountSavings,
-        };
-        promoMessage = `Promo "${promoDoc.code}" successfully applied! Saved $${promoDiscountSavings.toFixed(2)}.`;
+        promoDiscountSavings = Math.min(subtotalBeforePromo, Math.round(promoDoc.discountValue * 100) / 100);
       }
+      appliedPromo = {
+        code: promoDoc.code,
+        discountType: promoDoc.discountType,
+        discountValue: promoDoc.discountValue,
+        savings: promoDiscountSavings,
+      };
+      promoMessage = `Promo "${promoDoc.code}" successfully applied! Saved $${promoDiscountSavings.toFixed(2)}.`;
     }
   }
 
   const subtotalAfterPromo = Math.max(0, subtotalBeforePromo - promoDiscountSavings);
 
   // 6. Taxes & Port Authority Fees (12%)
-  const taxRate = 0.12;
+  const taxRate = TAX_RATE;
   const taxAmount = Math.round(subtotalAfterPromo * taxRate * 100) / 100;
 
   // 7. Grand Total
@@ -193,6 +187,7 @@ async function calculateQuote({
 }
 
 module.exports = {
+  TAX_RATE,
   calculateQuote,
   AGE_BANDS,
   GROUP_TIERS,

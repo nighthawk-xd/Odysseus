@@ -95,14 +95,6 @@ const CruiseSchema = new mongoose.Schema({
     type: String,
     default: 'Popular Choice',
   },
-  rating: {
-    type: Number,
-    default: 4.9,
-  },
-  reviewCount: {
-    type: Number,
-    default: 84,
-  },
   imageDescriptions: [String],
   images: [{
     type: String,

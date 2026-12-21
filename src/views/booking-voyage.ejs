@@ -1,8 +1,8 @@
 <aside class="booking-voyage">
   <img src="<%= voyagePhoto(cruise) %>" alt="">
   <div>
-    <small><%= cruise.destination %> &middot; <%= cruise.nights %> nights</small>
     <h1><%= cruise.title %></h1>
+    <small><%= cruise.destination %> &middot; <%= cruise.nights %> nights</small>
     <p><%= cruise.ship %></p>
     <p>From <%= cruise.departurePort %> &middot; <%= formatDate(cruise.departureDate) %></p>
     <% if (typeof quote === 'undefined') { %>

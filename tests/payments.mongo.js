@@ -78,6 +78,15 @@ test('demo OTP, wallet spending and refunds', async t => {
   await get('/booking/wallet').expect(200).expect(/<strong>\$112\.25<\/strong>/);
   await get('/booking/wallet', stranger).expect(200).expect(/<strong>\$0\.00<\/strong>/);
 
+  const [invalid] = await quotes(1);
+  await Quote.updateOne({_id:invalid.id},{$set:{'pricing.grandTotal':1}});
+  await post('pay',{quoteId:invalid.id,method:'card'}).expect(409);
+  const [changed] = await quotes(1);
+  const check = await challenge('pay',{quoteId:changed.id,method:'card'});
+  await Quote.updateOne({_id:changed.id},{$set:{'pricing.baseGrossTotal':1}});
+  await post('checkout',check).expect(409);
+  assert.equal(await Booking.countDocuments({quoteId:changed.id}),0);
+
   const [soldOut] = await quotes(1);
   const pending = await challenge('pay', { quoteId:soldOut.id, method:'wallet' });
   assert.equal(await inventory.setCapacity(sailing.id, owner.id, 0),303);

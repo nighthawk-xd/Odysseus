@@ -65,6 +65,9 @@
           </div>
           <a class="btn" href="/booking/confirmation/<%= b.bookingRef %>"><%= confirmed ? 'View ticket' : (b.ownerCancelledAt || b.customerCancelledAt) ? 'View cancelled ticket' : 'View reservation details' %> &rarr;</a>
         </div>
+        <% if (c?.status === 'active' && ['confirmed','completed'].includes(b.status) && ['paid','demo_paid'].includes(b.paymentStatus)) { %>
+          <a class="review-link" href="/cruises/<%= c.id %>#reviews">View or write a review</a>
+        <% } %>
         <% if (trip.refund) { %><%- include('../customer-cancel', {booking:b, refund:trip.refund}) %><% } %>
         <% if (b.status === 'requested') { %>
           <form action="/booking/cancel/<%= b.bookingRef %>" method="post">

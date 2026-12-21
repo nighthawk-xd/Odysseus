@@ -4,10 +4,10 @@ const dashboardController = require('../controllers/dashboardController');
 const { requireAuth, requireRole } = require('../middleware/auth');
 
 // Customer Portal
-router.get('/customer', requireAuth, requireRole('customer', 'admin', 'owner'), dashboardController.renderCustomerDashboard);
+router.get('/customer', requireAuth, requireRole('customer'), dashboardController.renderCustomerDashboard);
 
 // Cruise Owner / Fleet Portal
-router.get('/owner', requireAuth, requireRole('owner', 'admin'), dashboardController.renderOwnerDashboard);
+router.get('/owner', requireAuth, requireRole('owner'), dashboardController.renderOwnerDashboard);
 
 router.post('/owner/capacity', requireAuth, requireRole('owner'), dashboardController.setCapacity);
 router.post('/owner/decision', requireAuth, requireRole('owner'), dashboardController.deleteBooking);

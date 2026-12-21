@@ -5,7 +5,7 @@ const schema = new mongoose.Schema({
   quoteId: mongoose.Schema.Types.ObjectId,
   kind: { type: String, required: true, enum: ['booking', 'topup'] },
   method: { type: String, required: true, enum: ['card', 'upi', 'wallet'] },
-  amountCents: { type: Number, required: true, min: 0 },
+  amountCents: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
   code: String,
   attempts: { type: Number, default: 0 },
   expiresAt: { type: Date, expires: 0 },

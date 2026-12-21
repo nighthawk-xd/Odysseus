@@ -59,7 +59,7 @@ exports.signOutOthers = async (req, res, next) => {
 
 exports.remove = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('+password');
     if (!user || user.authVersion !== req.user.authVersion || !await user.comparePassword(req.body.currentPassword)) {
       return await render(req, res, 'delete', 'Check your current password.', 403);
     }

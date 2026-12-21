@@ -1,8 +1,12 @@
+const {hosted,preview} = require('./config/hosting');
+if (!hosted) require('dotenv').config();
+else process.env.NODE_ENV = 'production';
+delete process.env.DEBUG;
+if (!['production','development','test'].includes(process.env.NODE_ENV)) throw Error('Set NODE_ENV explicitly.');
 const cabinPhotos = require('./config/cabin-photos.json');
 const gallery = require('./services/gallery');
 const express = require('express');
 const path = require('path');
-require('dotenv').config();
 const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const { attachUser } = require('./middleware/auth');
@@ -15,17 +19,33 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const apiRoutes = require('./routes');
 
-
-
 const app = express();
 const { metadata, mountDiscovery, origin } = require('./config/pages');
 origin();
 app.disable('x-powered-by');
-if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY.split(',').map(s => s.trim()));
+app.set('query parser', 'simple');
+const {headers, limiter, sameOrigin} = require('./middleware/security');
+app.use(headers);
+app.use(require('./middleware/securityEvents').monitor);
+app.use((req, res, next) => {
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+if (hosted) app.set('trust proxy',1);
+else if (process.env.TRUST_PROXY) {
+  const proxies = process.env.TRUST_PROXY.split(',').map(s => s.trim());
+  if (proxies.some(range => /\/0+$/.test(range))) throw Error('Trust only the deployment proxy addresses.');
+  app.set('trust proxy', proxies);
+}
 app.use((req, res, next) => {
   if (process.env.NODE_ENV === 'production') {
+    if (!req.originalUrl.startsWith('/')) return res.sendStatus(400);
     if (!req.secure) return res.redirect(308, origin() + req.originalUrl);
-    res.set('Strict-Transport-Security','max-age=31536000');
+    if (hosted && req.get('host')?.toLowerCase() !== new URL(origin()).host) {
+      if (!['GET','HEAD'].includes(req.method)) return res.sendStatus(403);
+      return res.redirect(307,origin()+req.originalUrl);
+    }
+    if (preview) res.set('X-Robots-Tag','noindex');
   }
   const id = process.env.GA4_MEASUREMENT_ID || '';
   res.locals.cabinPhoto = id => Object.hasOwn(cabinPhotos, id) ? cabinPhotos[id] : null;
@@ -33,31 +53,35 @@ app.use((req, res, next) => {
   res.locals.analyticsId = /^G-[A-Z0-9]{4,20}$/.test(id) && id !== 'G-XXXXXXXXXX' ? id : '';
   next();
 });
+const PORT = Number(process.env.PORT || 3000);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw Error('Invalid PORT.');
+const assets = express.static(path.join(__dirname, '../public'), {dotfiles:'ignore', index:false, redirect:false});
 app.use((req, res, next) => {
-  res.set('X-Content-Type-Options', 'nosniff');
-  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.set('Content-Security-Policy', (process.env.NODE_ENV === 'production' ? 'upgrade-insecure-requests; ' : '') + " frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+  if (/^\/(styles\.css|js\/[\w-]+\.js|images\/[\w/-]+\.(?:jpg|png|webp))$/i.test(req.path)) return assets(req, res, next);
   next();
 });
+if (hosted) app.use(require('./services/runtime').hostedDatabase(connectDB));
+// Infrastructure probes have no session, redirect or database query overhead.
+app.get('/health', (req,res) => {
+  const ready = !app.locals.draining && require('mongoose').connection.readyState === 1;
+  res.set('Cache-Control','no-store').status(ready ? 200 : 503).json({status:ready ? 'OK' : 'Unavailable'});
+});
 
-const PORT = process.env.PORT || 3000;
-
-// Body Parsers & Cookie Parser
-app.use(express.json());
-app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+app.use(limiter(450));
+app.use(sameOrigin);
+app.use((req,res,next) => {
+  if (req.method === 'POST' && req.get('Content-Type') &&
+      !/^(application\/json|application\/x-www-form-urlencoded)(?:\s*;|$)/i.test(req.get('Content-Type'))) return res.sendStatus(415);
+  next();
+});
+app.use(express.json({limit:'32kb', inflate:false}));
+app.use(express.urlencoded({extended:false, limit:'32kb', parameterLimit:60, inflate:false}));
 app.use(cookieParser(process.env.JWT_SECRET));
 app.use(require('./middleware/forms'));
 app.use((req, res, next) => {
-  if (req.method === 'POST' && (req.get('Sec-Fetch-Site') === 'cross-site' ||
-      (process.env.NODE_ENV === 'production' && req.get('Origin') && req.get('Origin') !== origin()))) {
-    return res.sendStatus(403);
-  }
   res.locals.production = process.env.NODE_ENV === 'production';
   next();
 });
-
-// Static Assets
-app.use(express.static(path.join(__dirname, '../public')));
 
 // Express EJS Layouts
 const expressLayouts = require('express-ejs-layouts');
@@ -76,11 +100,16 @@ app.set('layout', 'layout');
 
 // Global Auth Context Middleware
 app.use(attachUser);
+app.use((req, res, next) => {
+  if (req.user || /^\/api\//i.test(req.path)) res.set('Cache-Control','private, no-store');
+  next();
+});
 
 // Only full, signed-in page views display private cancellation notices.
 app.use(async (req, res, next) => {
+  res.locals.showTravelerActions = !req.user || req.user.role === 'customer';
   res.locals.cancellations = [];
-  if (!req.user || req.method !== 'GET' || req.path.startsWith('/api/') || !req.accepts('html')) return next();
+  if (req.user?.role !== 'customer' || req.method !== 'GET' || req.path.startsWith('/api/') || !req.accepts('html')) return next();
   try {
     res.locals.cancellations = await require('./models/Booking').find({
       userId:req.user._id, status:'cancelled', cancellationUnread:true
@@ -121,15 +150,6 @@ app.use('/booking', bookingRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use('/api', apiRoutes);
 
-// Health Check
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'OK',
-    service: 'Odysseus Luxury Cruise System',
-    timestamp: new Date(),
-  });
-});
-
 // 404 Handler
 app.use((req, res) => {
   res.status(404).render('error', {
@@ -147,7 +167,7 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).render('error', {
     title: 'System Error',
     message: 'The request could not be completed. Please try again later.',
-    error: process.env.NODE_ENV === 'development' ? err : {},
+    error: { status: err.status || 500 },
   });
 });
 
@@ -156,23 +176,24 @@ async function startServer() {
   try {
     console.log('[Odysseus Engine] Initializing database connection...');
     await connectDB();
-    await require('./models/Booking').createIndexes();
-    await require('./models/Session').createIndexes();
-    const { expireHolds, retryCancellations } = require('./services/inventory');
-    const cleanup = async () => {
-      await retryCancellations();
-      await expireHolds();
+    const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
+    const {close} = await require('./services/runtime').serve(app,PORT,host);
+    console.log('Odysseus listening on port',PORT);
+    const shutdown = async () => {
+      const deadline = setTimeout(() => process.exit(1),25000);
+      deadline.unref();
+      try { await close(); }
+      catch { console.error('Shutdown failed.'); process.exitCode = 1; }
     };
-    await cleanup();
-    setInterval(() => cleanup().catch(err => console.error('Inventory cleanup failed', err.name)), 60000).unref();
-
-    app.listen(PORT, () => console.log('Odysseus listening on port', PORT));
+    process.once('SIGTERM',shutdown);
+    process.once('SIGINT',shutdown);
   } catch {
     console.error('Startup failed. Check MongoDB connectivity and configuration.');
+    await require('mongoose').disconnect();
     process.exitCode = 1;
   }
 }
 
-if (require.main === module) startServer();
+if (!hosted && require.main === module) startServer();
 
 module.exports = app;

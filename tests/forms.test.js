@@ -34,7 +34,8 @@ test('limits repeated authentication submissions',async()=>{
   let response;
   for(let i=0;i<16;i++) response=await request(app).post('/login').type('form').send({email:'invalid'});
   expect(response.status).toBe(429);
-  expect(response.headers['retry-after']).toBe('60');
+  expect(Number(response.headers['retry-after'])).toBeGreaterThan(0);
+  expect(Number(response.headers['retry-after'])).toBeLessThanOrEqual(60);
 });
 test('production redirects HTTP to the configured HTTPS origin',async()=>{
   const env=process.env.NODE_ENV, url=process.env.SITE_URL;
@@ -86,4 +87,18 @@ test('the cabin picker shows guest limits and disables sold-out cabins', async (
   expect(page.text).toContain('per adult, up to 3 guests');
   expect(page.text).toContain('/images/cabins/oceanview.jpg');
   expect(page.text).toContain('Bed beside a large window overlooking the sea');
+});
+
+test('review validation uses the same trimmed length in the browser and on the server',async()=>{
+  const rules = require('../public/js/form-rules');
+  const path = '/cruises/reviews';
+  const form = {cruiseId:id,kind:'booking',rating:'4',comment:'   loved it   '};
+  const kind = rules.formKind('POST',path);
+  expect(rules.invalidField(kind,form,path)).toBe('comment');
+  expect(rules.invalidField(kind,{...form,comment:'Great trip'},path)).toBeUndefined();
+  const page = await request(app).post(path).type('form').send(form).expect(400).expect('Content-Type',/html/);
+  expect(page.text).toContain(rules.message(kind,'comment'));
+  expect(page.text).not.toContain(form.comment);
+  await request(app).post(path).set('Accept','application/json').send(form).expect(400)
+    .expect({success:false,message:rules.message(kind,'comment')});
 });

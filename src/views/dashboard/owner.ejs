@@ -1,7 +1,7 @@
 <div class="container fleet">
   <header class="fare">
-    <div><p>My fleet</p><h1><%= user.companyName || user.name %></h1></div>
-    <button onclick="document.getElementById('addCruiseModal').style.display='block'" class="btn btn-primary">Add sailing</button>
+    <div><h1>My fleet &middot; <%= user.companyName || user.name %></h1></div>
+    <button data-modal="addCruiseModal" data-display="block" class="btn btn-primary">Add sailing</button>
   </header>
   <nav class="decision"><a href="#bookings">Bookings</a><a href="#capacity">Manage capacity</a></nav>
   <%- include('bookings') %>
@@ -31,9 +31,9 @@
   </section>
 </div>
 
-<div id="addCruiseModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; overflow-y: auto; padding: 40px 20px;">
-  <div style="background: var(--bg-card); border: 2px solid var(--border-gold); border-radius: 16px; max-width: 700px; margin: 0 auto; padding: 36px; position: relative;">
-    <button onclick="document.getElementById('addCruiseModal').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
+<div id="addCruiseModal" class="manage-dialog" style="display:none">
+  <div style="max-width:700px">
+    <button data-modal="addCruiseModal" data-display="none" aria-label="Close dialog" style="position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: #fff; font-size: 1.5rem; cursor: pointer;">✕</button>
 
     <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Add sailing</h2>
 
@@ -106,7 +106,7 @@
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
-        <button type="button" onclick="document.getElementById('addCruiseModal').style.display='none'" class="btn btn-secondary">Cancel</button>
+        <button type="button" data-modal="addCruiseModal" data-display="none" class="btn btn-secondary">Cancel</button>
         <button type="submit" class="btn btn-primary">Publish sailing &rarr;</button>
       </div>
     </form>

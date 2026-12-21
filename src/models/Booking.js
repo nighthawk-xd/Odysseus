@@ -53,6 +53,7 @@ const BookingSchema = new mongoose.Schema({
     totalPrice: { type: Number },
   }],
   promoCode: {
+    redemption: { type: Number, min: 1 },
     code: { type: String, default: '' },
     discountValue: { type: Number, default: 0 },
     discountType: { type: String, default: '' },
@@ -108,6 +109,10 @@ const BookingSchema = new mongoose.Schema({
 });
 
 // Unique multikey entries reserve each passenger place, even on standalone MongoDB.
+BookingSchema.index({'promoCode.code':1, 'promoCode.redemption':1}, {
+  name:'unique_promo_redemption', unique:true, partialFilterExpression:{'promoCode.redemption':{$gt:0}}
+});
+BookingSchema.index({'promoCode.code':1, userId:1}, {partialFilterExpression:{'promoCode.code':{$gt:''}}});
 BookingSchema.index({ cruiseId: 1, seatNumbers: 1 }, {
   name: 'active_sailing_seats', unique: true, partialFilterExpression: { status: { $in: ['requested','confirmed'] }, seatNumbers: { $exists: true } }
 });

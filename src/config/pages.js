@@ -1,3 +1,4 @@
+const {siteURL,preview} = require('./hosting');
 const { Cruise } = require('../models');
 
 const pages = {
@@ -9,6 +10,7 @@ const pages = {
   'thank-you': ['Thank you','Your submission was received. Review what happens next.'],
   home: ['Cruise holidays', 'Search cruises by destination, port or ship. Compare cabin prices and check how many seats are left.', '/'],
   cruises: ['Cruise finder', 'Filter cruises by destination, length and budget, then compare departure dates and fares.', '/cruises'],
+  'reset-password': ['Reset your password','Use your private recovery link to choose a new password.'],
   login: ['Sign in', 'Sign in to manage your trips and account.'],
   register: ['Create an account', 'Create an Odysseus account to organise your cruise bookings.'],
   quote: ['Build a cruise quote', 'Choose a cabin, add passengers and estimate the cost of your voyage.'],
@@ -23,8 +25,10 @@ const pages = {
 };
 
 function origin() {
-  if (!process.env.SITE_URL && process.env.NODE_ENV === 'production') throw Error('Set SITE_URL to the public HTTPS origin.');
-  const url = new URL(process.env.SITE_URL || 'http://localhost:' + (process.env.PORT || 3000));
+  if (!siteURL() && process.env.NODE_ENV === 'production') throw Error('Set SITE_URL to the public HTTPS origin.');
+  let url;
+  try { url = new URL(siteURL() || 'http://localhost:' + (process.env.PORT || 3000)); }
+  catch { throw Error('Invalid SITE_URL.'); }
   if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') throw Error('SITE_URL requires HTTPS.');
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw Error('SITE_URL must be an origin without credentials, path, query or fragment.');
@@ -48,7 +52,7 @@ function metadata(view, data, status, path) {
     image = new URL(data.photos[0].src, base).href;
     imageAlt = data.photos[0].alt;
   }
-  return { title: entry[0] + ' | Odysseus', description: entry[1], index: Boolean(publicPath),
+  return { title: entry[0] + ' | Odysseus', description: entry[1], index: !preview && Boolean(publicPath),
     url: base + (publicPath || path),
     image, imageAlt, defaultImage: image === base + '/images/odysseus-share.png' };
 }

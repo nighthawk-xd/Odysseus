@@ -32,11 +32,11 @@ exports.renderCustomerDashboard = async (req, res) => {
       user: req.user,
       trips, groups,
       nextTrip: trips.find(t => t.group === 'Upcoming'),
-      success: req.query.success || null,
-      error: req.query.error || null,
+      success: null,
+      error: null,
     });
   } catch (error) {
-    console.error('Customer dashboard error:', error);
+    console.error('Customer dashboard error:', error.name);
     res.status(500).render('error', { title: 'Error', message: 'Could not load customer portal.', error });
   }
 };
@@ -61,11 +61,11 @@ exports.renderOwnerDashboard = async (req, res) => {
       user: req.user,
       cruises: ownerCruises.filter(c => c.status === 'active'),
       bookings,
-      success: req.query.success || null,
-      error: req.query.error || null,
+      success: null,
+      error: null,
     });
   } catch (error) {
-    console.error('Owner dashboard error:', error);
+    console.error('Owner dashboard error:', error.name);
     res.status(500).render('error', { title: 'Error', message: 'Could not load fleet portal.', error });
   }
 };
@@ -105,11 +105,11 @@ exports.renderAdminDashboard = async (req, res) => {
         ownersCount: allUsers.filter(u => u.role === 'owner').length,
         customersCount: allUsers.filter(u => u.role === 'customer').length,
       },
-      success: req.query.success || null,
-      error: req.query.error || null,
+      success: null,
+      error: null,
     });
   } catch (error) {
-    console.error('Admin dashboard error:', error);
+    console.error('Admin dashboard error:', error.name);
     res.status(500).render('error', { title: 'Error', message: 'Could not load admin portal.', error });
   }
 };
@@ -134,8 +134,8 @@ exports.createPromoCode = async (req, res) => {
 
     submitted(res,'promo');
   } catch (error) {
-    console.error('Create promo error:', error);
-    res.redirect(`/dashboard/admin?error=${encodeURIComponent(error.message)}`);
+    console.error('Create promo error:', error.name);
+    res.status(500).send('The change could not be saved.');
   }
 };
 
@@ -145,11 +145,16 @@ exports.createPromoCode = async (req, res) => {
 exports.updateUserRole = async (req, res) => {
   try {
     const { userId, role } = req.body;
-    await User.findByIdAndUpdate(userId, { role });
+    const admin = await User.findOne({_id:req.user._id, role:'admin', authVersion:req.user.authVersion}).select('+password');
+    if (!admin || admin._id.equals(userId) || !await admin.comparePassword(req.body.currentPassword)) return res.sendStatus(403);
+    const updated = await User.findOneAndUpdate({_id:userId, role:{$ne:role}, $or:[{accountBusyUntil:null},{accountBusyUntil:{$lte:new Date()}}]},
+      {$set:{role}, $unset:{resetHash:1,resetExpiresAt:1}, $inc:{authVersion:1, __v:1}}, {returnDocument:'after', runValidators:true});
+    if (!updated) return res.sendStatus(409);
+    await require('../models/Session').deleteMany({userId,authVersion:{$lt:updated.authVersion}});
     submitted(res,'role');
   } catch (error) {
-    console.error('Update role error:', error);
-    res.redirect(`/dashboard/admin?error=${encodeURIComponent(error.message)}`);
+    console.error('Update role error:', error.name);
+    res.status(500).send('The change could not be saved.');
   }
 };
 

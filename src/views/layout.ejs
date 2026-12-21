@@ -19,61 +19,11 @@
   <meta name="twitter:description" content="<%= meta.description %>">
   <meta name="twitter:image:alt" content="<%= meta.imageAlt %>">
   <meta name="twitter:image" content="<%= meta.image %>">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=voyage-3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
 </head>
-<body>
-
-  <!-- Navigation -->
-  <header class="navbar no-print">
-    <div class="container nav-container">
-      <a href="/" class="nav-brand">
-        <div class="brand-crest" aria-hidden="true">⚓</div>
-        <div class="brand-text">
-          <span class="brand-name">ODYSSEUS</span>
-          <span class="brand-tagline">Cruise reservations</span>
-        </div>
-      </a>
-
-      <nav aria-label="Main navigation"><button hidden id="menu-trigger" aria-expanded="false" aria-controls="voyage-nav">Menu</button>
-        <ul class="nav-menu" id="voyage-nav">
-          <li><a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>">Home</a></li>
-          <li><a href="/cruises" class="nav-link <%= currentPath.startsWith('/cruises') ? 'active' : '' %>">Find cruises</a></li>
-          <li><a class="nav-link" href="/dashboard/customer">My trips</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <% if (currentUser) { %>
-          <% if (currentUser.role === 'admin') { %>
-            <a href="/dashboard/admin" class="btn btn-sm btn-primary">Admin</a>
-          <% } else if (currentUser.role === 'owner') { %>
-            <a href="/dashboard/owner" class="btn btn-sm btn-outline-gold">My fleet</a>
-          <% } %>
-
-          <details class="account-menu">
-            <summary><span aria-hidden="true"><%= currentUser.name?.trim().charAt(0).toUpperCase() %></span>Account</summary>
-            <div class="account-popover">
-              <div class="account-identity"><strong><%= currentUser.name %></strong><small><%= currentUser.email %></small></div>
-              <% if (currentUser.role === 'admin') { %><a class="mobile-portal" href="/dashboard/admin">Admin</a><% } %>
-              <% if (currentUser.role === 'owner') { %><a class="mobile-portal" href="/dashboard/owner">My fleet</a><% } %>
-              <a href="/dashboard/customer">My trips</a>
-              <a href="/booking/wallet">Wallet</a>
-              <a href="/cruises#saved">Saved cruises</a>
-              <%- include('account-links') %>
-              <form action="/logout" method="post">
-                <input hidden name="company_website" autocomplete="off">
-                <button type="submit">Sign out</button>
-              </form>
-            </div>
-          </details>
-        <% } else { %>
-          <a href="/login" class="btn btn-sm btn-secondary">Sign in</a>
-          <a href="/register" class="btn btn-sm btn-primary">Register</a>
-        <% } %>
-      </div>
-    </div>
-  </header>
+<body id="page-top">
+  <%- include('site-header') %>
 
   <% if (cancellations.length) { %>
     <aside class="cancel-flash no-print" aria-label="Booking cancellations" role="alert">
@@ -112,18 +62,22 @@
     <%- body %>
   </main>
 
-  <footer class="container site-foot">
-    <span>Odysseus</span><a href="/cruises">Find cruises</a><a href="/dashboard/customer">My trips</a>
-    <a href="/privacy">Privacy policy</a><button type="button" id="analytics-settings" class="btn btn-secondary" hidden>Analytics settings</button>
-  </footer>
+  <%- include('site-footer') %>
   <aside id="analytics-choice" class="consent-box" aria-label="Optional analytics" hidden data-measurement="<%= analyticsId %>" data-measure="<%= (meta.index || (typeof measureReceipt !== 'undefined' && measureReceipt)) ? 'yes' : 'no' %>">
     <p>Allow Google Analytics to measure visits and completed submissions?</p>
     <button type="button" class="btn btn-secondary" data-decline>Decline</button>
     <button type="button" class="btn btn-secondary" data-allow>Accept analytics</button>
     <a href="/privacy">Read the privacy policy</a>
   </aside>
+  <dialog id="form-feedback" class="form-feedback" aria-labelledby="feedback-title" aria-describedby="feedback-message">
+    <h2 id="feedback-title">Check your details</h2>
+    <p id="feedback-message"></p>
+    <button type="button" class="btn btn-primary" autofocus>Back to form</button>
+  </dialog>
+  <script defer src="/js/form-rules.js"></script>
+  <script defer src="/js/form-feedback.js"></script>
   <script defer src="/js/consent.js"></script>
-  <script defer src="/js/motion.js"></script>
+  <script defer src="/js/motion.js?v=voyage-3"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

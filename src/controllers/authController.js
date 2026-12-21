@@ -1,3 +1,5 @@
+const bcrypt = require('bcryptjs');
+const blockedDemo = require('../config/demo');
 const { submitted } = require('../routes/receipts');
 const User = require('../models/User');
 const sessions = require('../services/sessions');
@@ -15,8 +17,8 @@ exports.renderLogin = (req, res) => {
   res.render('login', {
     title: 'Sign In | Odysseus Luxury Marine',
     redirectUrl: req.query.redirect || '',
-    error: req.query.error || null,
-    success: req.query.success || null,
+    error: null,
+    success: ['Signed out.', 'Password changed. Sign in again.', 'Account deleted.'].includes(req.query.success) ? req.query.success : null,
   });
 };
 
@@ -30,8 +32,7 @@ exports.renderRegister = (req, res) => {
 
   res.render('register', {
     title: 'Create an Account | Odysseus Luxury Marine',
-    error: req.query.error || null,
-    role: req.query.role || 'customer',
+    error: null,
   });
 };
 
@@ -50,8 +51,9 @@ exports.login = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user) {
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+    if (!user || blockedDemo(email)) {
+      await bcrypt.hash(password, 12);
       return res.render('login', {
         title: 'Sign In | Odysseus Luxury Marine',
         redirectUrl,
@@ -68,9 +70,13 @@ exports.login = async (req, res) => {
       });
     }
 
+    if (bcrypt.getRounds(user.password) < 12) {
+      const upgraded = await bcrypt.hash(password, 12);
+      await User.updateOne({_id:user._id, password:user.password}, {$set:{password:upgraded}});
+    }
     await sessions.start(user, req, res);
 
-    if (redirectUrl) {
+    if (user.role === 'customer' && redirectUrl) {
       return res.redirect(redirectUrl);
     }
 
@@ -92,13 +98,12 @@ exports.login = async (req, res) => {
  */
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, confirmPassword, role, companyName, phone } = req.body;
+    const { name, email, password, confirmPassword, phone } = req.body;
 
     if (!name || !email || !password) {
       return res.render('register', {
         title: 'Create an Account | Odysseus Luxury Marine',
         error: 'Please fill in all required fields.',
-        role: role || 'customer',
       });
     }
 
@@ -106,36 +111,22 @@ exports.register = async (req, res) => {
       return res.render('register', {
         title: 'Create an Account | Odysseus Luxury Marine',
         error: 'Passwords do not match.',
-        role: role || 'customer',
-      });
-    }
-
-    if (password.length < 6) {
-      return res.render('register', {
-        title: 'Create an Account | Odysseus Luxury Marine',
-        error: 'Password must be at least 6 characters long.',
-        role: role || 'customer',
       });
     }
 
     const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
-    if (existingUser) {
+    if (existingUser || blockedDemo(email)) {
       return res.render('register', {
         title: 'Create an Account | Odysseus Luxury Marine',
         error: 'An account with this email address already exists. Please sign in.',
-        role: role || 'customer',
       });
     }
-
-    // Allowed self-registration roles
-    const safeRole = process.env.NODE_ENV !== 'production' && role === 'owner' ? 'owner' : 'customer';
 
     const newUser = await User.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
       password,
-      role: safeRole,
-      companyName: safeRole === 'owner' ? (companyName || `${name.trim()}'s Fleet`) : '',
+      role: 'customer',
       phone: phone || '',
     });
 
@@ -148,7 +139,6 @@ exports.register = async (req, res) => {
     res.render('register', {
       title: 'Create an Account | Odysseus Luxury Marine',
       error: 'Registration failed. Please try again.',
-      role: req.body.role || 'customer',
     });
   }
 };
@@ -172,7 +162,7 @@ exports.refresh = async (req, res, next) => {
 exports.changePassword = async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body;
-    const user = await User.findById(req.user._id);
+    const user = await User.findById(req.user._id).select('+password');
     if (!user || user.authVersion !== req.user.authVersion || !await user.comparePassword(currentPassword)) {
       return res.status(403).render('error', {
         title: 'Password unchanged', message: 'Check your current password and try again.'

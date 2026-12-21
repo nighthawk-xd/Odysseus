@@ -18,7 +18,7 @@
       <form action="/account/password" method="post" class="settings-form">
         <input hidden name="company_website" autocomplete="off">
         <label>Current password<input class="form-control" type="password" name="currentPassword" autocomplete="current-password" required></label>
-        <label>New password (at least 8 characters)<input class="form-control" type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <label>New password (at least 12 characters)<input class="form-control" type="password" name="newPassword" autocomplete="new-password" minlength="12" maxlength="72" required></label>
         <label>Repeat new password<input class="form-control" type="password" name="confirmPassword" autocomplete="new-password" required></label>
         <p>Changing your password signs you out on every device.</p>
         <button class="btn btn-primary" type="submit">Change password</button>
@@ -37,7 +37,7 @@
       <h2>Delete account</h2>
       <% if (blocked) { %>
         <p><%= blocked %></p>
-        <a href="/dashboard/customer">Review my trips &rarr;</a>
+        <% if (showTravelerActions) { %><a href="/dashboard/customer">Review my trips &rarr;</a><% } %>
         <% if (currentUser.role === 'owner') { %><a href="/dashboard/owner">Manage my fleet &rarr;</a><% } %>
         <% if (currentUser.role === 'admin') { %><a href="/dashboard/admin">Manage administrators &rarr;</a><% } %>
       <% } else { %>

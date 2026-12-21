@@ -22,3 +22,18 @@ build/
 *.swp
 *.swo
 *~
+
+# Credentials and database exports
+*.pem
+*.key
+*.p12
+*.pfx
+*.bson
+*.dump
+*.bak
+.npmrc
+dump/
+backups/
+
+# Vercel project link and local build output
+.vercel/

@@ -61,3 +61,10 @@ if (notices) {
   acknowledge();
   window.addEventListener('pageshow', event => { if (event.persisted) notices.remove(); });
 }
+
+document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+for (const button of document.querySelectorAll('button[data-modal]')) {
+  button.addEventListener('click', () => {
+    document.getElementById(button.dataset.modal).style.display = button.dataset.display;
+  });
+}

@@ -10,7 +10,7 @@
 <section class="container ticket-page">
   <nav class="fare no-print">
     <a href="/dashboard/customer">&larr; My trips</a>
-    <% if (confirmed) { %><button type="button" class="btn btn-secondary" onclick="window.print()">Print or save PDF</button><% } %>
+    <% if (confirmed) { %><button type="button" class="btn btn-secondary" data-print>Print or save PDF</button><% } %>
   </nav>
   <article class="ticket <%= released ? 'ticket-cancelled' : '' %>">
     <header>

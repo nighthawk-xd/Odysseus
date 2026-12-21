@@ -1,0 +1,59 @@
+<section id="reviews" class="reviews" aria-labelledby="review-heading">
+  <h2 id="review-heading">Reviews</h2>
+  <% const sample = cruise.reviewStats.sample; if (sample) { %>
+    <p><strong><%= sample.average %>/5 · <%= sample.count %> reviews</strong></p>
+    <p>These names, ratings and comments are fictional.</p>
+  <% } %>
+  <% const labels = {booking:'Booking experience',voyage:'Cruise experience'}; %>
+  <% if (!reviews.items.length && reviews.page === 1) { %><p>No reviews</p><% } %>
+  <% if (!reviews.eligible.length && !reviews.own.length) { %><p>Only customers with a paid booking for this sailing can write a review.</p><% } %>
+  <% for (const kind of ['voyage','booking']) {
+    const stats = cruise.reviewStats[kind];
+    if (!stats) continue; %>
+    <p><strong><%= labels[kind] %></strong> · <%= stats.average %> out of 5 from <%= stats.count %> <%= stats.count === 1 ? 'review' : 'reviews' %></p>
+  <% } %>
+  <% for (const kind of reviews.eligible) { %>
+    <details class="review-editor" <%= kind === reviews.eligible[0] ? 'open' : '' %>>
+      <summary>Review your <%= labels[kind].toLowerCase() %></summary>
+      <form method="post" action="/cruises/reviews">
+        <input hidden name="company_website" autocomplete="off">
+        <input type="hidden" name="kind" value="<%= kind %>">
+        <input type="hidden" name="cruiseId" value="<%= cruise.id %>">
+        <fieldset>
+          <legend>Your rating</legend>
+          <div class="rating-picker">
+          <% for (let n=1;n<=5;n++) { %>
+            <label>
+              <input type="radio" name="rating" value="<%= n %>" aria-label="<%= n %> out of 5" required>
+              <span aria-hidden="true">★</span>
+              <strong aria-hidden="true"><%= ['Poor','Fair','Good','Very good','Excellent'][n-1] %></strong>
+            </label>
+          <% } %>
+          </div>
+        </fieldset>
+        <label class="review-message"><%= kind === 'booking' ? 'How was choosing a cabin and booking your trip?' : 'What should other travelers know about the sailing?' %>
+          <textarea name="comment" required minlength="10" maxlength="1200" rows="4" placeholder="What went well? What could be better?"></textarea>
+        </label>
+        <p class="review-guidance">Write 10–1,200 characters. Your review, rating, cabin type and date will be public. Leave out names, booking references and contact details.</p>
+        <button class="btn btn-primary" type="submit">Publish review</button>
+      </form>
+    </details>
+  <% } %>
+  <% for (const item of reviews.items) { %>
+    <article>
+      <h3><%= item.kind === 'sample' ? item.name : labels[item.kind] %></h3>
+      <div><span class="stars" aria-hidden="true"><%= '★'.repeat(item.rating) + '☆'.repeat(5-item.rating) %></span> <%= item.rating %>/5<% if (item.createdAt) { %> · <%= formatDate(item.createdAt) %><% } %></div>
+      <p class="review-copy"><%= item.comment %></p>
+      <p><%= item.kind === 'sample' ? 'Cabin' : 'Confirmed booking' %><% if (item.cabinExperienced) { %> · <%= item.cabinExperienced %><% } %></p>
+      <% if (reviews.own.some(r=>String(r._id)===String(item._id))) { %>
+        <form method="post" action="/cruises/reviews/remove">
+          <input hidden name="company_website" autocomplete="off">
+          <input type="hidden" name="reviewId" value="<%= item._id %>">
+          <button type="submit">Remove my review</button>
+        </form>
+      <% } %>
+    </article>
+  <% } %>
+  <% if (reviews.page > 1) { %><a href="?reviews=<%= reviews.page-1 %>#reviews">Previous reviews</a><% } %>
+  <% if (reviews.more) { %><a href="?reviews=<%= reviews.page+1 %>#reviews">More reviews</a><% } %>
+</section>

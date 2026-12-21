@@ -1,0 +1,67 @@
+<footer class="site-foot no-print">
+  <div class="container">
+    <div class="foot-mast">
+      <%- include('wordmark') %>
+      <a href="#page-top" class="back-top">Back to top <span aria-hidden="true">&uarr;</span></a>
+    </div>
+    <div class="foot-columns">
+      <nav aria-label="Browse cruises">
+        <h2>Explore</h2>
+        <ul>
+        <li><a href="/cruises">All cruises</a></li>
+        <li><a href="/cruises?duration=short#results">1 to 5 nights</a></li>
+        <li><a href="/cruises?duration=medium#results">6 to 9 nights</a></li>
+        <li><a href="/cruises?duration=long#results">10+ nights</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Cruise destinations">
+        <h2>Destinations</h2>
+        <ul>
+        <% for (const place of ['Alaska','Bahamas','Caribbean','Greek Isles','Mediterranean','Northern Europe']) { %>
+          <li><a href="/cruises?destination=<%= encodeURIComponent(place) %>#results"><%= place %></a></li>
+        <% } %>
+        </ul>
+      </nav>
+      <nav aria-label="Account shortcuts">
+        <h2>Your account</h2>
+        <ul>
+        <% if (showTravelerActions) { %>
+          <li><a href="/dashboard/customer">My trips</a></li>
+          <li><a href="/cruises#saved">Saved cruises</a></li>
+          <% if (currentUser) { %><li><a href="/booking/wallet">Wallet</a></li><% } %>
+        <% } else if (currentUser.role === 'owner') { %>
+          <li><a href="/dashboard/owner">My fleet</a></li>
+        <% } else if (currentUser.role === 'admin') { %>
+          <li><a href="/dashboard/admin">Admin dashboard</a></li>
+        <% } %>
+        <% if (currentUser) { %>
+          <li><a href="/account">My profile</a></li>
+          <li><a href="/account/password">Change password</a></li>
+          <li><a href="/account/sessions">Sign-in sessions</a></li>
+        <% } else { %>
+          <li><a href="/login">Sign in</a></li>
+          <li><a href="/register">Create account</a></li>
+        <% } %>
+        </ul>
+      </nav>
+      <div class="foot-plan">
+        <svg class="foot-ship" width="178" height="54" viewBox="0 0 310 94" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <circle cx="240" cy="37" r="25" stroke="#c28a20"/>
+          <path d="M2 78h303M26 85h76m22 0h129m-65 6h89M5 67h30m219 0h44M46 25q6-2 10 4 3-7 10-7m-45 17q4-2 8 2 3-5 7-5"/>
+          <path fill="#fff" d="M42 57h116l83-8-27 29H54z"/>
+          <path d="M58 57V46h12V36h14V26h96l17 10h9l12 15M70 46h142M84 36h113M107 26l-5-14h22l6 14m21 0V6m-7 7h14m15 13V16M48 66h129l51-5"/>
+          <path d="M65 51h128M79 41h122M94 31h80M69 72h137" stroke-dasharray="2 5" stroke-width="2.3"/>
+        </svg>
+        <h2>Plan your next cruise</h2>
+        <p>Compare routes, departure dates and cabin prices.</p>
+        <a class="foot-action" href="/cruises">Find cruises</a>
+        <% if (!currentUser) { %><a class="foot-action secondary" href="/login">Sign in</a><% } %>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <%= new Date().getFullYear() %> Odysseus. All rights reserved.</span>
+      <a href="/privacy">Privacy policy</a>
+      <button type="button" id="analytics-settings" hidden>Analytics settings</button>
+    </div>
+  </div>
+</footer>

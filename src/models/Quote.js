@@ -31,6 +31,7 @@ const QuoteSchema = new mongoose.Schema({
     discountType: { type: String, default: '' },
   },
   pricing: {
+    subtotalBeforePromo: Number,
     baseGrossTotal: { type: Number, default: 0 },
     ageDiscountSavings: { type: Number, default: 0 },
     groupDiscountPercent: { type: Number, default: 0 },
