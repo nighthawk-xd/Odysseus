@@ -25,6 +25,7 @@ const returnPath = optional(matches(/^\/(?:dashboard|booking|cruises|account)(?:
 const password = v => text(72)(v) && new TextEncoder().encode(v).length <= 72;
 const strongPassword = v => password(v) && v.length >= 12;
 const schemas = {
+  staffRecovery: { email, recoveryCode: password },
   capacity: { cruiseId: id, totalCapacity: number(0,100000,true) },
   decision: { bookingRef: matches(/^ODY-[A-Z0-9]{6}$/), decision: one('delete'), reason: text(500) },
   apiCatalog: {},
@@ -58,6 +59,7 @@ const schemas = {
   readNotices: { references: many(matches(/^ODY-[A-Z0-9]{6}$/), 20) }
 };
 const post = {
+  '/forgot-password':'staffRecovery',
   '/cruises/reviews':'review', '/cruises/reviews/remove':'removeReview',
   '/booking/pay':'pay', '/booking/wallet':'topup', '/booking/resend':'resend',
   '/account/notices/read':'readNotices',

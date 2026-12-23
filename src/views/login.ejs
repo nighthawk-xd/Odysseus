@@ -20,9 +20,12 @@
 
       <div class="form-group">
         <div style="display: flex; justify-content: space-between;">
-          <label class="form-label">Password</label>
+          <label class="form-label" for="login-password">Password</label>
+          <% if (typeof error === 'string' && error) { %>
+            <a href="/forgot-password" style="color: var(--gold-light)">Admin or owner? Reset password</a>
+          <% } %>
         </div>
-        <input type="password" autocomplete="current-password" name="password" class="form-control" placeholder="••••••••" required />
+        <input id="login-password" type="password" autocomplete="current-password" name="password" class="form-control" placeholder="••••••••" required />
       </div>
 
       <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 10px;">
