@@ -2,7 +2,6 @@ const {siteURL,preview} = require('./hosting');
 const { Cruise } = require('../models');
 
 const pages = {
-  'forgot-password': ['Staff password recovery','Request a password reset email for an admin or owner account.'],
   profile: ['My profile','Update the name and phone number on your account.'],
   password: ['Change password','Choose a new password and sign out on all devices.'],
   sessions: ['Sign-in sessions','Check your active sessions and sign out on other devices.'],
